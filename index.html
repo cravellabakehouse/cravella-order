@@ -508,7 +508,7 @@ body.nav-on .bn>*:nth-child(5){animation-delay:.22s}
 }
 </style>
 <style id="gpanCss">@keyframes gpan{from{object-position:0% 0%}to{object-position:100% 100%}}
-.gs img.gpan,.hgs img.gpan{height:100%!important;transform:none!important;will-change:object-position;animation:gpan 7s ease-in-out .5s both!important}
+.gs img.gpan,.hgs img.gpan{height:100%!important;transform:none!important;will-change:object-position;animation:gpan var(--pd,9s) ease-in-out .3s both!important}
 @media (prefers-reduced-motion:reduce){.gs img.gpan,.hgs img.gpan{animation:none!important}}</style>
 <style id="ftBig">.ft2 .fic a{font-size:15px!important}.ft2 .fsub,.ft2 .fnote{font-size:15px}.ft2 .dlvh{font-size:14px;text-transform:uppercase}.ft2 .fpay{font-size:15px!important;line-height:1.55!important}.ft2 .flinks a{font-size:16.5px;font-weight:900;-webkit-text-stroke:.45px currentColor}.ft2 .fine{font-size:15.5px}</style>
 </head>
@@ -1076,17 +1076,17 @@ function galHtml(title,cta){if(!GAL.length)return '';const gp=(()=>{const cc=MEN
   return `<div class="gal"><div class="hs"><span>${title}</span>${cta?'<button data-go="custom">Custom cakes ›</button>':''}</div>${sx('gal').collage===true?`<figure class="gcol" data-gz="${GAL.length-1}"><img src="${esc(galUrl(GAL[GAL.length-1]))}" alt="Cravella custom theme cakes"></figure>`:`<div class="gl-tr">${GAL.map((g,i)=>`<figure class="gs" data-gz="${i}"><img src="${esc(galUrl(g))}" alt="${esc(g.cap||'Custom theme cake')}"${galSt(g)} ${i?'loading="lazy"':''}>${g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:''}</figure>`).join('')}</div>${GAL.length>1?`<div class="gl-dots">${GAL.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`}${(()=>{const cc=MENU.cakes.find(x=>x.custom);return cc?(cta?`<div class="gbw"><button class="gbtn sm" data-go="custom" data-jump="${cc.id}">Order a theme cake<small>from ${inr(cc.creams[0].prices[0])}/kg + taxes</small></button></div>`:`<button class="gbtn" data-go="custom" data-jump="${cc.id}">Order with your reference photo<small>Theme cakes from ${inr(cc.creams[0].prices[0])} per kg + taxes</small></button>`):''})()}</div>`}
 const galIdx=tr=>{const k=[...tr.children];let b=0,d=1e9;const c=tr.scrollLeft+tr.clientWidth/2;k.forEach((x,i)=>{const m=Math.abs(x.offsetLeft+x.clientWidth/2-c);if(m<d){d=m;b=i}});return b};
 const galGo=(tr,i)=>{const x=tr.children[i];if(x)tr.scrollTo({left:x.offsetLeft-(tr.clientWidth-x.clientWidth)/2,behavior:'smooth'})};
-const galPanWait=tr=>{const i=galIdx(tr);if(tr._pi!==i){tr._pi=i;tr._pt=Date.now()}const c=tr.children[i];return !!(c&&c.querySelector('img.gpan'))&&Date.now()-tr._pt<7800};
+const galPanWait=tr=>{const i=galIdx(tr);if(tr._pi!==i){tr._pi=i;tr._pt=Date.now()}const c=tr.children[i];return !!(c&&c.querySelector('img.gpan'))&&Date.now()-tr._pt<2*(+sx('gal').secs||5)*1000-900};
 let galHold=0;
-function galWire(){document.querySelectorAll('.gal .gl-tr').forEach(tr=>{if(tr._w)return;tr._w=1;const dots=tr.parentNode.querySelectorAll('.gl-dots i');
-  tr.addEventListener('scroll',()=>{const i=galIdx(tr);dots.forEach((d,k)=>d.classList.toggle('on',k===i));if(tr._ai!==i){tr._ai=i;const pi=tr.children[i]&&tr.children[i].querySelector('img.gpan');if(pi){pi.style.animation='none';void pi.offsetWidth;pi.style.animation=''}}},{passive:true});
+function galWire(){document.documentElement.style.setProperty('--pd',(2*(+sx('gal').secs||5)-.6)+'s');document.querySelectorAll('.gal .gl-tr').forEach(tr=>{if(tr._w)return;tr._w=1;const dots=tr.parentNode.querySelectorAll('.gl-dots i');
+  tr.addEventListener('scroll',()=>{const i=galIdx(tr);dots.forEach((d,k)=>d.classList.toggle('on',k===i));if(tr._ai!==i){tr._ai=i;const pi=tr.children[i]&&tr.children[i].querySelector('img.gpan');if(pi){pi.style.setProperty('animation','none','important');void pi.offsetWidth;pi.style.removeProperty('animation')}}},{passive:true});
   ['pointerdown','touchstart','wheel','mouseenter'].forEach(ev=>tr.addEventListener(ev,()=>{galHold=Date.now()+8000},{passive:true}))})}
 new MutationObserver(galWire).observe($('panel'),{childList:true,subtree:true});
-function galTick(){const G=sx('gal');setTimeout(galTick,Math.max(2000,(+G.secs||5)*1000));
+function galTick(){const G=sx('gal');document.documentElement.style.setProperty('--pd',(2*(+sx('gal').secs||5)-.6)+'s');setTimeout(galTick,Math.max(2000,(+G.secs||5)*1000));
   if(G.auto===false||document.hidden||Date.now()<galHold||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   document.querySelectorAll('.gal:not(.hgx) .gl-tr').forEach(tr=>{const n=tr.children.length;if(n<2)return;const r=tr.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(galPanWait(tr))return;galGo(tr,(galIdx(tr)+1)%n)})}
 setTimeout(galTick,3500);
-function hgTick(){setTimeout(hgTick,Math.max(2000,(+sx('gal').secs||5)*1000));if(sx('gal').auto===false||document.hidden||Date.now()<galHold||matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.hgx .gl-tr').forEach(tr=>{const n=tr.children.length;if(n<2)return;const r=tr.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(galPanWait(tr))return;galGo(tr,(galIdx(tr)+1)%n)})}
+function hgTick(){document.documentElement.style.setProperty('--pd',(2*(+sx('gal').secs||5)-.6)+'s');setTimeout(hgTick,Math.max(2000,(+sx('gal').secs||5)*1000));if(sx('gal').auto===false||document.hidden||Date.now()<galHold||matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.hgx .gl-tr').forEach(tr=>{const n=tr.children.length;if(n<2)return;const r=tr.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(galPanWait(tr))return;galGo(tr,(galIdx(tr)+1)%n)})}
 setTimeout(hgTick,5000);
 document.addEventListener('click',e=>{if(e.target.closest('[data-hgo]')){const hs=[...document.querySelectorAll('#panel .hs')],t=hs.find(h=>/^cakes/i.test(h.textContent.trim()))||hs[0];if(t){const tb=$('tabs'),off=(parseFloat(getComputedStyle(tb).top)||0)+tb.offsetHeight+14;scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-off),behavior:'smooth'})}return}const z=e.target.closest('[data-gz]');if(!z)return;const g=GAL[+z.dataset.gz];if(!g)return;
   openZoom(galUrl(g),g.cap)});
