@@ -1082,11 +1082,12 @@ function galWire(){document.querySelectorAll('.gal .gl-tr').forEach(tr=>{if(tr._
   tr.addEventListener('scroll',()=>{const i=galIdx(tr);dots.forEach((d,k)=>d.classList.toggle('on',k===i));if(tr._ai!==i){tr._ai=i;const pi=tr.children[i]&&tr.children[i].querySelector('img.gpan');if(pi){pi.style.animation='none';void pi.offsetWidth;pi.style.animation=''}}},{passive:true});
   ['pointerdown','touchstart','wheel','mouseenter'].forEach(ev=>tr.addEventListener(ev,()=>{galHold=Date.now()+8000},{passive:true}))})}
 new MutationObserver(galWire).observe($('panel'),{childList:true,subtree:true});
-function galTick(){const G=sx('gal');setTimeout(galTick,Math.max(2000,(+G.secs||3.5)*1000));
+function galTick(){const G=sx('gal');setTimeout(galTick,Math.max(2000,(+G.secs||5)*1000));
   if(G.auto===false||document.hidden||Date.now()<galHold||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   document.querySelectorAll('.gal:not(.hgx) .gl-tr').forEach(tr=>{const n=tr.children.length;if(n<2)return;const r=tr.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(galPanWait(tr))return;galGo(tr,(galIdx(tr)+1)%n)})}
 setTimeout(galTick,3500);
-setInterval(()=>{if(sx('gal').auto===false||document.hidden||Date.now()<galHold||matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.hgx .gl-tr').forEach(tr=>{const n=tr.children.length;if(n<2)return;const r=tr.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(galPanWait(tr))return;galGo(tr,(galIdx(tr)+1)%n)})},2200);
+function hgTick(){setTimeout(hgTick,Math.max(2000,(+sx('gal').secs||5)*1000));if(sx('gal').auto===false||document.hidden||Date.now()<galHold||matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.hgx .gl-tr').forEach(tr=>{const n=tr.children.length;if(n<2)return;const r=tr.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(galPanWait(tr))return;galGo(tr,(galIdx(tr)+1)%n)})}
+setTimeout(hgTick,5000);
 document.addEventListener('click',e=>{if(e.target.closest('[data-hgo]')){const hs=[...document.querySelectorAll('#panel .hs')],t=hs.find(h=>/^cakes/i.test(h.textContent.trim()))||hs[0];if(t){const tb=$('tabs'),off=(parseFloat(getComputedStyle(tb).top)||0)+tb.offsetHeight+14;scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-off),behavior:'smooth'})}return}const z=e.target.closest('[data-gz]');if(!z)return;const g=GAL[+z.dataset.gz];if(!g)return;
   openZoom(galUrl(g),g.cap)});
 function openZoom(src,cap){if(document.getElementById('zoomBox'))return;const b=document.createElement('div');b.id='zoomBox';b.innerHTML=`<button class="zb" aria-label="Go back">‹ Back</button><img alt="" src="${esc(src)}">${cap?`<b>${esc(cap)}</b>`:''}`;const cl=()=>{b.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')cl()};b.onclick=cl;document.addEventListener('keydown',kd);document.body.appendChild(b)}
