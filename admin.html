@@ -2165,10 +2165,10 @@ $('panel').addEventListener('click',async e=>{
     if(pk){D.payAsk=null;if(o.status===st){payMark(o,pk,amt);return}}
     if(st==='Cancelled'){if(D.cxOk!==id){cxOpen(id);return}D.cxOk=null}
     if(st==='Delivered'&&!confirmDelivered(o))return;
-    if(st==='Ready'){const pf=payInfo(o);if(!pf.later&&!pf.advPaid&&!pf.full&&!confirm('No advance or payment is recorded for '+o.id+' ('+o.name+').\n\nMark it Ready anyway? The customer will get an "order ready" WhatsApp message.'))return}
+    let askpay=0;if(st==='Ready'){const pf=payInfo(o);if(!pf.later&&!pf.advPaid&&!pf.full){if(!confirm('No advance or payment is recorded for '+o.id+' ('+o.name+').\n\nMark it Ready? The customer will get the "order ready" WhatsApp message, and then the payment QR asking for the full '+inr(o.total)+'.'))return;askpay=1}}
     const nc=card.querySelector('[data-notify]'),notify=st!=='Confirmed'&&(nc?nc.checked:!!o.email);
     const prev=o.status;o.status=st;let y=scrollY;render();scrollTo(0,y);   // show the change at once, save in the background
-    try{const r=await api({action:'admin_status',id,status:st,notify});
+    try{const r=await api(askpay?{action:'admin_status',id,status:st,notify,askpay:1}:{action:'admin_status',id,status:st,notify});
       if(r.ok){toast(st+(r.mailed?' · customer emailed':''));saveCache();if(st==='Confirmed')openMail(id,'confirm');if(pk)payMark(o,pk,amt)}
       else{o.status=prev;y=scrollY;render();scrollTo(0,y);toast(r.error||'Could not update')}}
     catch(_){o.status=prev;y=scrollY;render();scrollTo(0,y);toast('No connection. Change not saved.')}
