@@ -1002,7 +1002,7 @@ const tShort=ms=>{const d=new Date(ms),td=new Date();const tm=d.toLocaleTimeStri
 const advAmt=o=>{const t=Math.round(+o.total||0),a=Math.round(+o.advAsk||0);return a>=Math.round(t/2)&&a<t?a:Math.round(t/2)};
 function payInfo(o){
   const cx=o.status==='Cancelled',ix=OSTEP.findIndex(x=>x[0]===o.status),full=!!(o.paid&&(o.paid.k==='full'||(o.paid.k==='adv'&&Number(o.paid.amt)>0&&Number(o.paid.amt)>=Math.round(Number(o.total)||0))));
-  const advRec=o.paid&&o.paid.k==='adv',advPaid=full||advRec||(ix>=2&&!cx);
+  const advRec=o.paid&&o.paid.k==='adv',advPaid=full||advRec||(ix>=2&&!cx&&o.status==='Delivered');
   const adv=advRec&&o.paid.amt?Number(o.paid.amt):advAmt(o);
   const paidAmt=full?o.total:advPaid?adv:0,due=Math.max(0,o.total-paidAmt);
   const balT=waSentAt(o,'cravella_balance_due'),rvT=waSentAt(o,'cravella_review_request');
@@ -1046,7 +1046,7 @@ function nextHtml(o,f){
   if(st==='New')return advNew(o,first);
   if(st==='Confirmed')return advWait(o,f,first);
   if(st==='Advance received')return B('bl','🎂','Bake it, then tap Ready',f.full?'Already paid in full.':bqOn?`The ${inr(f.due)} balance request goes out on WhatsApp by itself when you tap Ready.`:'Automatic balance request is off (Settings → WhatsApp).',`<button class="btn sm" data-s="Ready">Mark ready</button>`);
-  if(st==='Ready'&&f.due>0)return B('am','⏳',`Waiting for the ${inr(f.due)} balance`,f.balT?`Balance request sent on WhatsApp at ${esc(tShort(f.balT))} ✓`:bqOn?'Balance request is sent automatically when you tap Ready.':'Automatic balance request is off. Ask '+first+' on WhatsApp.',`<button class="btn sm" data-payfull="${esc(o.id)}">Mark balance received</button><button class="btn ol sm" data-s="Delivered">${pk?'Mark collected':'Mark delivered'}</button>`);
+  if(st==='Ready'&&f.due>0)return B('am','⏳',`Waiting for the ${inr(f.due)} ${f.advPaid?'balance':'payment'}`,!f.advPaid&&!f.balT?'No payment is recorded for this order yet. Record it when the customer pays.':f.balT?`Balance request sent on WhatsApp at ${esc(tShort(f.balT))} ✓`:bqOn?'Balance request is sent automatically when you tap Ready.':'Automatic balance request is off. Ask '+first+' on WhatsApp.',`<button class="btn sm" data-payfull="${esc(o.id)}">Mark balance received</button><button class="btn ol sm" data-s="Delivered">${pk?'Mark collected':'Mark delivered'}</button>`);
   if(st==='Ready')return pk?B('bl','🛍','Ready for pickup','Fully paid. Tap when '+first+' collects it.',`<button class="btn sm" data-s="Delivered">Mark collected</button>`)
     :o.own?B('bl','🚗','Deliver it yourself','Fully paid'+(o.address?' · '+esc(String(o.address).split(',').slice(-2).join(',').trim()):'')+'. Tap Delivered once it reaches '+first+'.',`<button class="btn sm" data-s="Delivered">Mark delivered</button>`)
     :B('bl','🛵','Book Porter and send it out','Fully paid'+(o.address?' · '+esc(String(o.address).split(',').slice(-2).join(',').trim()):'')+'. Tap Delivered once it reaches '+first+'.',`<a class="btn ol sm" href="https://porter.in/" target="_blank" rel="noopener">Open Porter</a><button class="btn sm" data-s="Delivered">Mark delivered</button>`);
@@ -1078,7 +1078,7 @@ function stepsHtml(o,f){
   const S=[
     {l:'Order placed',done:true,m:esc(String(o.placed||'').replace(/,.*$/,''))},
     {l:'Price confirmed',s:'Confirmed',done:ix>=1,tag:'you',m:ix>=1?(f.once?'':'Waiting for the advance'):'Confirm, then send the payment request'},
-    {l:f.once?'Paid in full':'Booked',s:'Advance received',done:ix>=2||f.full,tag:(o.paid&&o.paid.via&&/razorpay/.test(o.paid.via))?'auto':'you',m:f.once?'Paid in full · '+inr(o.total):(ix>=2?inr(f.adv)+' advance received · order is booked':'Booked when the advance arrives. Pay link pays it by itself, otherwise check the screenshot and tap')},
+    {l:f.once?'Paid in full':'Booked',s:'Advance received',done:ix>=2||f.full,tag:(o.paid&&o.paid.via&&/razorpay/.test(o.paid.via))?'auto':'you',m:f.once?'Paid in full · '+inr(o.total):(ix>=2?(f.advPaid?inr(f.adv)+' advance received · order is booked':'Marked booked, but no advance is recorded yet'):'Booked when the advance arrives. Pay link pays it by itself, otherwise check the screenshot and tap')},
     {l:'Baking',bk:1,done:isBk(o)||ix>=3,tag:'you',m:isBk(o)||ix>=3?'':'Tap when you start baking'},
     {l:'Ready',s:'Ready',done:ix>=3,tag:bqOn&&!f.once?'auto':'you',m:f.balT?'Balance request sent '+tShort(f.balT):bqOn&&!f.full?'Balance request goes out by itself':''},
     {l:'Balance paid',pay:1,done:f.full,tag:'you',m:f.full?'Received':dl?'Tap to mark the balance received':'Check the screenshot, then tap'},
