@@ -298,6 +298,7 @@ body{background:radial-gradient(700px 300px at 90% -4%,#1c3470,transparent 70%),
 @media (prefers-reduced-motion:reduce){.rvbig{animation:none}}
 .eggst{flex:none;display:block;width:58px;height:44px;padding:0;margin:0;border:2px dashed #fff8e0;border-radius:12px;background:#0f6b37 linear-gradient(135deg,#1b8a4a,#0f6b37);box-shadow:0 0 0 1px #0f6b37,0 0 6px 1px rgba(60,220,120,.45),0 3px 10px rgba(15,107,55,.35);color:#fff;cursor:pointer;text-align:center;transform:rotate(-3deg);font-family:inherit;animation:eggglow 2.2s ease-in-out infinite}
 .eggst b{display:block;font-weight:800;font-size:16px;line-height:1}
+@media (max-width:440px){#hdr .eggst{display:none!important}}
 .eggst span{display:block;font-weight:700;font-size:8px;letter-spacing:1.4px;margin-top:2px}
 #hdr .hrow{gap:6px}
 #hdr .hr2{gap:6px}
@@ -1049,6 +1050,7 @@ function drawSky(){const H=$('hdr'),B=H&&H.querySelector('.band');if(!B)return;B
   B.insertAdjacentHTML('afterbegin','<svg class="xsky" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+o+'</svg>')}
 function xdLogo(on){const im=document.querySelector('#hdr .lgp img');if(!im)return;if(on){if(!im.dataset.orig)im.dataset.orig=im.getAttribute('src');im.src='cravella-logo-white.png'}else if(im.dataset.orig){im.src=im.dataset.orig;delete im.dataset.orig}}
 function drawDeco(){const H=$('hdr');if(!H)return;drawSky();H.querySelectorAll('.xdeco').forEach(n=>n.remove());
+  return; /* trees, star and kids removed from the header: they overlapped the Sign up / Sign in button */
   if(!xdOn())return;const br=H.querySelector('.brand'),eg=H.querySelector('.eggst'),r2=H.querySelector('.hr2');if(!br||!eg||!r2)return;
   const hb=H.getBoundingClientRect(),a=br.getBoundingClientRect(),b=eg.getBoundingClientRect(),c=r2.getBoundingClientRect();
   const g1=[a.right-hb.left,b.left-hb.left],g2=[b.right-hb.left,c.left-hb.left],top=Math.round(a.top-hb.top)-2;
