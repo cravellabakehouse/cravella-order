@@ -511,6 +511,11 @@ body.nav-on .bn>*:nth-child(5){animation-delay:.22s}
 .gs img.gpan,.hgs img.gpan{height:100%!important;transform:none!important;will-change:object-position;animation:gpan var(--pd,9s) ease-in-out .3s both!important}
 @media (prefers-reduced-motion:reduce){.gs img.gpan,.hgs img.gpan{animation:none!important}}
 /* sign-up required to order: big header button + review card */
+.adc{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px;padding:14px;border-radius:14px;background:#fff;border:1.5px solid #1b8a4a}
+.adc b{font-size:15px;color:#14663a}.adc span{font-size:15px;line-height:1.4;color:#3b2416}.adc button{align-self:flex-start;margin:4px 0 0}
+.adc.warn{border-color:#a24a00;background:#fff7ec}.adc.warn b{color:#a24a00}
+.danger{color:#9b1c1c!important}
+.dbtn{background:#9b1c1c!important;color:#fff!important}
 #suBtns button{width:100%;margin-top:12px;padding:16px;font-size:16px;font-weight:800;border-radius:14px}
 #suBtns button.eml2{background:#fff!important;color:#0d2160!important;border:2px solid #0d2160!important;box-shadow:none!important}
 .suc button.eml{background:#fff!important;color:#0d2160!important;border:2px solid #0d2160!important;box-shadow:none!important}
@@ -578,7 +583,7 @@ body.nav-on .bn>*:nth-child(5){animation-delay:.22s}
   <label class="f" id="modeLbl">Pickup or delivery</label>
   <div class="seg" id="modeSeg"><button data-m="Pickup" class="on">Pickup</button><button data-m="Delivery">Delivery</button></div>
   <div class="hint" style="margin-top:6px">Delivery is within Bengaluru only. Pickup is by appointment, at a time we confirm after your order.</div>
-  <div id="addrBox" style="display:none"><label class="f" for="fHouse">Flat / house no. &amp; building *</label><input class="i" id="fHouse" maxlength="80" autocomplete="address-line1" placeholder="Flat 12, Tower B, Prestige Apartments"><label class="f" for="fAddr">Street &amp; area *</label><textarea class="i" id="fAddr" style="min-height:58px" autocomplete="address-line2" placeholder="3rd Cross, Sahakar Nagar"></textarea><label class="f" for="fLand">Landmark</label><input class="i" id="fLand" maxlength="60" placeholder="Near Reliance Fresh, opposite the temple"><label class="f" for="fPin">Pincode *</label><input class="i" id="fPin" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="560001"><div class="hint" id="pinMsg">Bengaluru pincodes only (560001 to 560103).</div><button type="button" class="geob" id="geoBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span id="geoT">Pin my location on Google Maps</span></button><input type="hidden" id="fGeo"><div class="hint" id="geoMsg">Optional. Helps the delivery rider (Porter, etc.) find you exactly.</div><div class="hint"><b class="dlvh">Delivery is booked through Porter.</b> You pay the courier directly.</div></div>
+  <div id="addrBox" style="display:none"><div id="addrDef"></div><div id="addrFields"><label class="f" for="fHouse">Flat / house no. &amp; building *</label><input class="i" id="fHouse" maxlength="80" autocomplete="address-line1" placeholder="Flat 12, Tower B, Prestige Apartments"><label class="f" for="fAddr">Street &amp; area *</label><textarea class="i" id="fAddr" style="min-height:58px" autocomplete="address-line2" placeholder="3rd Cross, Sahakar Nagar"></textarea><label class="f" for="fLand">Landmark</label><input class="i" id="fLand" maxlength="60" placeholder="Near Reliance Fresh, opposite the temple"><label class="f" for="fPin">Pincode *</label><input class="i" id="fPin" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="560001"><div class="hint" id="pinMsg">Bengaluru pincodes only (560001 to 560103).</div><button type="button" class="geob" id="geoBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span id="geoT">Pin my location on Google Maps</span></button><input type="hidden" id="fGeo"><div class="hint" id="geoMsg">Optional. Helps the delivery rider (Porter, etc.) find you exactly.</div><div class="hint"><b class="dlvh">Delivery is booked through Porter.</b> You pay the courier directly.</div></div></div>
 
   <label class="f" id="dateLbl">Date &amp; time</label>
   <div class="two"><input class="i" type="date" id="fDate"><select class="i" id="fTime"></select></div>
@@ -1325,7 +1330,7 @@ function renderReview(){saveCart();
   $('modeLbl').textContent=sep?'Cakes: pickup or delivery':'Pickup or delivery';
   $('splitBox').style.display=sep?'block':'none';
   $('dateLbl').textContent=sep?'Cakes: date & time':'Date & time';
-  {const nd=S.mode==='Delivery'||(sep&&S.mode2==='Delivery');$('addrBox').style.display=nd?'block':'none';if(nd&&typeof geoUi==='function')geoUi();$('revDelRow').style.display=nd?'flex':'none'}
+  {const nd=S.mode==='Delivery'||(sep&&S.mode2==='Delivery');$('addrBox').style.display=nd?'block':'none';if(nd&&typeof geoUi==='function')geoUi();$('revDelRow').style.display=nd?'flex':'none';if(typeof renderAddrDef==='function')renderAddrDef()}
   if(sep){const m2=minDate2(),f2=$('fDate2');f2.min=ymd(m2);if(f2.value&&f2.value<f2.min)f2.value='';limitTimes(f2,$('fTime2'),LEAD.other);
     $('dateHint2').textContent='Earliest: '+m2.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+earliestAt(LEAD.other)+' (bakes need at least 24 hours\' notice; any later date works).'}
   $('dateHint').textContent='Earliest: '+md.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+earliestAt(leadHours())+(cakeLead()>=120?' (Classic Orange Plum Cake needs at least 5 days\' notice; any later date works)':hasCustom()?' (custom and theme cakes need at least 2 days\' notice; any later date works)':' (at least 24 hours after you order; any later date works)');
@@ -1335,7 +1340,7 @@ function tsLoad(){if(TS.l||PV||!/^0x/.test(TS_KEY))return;TS.l=1;window.tsReady=
   const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tsReady';s.async=true;s.defer=true;document.head.appendChild(s)}
 function tsToken(ms){if(TS.tok)return Promise.resolve(TS.tok);if(!TS.l)return Promise.resolve('');return new Promise(res=>{const tm=setTimeout(()=>res(''),ms);TS.w.push(t=>{clearTimeout(tm);res(t)})})}
 function tsUsed(){TS.tok='';try{if(TS.id!=null)turnstile.reset(TS.id)}catch(_){}}
-function openReview(){tsLoad();$('review').classList.add('on');document.body.style.overflow='hidden';renderReview();prefill();$('review').scrollTop=0;if(A.tok&&!A.profile)loadMe().then(prefill)}
+function openReview(){S.addrNew=false;tsLoad();$('review').classList.add('on');document.body.style.overflow='hidden';renderReview();prefill();$('review').scrollTop=0;if(A.tok&&!A.profile)loadMe().then(prefill)}
 function closeReview(){$('review').classList.remove('on');document.body.style.overflow=''}
 $('barGo').onclick=goOrder;
 /* draggable floating cart button */
@@ -1449,12 +1454,13 @@ $('submit').onclick=async()=>{
   const sp=sp0&&!(sp0.date===date&&sp0.time===time&&sp0.mode===S.mode)?sp0:null;
   const needDel=S.mode==='Delivery'||!!(sp&&sp.mode==='Delivery');
   if(S.cakes.some(l=>{const c=findCake(l.id);return c&&c.custom})&&!S.photos.length)return fail('For your custom cake, please upload a sample reference photo of the design you like.','photoLbl');
-  if(needDel&&!$('fHouse').value.trim()&&!/\d/.test(addr))return fail('Please enter your flat / house number and building name.','fHouse');
-  if(needDel&&addr.length<4)return fail('Please enter your street and area.','fAddr');
-  if(needDel&&!pinOk($('fPin').value))return fail('We deliver only within Bengaluru (pincodes 560001 to 560103). Enter a Bengaluru pincode, or choose Pickup.','fPin');
+  const sv=needDel&&useSaved();
+  if(needDel&&!sv&&!$('fHouse').value.trim()&&!/\d/.test(addr))return fail('Please enter your flat / house number and building name.','fHouse');
+  if(needDel&&!sv&&addr.length<4)return fail('Please enter your street and area.','fAddr');
+  if(needDel&&!sv&&!pinOk($('fPin').value))return fail('We deliver only within Bengaluru (pincodes 560001 to 560103). Enter a Bengaluru pincode, or choose Pickup.','fPin');
   function fail(m,id){err.textContent=m;const el=$(id);document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));el.classList.add('bad');if(el.tagName==='INPUT'&&el.type!=='date'||el.tagName==='TEXTAREA')el.focus({preventScroll:true});err.scrollIntoView({block:'center',behavior:'smooth'})}
   {const em=$('fEmail').value.trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return fail('Please check your email address, or leave it empty.','fEmail')}
-  const payload={token:A.tok||'',hp:$('fHp').value,name,phone,email:$('fEmail').value.trim().slice(0,120),date,time,mode:S.mode,address:needDel?buildAddr():'',notes:(hasCustom()&&$('fBudget').value.trim()?'Budget: '+$('fBudget').value.trim().slice(0,30)+'. ':'')+notes,photos:S.cakes.length?S.photos:[],
+  const payload={token:A.tok||'',hp:$('fHp').value,name,phone,email:$('fEmail').value.trim().slice(0,120),date,time,mode:S.mode,address:needDel?(sv?savedAddr().text:buildAddr()):'',notes:(hasCustom()&&$('fBudget').value.trim()?'Budget: '+$('fBudget').value.trim().slice(0,30)+'. ':'')+notes,photos:S.cakes.length?S.photos:[],
     items:itemsPayload(),split:sp,coupon:S.coupon?S.coupon.code:'',clientTotal:Math.round(t.tot)};
   const btn=$('submit');btn.disabled=true;btn.textContent='Sending…';
   const trip=S.mode==='Delivery'?'Delivery: ':'Pickup: ',trip2=sp&&sp.mode==='Delivery'?'Delivery: ':'Pickup: ';
@@ -1627,12 +1633,24 @@ async function loadMe(){
   }catch(_){}
   accBtn();
 }
+/* delivery address: default is the address saved at sign-up; the customer can use another one for this order only */
+function savedAddr(){const p=A.profile;if(!A.tok||!p)return null;
+  const t=p.line?[p.line,p.landmark?'Landmark: '+p.landmark:'',(p.city||'Bengaluru')+(p.pin?' '+p.pin:'')].filter(Boolean).join(', '):(p.address||'');
+  const six=/^\d{6}$/.test(p.pin||'');return t?{text:t.slice(0,240),ok:six?pinOk(p.pin):(!p.line&&!!p.address),out:six&&!pinOk(p.pin)}:null}
+function useSaved(){const a=savedAddr();return !!(a&&a.ok&&!S.addrNew)}
+function renderAddrDef(){const d=$('addrDef'),f=$('addrFields');if(!d||!f)return;const a=savedAddr();
+  if(!a){d.innerHTML='';f.style.display='';return}
+  if(a.ok&&!S.addrNew){d.innerHTML='<div class="adc"><b>Delivering to your saved address</b><span>'+esc(a.text)+'</span><button type="button" class="btn ol sm" data-addr="new" style="margin-top:6px">Use a different address for this order</button></div>';f.style.display='none';return}
+  d.innerHTML=a.ok?'<div class="hint" style="margin-top:8px"><a class="lnk" data-addr="saved">Use my saved address instead</a></div>':(a.out?'<div class="adc warn"><b>Your saved address is outside our delivery area</b><span>We deliver only within Bengaluru. Enter a Bengaluru address for this order, or choose Pickup.</span></div>':'<div class="adc warn"><b>Your saved address is incomplete</b><span>Please enter your delivery address for this order. You can complete your saved details under My account.</span></div>');
+  f.style.display=''}
+document.addEventListener('click',e=>{const q=e.target.closest('[data-addr]');if(!q)return;e.preventDefault();
+  if(q.dataset.addr==='new'){S.addrNew=true;['fHouse','fAddr','fLand','fPin','fGeo'].forEach(i=>{const el=$(i);if(el)el.value=''});renderAddrDef();const h=$('fHouse');if(h)setTimeout(()=>h.focus({preventScroll:false}),30)}
+  else{S.addrNew=false;renderAddrDef()}});
 function prefill(){const p=A.profile;if(!p)return;
   if(!$('fName').value&&p.name)$('fName').value=p.name;
   if(!$('fPhone').value&&p.phone)$('fPhone').value=p.phone;
   if(!$('fEmail').value){const em=/@mobile\.cravella$/.test(p.email||'')?p.email2:p.email;if(em)$('fEmail').value=em}
-  if(!$('fAddr').value&&(p.line||p.address))$('fAddr').value=p.line?p.line+(p.landmark?', near '+p.landmark:''):p.address;
-  if(!$('fPin').value&&/^\d{6}$/.test(p.pin||''))$('fPin').value=p.pin}
+  renderAddrDef()}
 const STL={New:'Received',Confirmed:'Price confirmed · advance due','Advance received':'Booked',Delivered:'Completed',Cancelled:'Cancelled'};
 const stCls=s=>s==='Advance received'?'Advance':s;
 /* Razorpay Standard Checkout: the customer pays an order online. The amount is always worked out on our server. */
@@ -1711,7 +1729,14 @@ function detForm(p,locked){
     <div class="hint" id="pPinHint" style="color:#a24a00"></div></div>`}
 function acRender(){
   const b=$('acBody'),m=A.msg?`<div class="err">${esc(A.msg)}</div>`:'';
-  if(A.view==='pick'){
+  if(A.view==='del'){
+    const open=(A.orders||[]).filter(o=>o.status!=='Delivered'&&o.status!=='Cancelled').length;
+    b.innerHTML=`<h2 class="t" style="margin-top:20px;font-size:23px">Delete your account?</h2>
+    <p class="hint" style="font-size:14px">This removes your saved name, number, email and address, and you will be signed out. You can sign up again any time.</p>
+    <p class="hint" style="font-size:14px">Past orders stay with us as records (we need them for tax and invoices), but they will no longer be shown to you.${open?' You have '+open+' open order'+(open>1?'s':'')+'; we will still complete '+(open>1?'them':'it')+'. Message us on WhatsApp if you want to cancel '+(open>1?'them':'it')+'.':''}</p>${m}
+    <button class="go dbtn" data-act="delyes" style="width:100%;margin-top:14px;padding:15px;font-size:16px">Yes, delete my account</button>
+    <button class="btn ol" data-act="delno" style="width:100%;margin-top:10px">Keep my account</button>`;
+  }else if(A.view==='pick'){
     b.innerHTML=`<h2 class="t" style="margin-top:20px;font-size:23px">Sign up or sign in</h2>
     <p class="hint" style="font-size:14px">Choose how you would like to get your 6-digit code. No password needed.</p>
     <button class="go" data-act="tomob" style="width:100%;margin-top:16px;padding:16px;font-size:17px">💬 Continue with WhatsApp</button>
@@ -1758,7 +1783,8 @@ function acRender(){
     <div class="sec2" style="display:flex;justify-content:space-between;align-items:center">Your details${p.reg&&!A.edit?'<button class="btn ol sm" data-act="edit" style="font-size:13.5px;width:auto;flex:none;margin:0;padding:8px 16px">✏️ Edit</button>':''}</div>
     ${detForm(p,p.reg&&!A.edit)}${m}
     ${p.reg&&!A.edit?'<div class="hint" style="margin-top:8px">These details fill in your orders automatically. Tap Edit to change them.</div>':`<button class="go" data-act="save" style="width:100%;margin-top:14px;padding:14px;font-size:16px">Save my details</button>${p.reg?'<button class="btn ol" data-act="canceledit" style="margin-top:8px">Cancel</button>':''}`}
-    <button class="btn ol" data-act="out">Sign out</button>`;
+    <button class="btn ol" data-act="out">Sign out</button>
+    <p class="hint" style="text-align:center;margin-top:22px"><a class="lnk danger" data-act="delask">Delete my account</a></p>`;
   }
 }
 async function acDo(btn,fn){if(A.busy)return;A.busy=true;const t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Please wait…'}A.msg='';
@@ -1798,6 +1824,13 @@ $('acBody').addEventListener('click',e=>{
     if(r.ok){A.profile=r.profile;A.edit=false;accBtn();
       if(A.view==='reg'){A.view='home';const inReview=$('review').classList.contains('on');closeAcct();if(inReview)prefill();else scrollTo({top:Math.max(0,$('tabs').offsetTop),behavior:'smooth'});toast('Welcome to Cravella! Your account is ready.');loadMe()}
       else toast('Details saved')}else if(r.error==='auth'){setTok('');A.view='in';A.msg='Please sign in again.'}else A.msg=r.error});
+  if(a==='delask'){A.view='del';A.msg='';acRender();$('acct').scrollTop=0;return}
+  if(a==='delno'){A.view='home';A.msg='';acRender();return}
+  if(a==='delyes')return acDo(x,async()=>{
+    if(!live()){A.msg='Not available in this preview.';return}
+    const t=A.tok,r=await api({action:'delete_account',token:t});
+    if(r.ok||r.error==='auth'){setTok('');A.profile=null;A.orders=null;A.view='in';A.email='';A.mob='';accBtn();clearOrder();try{sessionStorage.removeItem('cb_contact')}catch(_){}closeAcct();toast(r.ok?'Your account has been deleted.':'You were signed out.')}
+    else A.msg=r.error||'Could not delete your account. Please try again.'});
   if(a==='out')return acDo(x,async()=>{const t=A.tok;setTok('');A.profile=null;A.orders=null;A.view='in';A.email='';accBtn();clearOrder();try{sessionStorage.removeItem('cb_contact')}catch(_){}try{await api({action:'logout',token:t})}catch(_){}});
   if(a==='pay'){rzpPay(x);return}
   if(a==='re'){const o=A.orders[+x.dataset.i];if(!o)return;
