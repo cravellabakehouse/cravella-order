@@ -2042,13 +2042,24 @@ function histHtml(a,L,err){
   if(!L)return h+'<div class="hint">Loading orders…</div>';
   if(!L.length)return h+'<div class="hint">No orders yet.</div>';
   h+=`<div class="hint" style="margin-bottom:8px"><b>${L.length}</b> order${L.length>1?'s':''} · <b>${inr(tot)}</b> in total (cancelled orders not counted)</div>`;
-  return h+L.map(o=>{const items=(o.rows||[]).map(r=>esc(r.name)+(r.qty?' · '+esc(r.qty):'')).join('<br>')||esc((o.lines||[]).join(', '));
-    const paid=o.paid?`<span class="acx-p g">Paid ${inr(o.paid.amt||o.total)}</span>`:'<span class="acx-p o">Not paid</span>';
-    return `<div style="border:1px solid var(--line,#e5d9c5);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff">
-    <div class="row" style="justify-content:space-between"><b>${esc(o.id)}</b><b>${inr(o.total)}</b></div>
-    <div class="hint">Placed ${esc(o.placed)} · ${esc(o.mode)}${o.date?' · for '+esc(/^\d{4}-\d{2}-\d{2}$/.test(o.date)?new Date(o.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):o.date)+(o.time?', '+esc(o.time):''):''}</div>
-    <div style="margin:6px 0;font-size:14px;line-height:1.4">${items}</div>
-    <div><span class="acx-p ${o.status==='Cancelled'?'o':'w'}">${esc(o.status)}</span> ${paid}</div></div>`}).join('')}
+  return h+L.map(o=>{
+    const items=(o.rows||[]).map(r=>`<div class="row" style="justify-content:space-between;gap:10px"><span>${esc(r.name)}${r.qty?' · '+esc(r.qty):''}</span><span>${r.amount!=null?inr2(r.amount):''}</span></div>`).join('')||esc((o.lines||[]).join(', '));
+    const sub=o.subtotal||0,dis=o.discount||0,gst=o.gst||0,incl=!!o.gstIncl,paidAmt=o.paid?o.paid.amt||0:0,bal=Math.max(0,o.total-paidAmt);
+    const ln=(l,v,b)=>`<div class="row" style="justify-content:space-between;${b?'font-weight:700;border-top:1px solid #e5d9c5;padding-top:4px;margin-top:3px':''}"><span>${l}</span><span>${v}</span></div>`;
+    let bill=ln('Items total',inr2(sub||o.total));
+    if(dis>0)bill+=ln('Discount'+(o.discNote?' ('+esc(o.discNote)+')':''),'− '+inr2(dis));
+    if(o.noGst)bill+=ln('GST','Not charged');else if(gst>0)bill+=ln('GST'+(o.gstRate?' @ '+o.gstRate+'%':'')+(incl?' (included in price)':' (added)'),inr2(gst));
+    bill+=ln('Total bill',inr2(o.total),1);
+    if(o.paid){bill+=ln('Paid'+(o.paid.k==='full'?' in full':' (advance)')+(o.paid.at?' on '+dShort(o.paid.at):'')+(o.paid.via?' · online':''),inr2(paidAmt));if(bal>0&&o.status!=='Cancelled')bill+=ln('Balance due',inr2(bal),1)}else{bill+=ln('Paid','₹0.00');if(o.status!=='Cancelled')bill+=ln('Balance due',inr2(o.total),1)}
+    const when=o.date?(/^\d{4}-\d{2}-\d{2}$/.test(o.date)?new Date(o.date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}):o.date)+(o.time?', '+o.time:''):'';
+    const co=o.co&&o.co.g?`<div class="hint">GST invoice to: ${esc(o.co.n||'')} · GSTIN ${esc(o.co.g)}</div>`:'';
+    return `<div style="border:1px solid var(--line,#e5d9c5);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff">
+    <div class="row" style="justify-content:space-between"><b>${esc(o.id)}</b><span><span class="acx-p ${o.status==='Cancelled'?'o':'w'}">${esc(o.status)}</span></span></div>
+    <div class="hint">Placed ${esc(o.placed)}${o.invNo?' · Invoice '+esc(o.invNo):''}</div>
+    <div class="hint">${esc(o.mode)}${when?' · '+esc(when):''}</div>
+    <div style="margin:8px 0;font-size:14px;line-height:1.5">${items}</div>
+    <div style="font-size:14px;line-height:1.55;background:#fbf6ec;border-radius:8px;padding:8px 10px">${bill}</div>
+    ${co}${o.mode==='Delivery'&&o.address?`<div class="hint" style="margin-top:6px">📍 ${esc(o.address)}</div>`:''}${o.notes?`<div class="hint" style="margin-top:4px">📝 ${esc(o.notes)}</div>`:''}</div>`}).join('')}
 async function openHist(id){const a=(D.acc||[]).find(x=>x.id===id)||{id};
   $('hiIn').innerHTML=histHtml(a,null);showSheet('hiSheet');
   try{const r=await api({action:'admin_acc_orders',id});$('hiIn').innerHTML=r.ok?histHtml(a,r.orders||[]):histHtml(a,[],r.error||'Could not load orders.')}
