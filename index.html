@@ -1618,6 +1618,7 @@ function renderSubmitLbl(){const b=$('submit');if(!b)return;
   const out=needSU();
   w.style.display=out?'block':'none';b.style.display=out?'none':'';
   if(out)w.innerHTML=(CFG&&CFG.mlogin?'<button type="button" class="go" data-signin="m">💬 Sign up with WhatsApp to send order</button><button type="button" class="go eml2" data-signin="e">✉️ Sign up with email to send order</button>':'<button type="button" class="go" data-signin="e">Sign up to send order</button>');
+  if(!out){const e=$('err');if(e&&/^Please sign up/.test(e.textContent))e.textContent=''}
   if(!b.disabled)b.textContent=subLbl()}
 async function loadMe(){
   if(!A.tok||!live())return;
