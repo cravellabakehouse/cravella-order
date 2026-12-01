@@ -509,7 +509,15 @@ body.nav-on .bn>*:nth-child(5){animation-delay:.22s}
 </style>
 <style id="gpanCss">@keyframes gpan{from{object-position:0% 0%}to{object-position:100% 100%}}
 .gs img.gpan,.hgs img.gpan{height:100%!important;transform:none!important;will-change:object-position;animation:gpan var(--pd,9s) ease-in-out .3s both!important}
-@media (prefers-reduced-motion:reduce){.gs img.gpan,.hgs img.gpan{animation:none!important}}</style>
+@media (prefers-reduced-motion:reduce){.gs img.gpan,.hgs img.gpan{animation:none!important}}
+/* sign-up required to order: big header button + review card */
+#hdr .acc.su{background:linear-gradient(135deg,#2a52be,#0d2160)!important;color:#fff!important;border:0!important;font-weight:800;font-size:16px;padding:13px 20px;max-width:none;letter-spacing:.2px;box-shadow:0 6px 16px rgba(13,33,96,.38)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (max-width:480px){#hdr .acc.su{font-size:15px;padding:12px 15px}}
+.suc{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px;padding:16px;border-radius:16px;background:#eef2ff;border:1.5px solid #2a52be;color:#0d2160}
+.suc b{font-size:17px}
+.suc span{font-size:14px;line-height:1.4;color:#33406b}
+.suc button{margin:4px 0 0;width:100%;padding:16px;font-size:17px;font-weight:800;border-radius:14px}
+</style>
 <style id="ftBig">.ft2 .fic a{font-size:15px!important}.ft2 .fsub,.ft2 .fnote{font-size:15px}.ft2 .dlvh{font-size:14px;text-transform:uppercase}.ft2 .fpay{font-size:15px!important;line-height:1.55!important}.ft2 .flinks a{font-size:16.5px;font-weight:900;-webkit-text-stroke:.45px currentColor}.ft2 .fine{font-size:15.5px}/* home photo collage: tidy auto-layout by photo count */
 .hgc{display:grid;gap:2px;aspect-ratio:15/8;margin:0;border-radius:22px;overflow:hidden;background:#fff;border:1.5px solid #14573a;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.12)}.hgc .hgs{flex:none;height:auto;min-height:0;border-radius:0;scroll-snap-align:none;background:#eee3d3}.hgc .hgs img{height:100%;animation:none!important;object-position:50% 45%}.hgc .hgs img.gpan{transform:none!important}
 .hgc .hgs figcaption{left:6px;bottom:6px;max-width:calc(100% - 12px);padding:3px 9px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}.hgc .hgs:first-child figcaption{left:10px;bottom:10px;max-width:calc(100% - 20px);font-size:12.5px;padding:4px 11px}
@@ -1303,7 +1311,7 @@ function renderReview(){saveCart();
   else if(t.flag)msgs.push('Some cake weights are estimates; we\'ll confirm the final price.');
   if(S.photos.length&&!S.cakes.some(l=>{const c=findCake(l.id);return c&&c.custom}))msgs.push('Custom designs may cost extra; we\'ll confirm after seeing your photo.');
   n.style.display=msgs.length?'block':'none';n.textContent=msgs.join(' ');
-  $('revSign').innerHTML=A.tok?'Signed in as '+esc(A.profile?whoIs(A.profile):'your account')+'. This order will appear in your history.':'<a class="lnk" data-signin>Sign in</a> to save your details and track this order.';
+  $('revSign').innerHTML=A.tok?'Signed in as '+esc(A.profile?whoIs(A.profile):'your account')+'. This order will appear in your history.':(live()?'<div class="suc"><b>Sign up to place your order</b><span>Orders can be placed only by signed-up customers. It takes a minute: we send a code to your WhatsApp or email, no password needed. Your cart stays saved.</span><button type="button" class="go" data-signin>Sign up / Sign in</button></div>':'<a class="lnk" data-signin>Sign in</a> to save your details and track this order.');renderSubmitLbl();
   const md=minDate(),f=$('fDate');f.min=ymd(md);
   if(f.value&&f.value<f.min)f.value='';limitTimes(f,$('fTime'),leadHours());
   const cs=canSplit(),sep=cs&&S.how==='s';S.split=sep;
@@ -1421,6 +1429,7 @@ $('submit').onclick=async()=>{
   const t=totals(),err=$('err');err.textContent='';
   const name=$('fName').value.trim(),phone=cleanPhone($('fPhone').value),date=$('fDate').value,time=$('fTime').value,notes=$('fNotes').value.trim(),addr=$('fAddr').value.trim();
   if(!t.count)return;
+  if(needSU()){err.textContent='Please sign up (or sign in) to place your order. Your cart is saved.';openAcct();return}
   if(name.length<2)return fail('Please enter your name.','fName');
   if(!/^[6-9]\d{9}$/.test(phone))return fail('Please enter a valid 10-digit mobile number.','fPhone');
   if(!date)return fail('Please choose a date.','fDate');
@@ -1451,14 +1460,14 @@ $('submit').onclick=async()=>{
     let r;
     if(API_URL.startsWith('__')||API_URL.includes('PASTE')){await new Promise(x=>setTimeout(x,700));r={ok:true,id:'DEMO-0001',total:t.tot,subtotal:t.sub,discount:t.disc,discNote:t.dnote}}
     else{payload.ts=await tsToken(6000);const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});tsUsed();r=await res.json()}
-    if(!r.ok){const e=new Error(r.error||'failed');e.server=!!r.error;throw e}
+    if(!r.ok){if(r.error==='signup'||r.error==='auth'){setTok('');A.profile=null;accBtn();err.textContent='Please sign up (or sign in) to place your order. Your cart is saved.';openAcct();return}const e=new Error(r.error||'failed');e.server=!!r.error;throw e}
     if(A.tok){A.orders=null;loadMe()}
     showDone(r.id,t,when,name,r.total,r.discount,r.discNote,r.subtotal,r.coupon);
     cardSend(r,t,when,name,r.total);
   }catch(ex){
     const why=ex&&ex.server?esc(ex.message)+' ':'Sorry, we could not send your request. ';
     err.innerHTML=why+'You can also <a href="https://wa.me/'+WA+'?text='+encodeURIComponent(summaryText('',t,when,name))+'" target="_blank" rel="noopener" style="color:inherit">send it on WhatsApp instead</a>.';
-  }finally{btn.disabled=false;btn.textContent='Send order request'}
+  }finally{btn.disabled=false;btn.textContent=subLbl()}
 };
 /* ---- order card for WhatsApp (inert unless the server hands out a one-time code) ----
    Draws the card shown in the mockup (1080x1350 PNG) and sends it with the code. Never affects the order flow. */
@@ -1598,7 +1607,10 @@ try{A.tok=localStorage.getItem('cv_tok')||''}catch(_){}
 const live=()=>!(API_URL.startsWith('__')||API_URL.includes('PASTE'));
 async function api(p){const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});return res.json()}
 function setTok(t){A.tok=t;try{t?localStorage.setItem('cv_tok',t):localStorage.removeItem('cv_tok')}catch(_){}}
-function accBtn(){const n=A.tok&&A.profile&&A.profile.name?A.profile.name.split(' ')[0]:'';$('accTxt').textContent=A.tok?(n?'Hi, '+n:'My account'):'Sign in'}
+function accBtn(){const n=A.tok&&A.profile&&A.profile.name?A.profile.name.split(' ')[0]:'';$('accTxt').textContent=A.tok?(n?'Hi, '+n:'My account'):'Sign up';$('accBtn').classList.toggle('su',!A.tok);try{renderSubmitLbl()}catch(_){}}
+const needSU=()=>live()&&!A.tok;
+const subLbl=()=>needSU()?'Sign up to send order':'Send order request';
+function renderSubmitLbl(){const b=$('submit');if(b&&!b.disabled)b.textContent=subLbl()}
 async function loadMe(){
   if(!A.tok||!live())return;
   try{const r=await api({action:'me',token:A.tok});
