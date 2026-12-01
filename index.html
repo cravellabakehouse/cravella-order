@@ -1319,7 +1319,7 @@ function renderReview(){saveCart();
   else if(t.flag)msgs.push('Some cake weights are estimates; we\'ll confirm the final price.');
   if(S.photos.length&&!S.cakes.some(l=>{const c=findCake(l.id);return c&&c.custom}))msgs.push('Custom designs may cost extra; we\'ll confirm after seeing your photo.');
   n.style.display=msgs.length?'block':'none';n.textContent=msgs.join(' ');
-  $('revSign').innerHTML=A.tok?'Signed in as '+esc(A.profile?whoIs(A.profile):'your account')+'. This order will appear in your history.':(live()?'<div class="suc"><b>Sign up to place your order</b><span>Orders can be placed only by signed-up customers. It takes a minute: we send a code to your WhatsApp or email, no password needed. Your cart stays saved. Use the buttons at the bottom to sign up and send your order.</span></div>':'<a class="lnk" data-signin>Sign in</a> to save your details and track this order.');renderSubmitLbl();
+  $('revSign').innerHTML=A.tok?'Signed in as '+esc(A.profile?whoIs(A.profile):'your account')+'. This order will appear in your history.':(live()?'<div class="suc"><b>Sign up or sign in to place your order</b><span>Orders can be placed only by signed-up customers. New here? Sign up in a minute. Ordered before? Just sign in the same way. We send a code to your WhatsApp or email, no password needed. Your cart stays saved. Use the buttons at the bottom.</span></div>':'<a class="lnk" data-signin>Sign in</a> to save your details and track this order.');renderSubmitLbl();
   const md=minDate(),f=$('fDate');f.min=ymd(md);
   if(f.value&&f.value<f.min)f.value='';limitTimes(f,$('fTime'),leadHours());
   const cs=canSplit(),sep=cs&&S.how==='s';S.split=sep;
@@ -1616,14 +1616,14 @@ try{A.tok=localStorage.getItem('cv_tok')||''}catch(_){}
 const live=()=>!(API_URL.startsWith('__')||API_URL.includes('PASTE'));
 async function api(p){const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});return res.json()}
 function setTok(t){A.tok=t;try{t?localStorage.setItem('cv_tok',t):localStorage.removeItem('cv_tok')}catch(_){}}
-function accBtn(){const n=A.tok&&A.profile&&A.profile.name?A.profile.name.split(' ')[0]:'';$('accTxt').textContent=A.tok?(n?'Hi, '+n:'My account'):'Sign up';$('accBtn').classList.toggle('su',!A.tok);try{renderSubmitLbl()}catch(_){}}
+function accBtn(){const n=A.tok&&A.profile&&A.profile.name?A.profile.name.split(' ')[0]:'';$('accTxt').textContent=A.tok?(n?'Hi, '+n:'My account'):'Sign up / Sign in';$('accBtn').classList.toggle('su',!A.tok);try{renderSubmitLbl()}catch(_){}}
 const needSU=()=>live()&&!A.tok;
-const subLbl=()=>needSU()?'Sign up to send order':'Send order request';
+const subLbl=()=>needSU()?'Sign up / Sign in to send order':'Send order request';
 function renderSubmitLbl(){const b=$('submit');if(!b)return;
   let w=$('suBtns');if(!w){w=document.createElement('div');w.id='suBtns';b.parentNode.insertBefore(w,b)}
   const out=needSU();
   w.style.display=out?'block':'none';b.style.display=out?'none':'';
-  if(out)w.innerHTML=(CFG&&CFG.mlogin?'<button type="button" class="go" data-signin="m">💬 Sign up with WhatsApp to send order</button><button type="button" class="go eml2" data-signin="e">✉️ Sign up with email to send order</button>':'<button type="button" class="go" data-signin="e">Sign up to send order</button>');
+  if(out)w.innerHTML=(CFG&&CFG.mlogin?'<button type="button" class="go" data-signin="m">💬 Sign up / Sign in with WhatsApp</button><button type="button" class="go eml2" data-signin="e">✉️ Sign up / Sign in with email</button>':'<button type="button" class="go" data-signin="e">Sign up to send order</button>');
   if(!out){const e=$('err');if(e&&/^Please sign up/.test(e.textContent))e.textContent=''}
   if(!b.disabled)b.textContent=subLbl()}
 async function loadMe(){
