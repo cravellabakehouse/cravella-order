@@ -1050,19 +1050,15 @@ function drawSky(){const H=$('hdr'),B=H&&H.querySelector('.band');if(!B)return;B
   B.insertAdjacentHTML('afterbegin','<svg class="xsky" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+o+'</svg>')}
 function xdLogo(on){const im=document.querySelector('#hdr .lgp img');if(!im)return;if(on){if(!im.dataset.orig)im.dataset.orig=im.getAttribute('src');im.src='cravella-logo-white.png'}else if(im.dataset.orig){im.src=im.dataset.orig;delete im.dataset.orig}}
 function drawDeco(){const H=$('hdr');if(!H)return;drawSky();H.querySelectorAll('.xdeco').forEach(n=>n.remove());
-  return; /* trees, star and kids removed from the header: they overlapped the Sign up / Sign in button */
-  if(!xdOn())return;const br=H.querySelector('.brand'),eg=H.querySelector('.eggst'),r2=H.querySelector('.hr2');if(!br||!eg||!r2)return;
-  const hb=H.getBoundingClientRect(),a=br.getBoundingClientRect(),b=eg.getBoundingClientRect(),c=r2.getBoundingClientRect();
-  const g1=[a.right-hb.left,b.left-hb.left],g2=[b.right-hb.left,c.left-hb.left],top=Math.round(a.top-hb.top)-2;
-  if(g1[1]-g1[0]<110||g2[1]-g2[0]<110)return;
+  if(!xdOn())return;const br=H.querySelector('.brand'),eg=H.querySelector('.eggst'),r2=H.querySelector('.hr2');if(!br||!r2)return;
+  /* One tree beside the logo and one big star between the 100% badge and the Sign up button, sized from the real gaps so they never cover a button. */
+  const hb=H.getBoundingClientRect(),lg=H.querySelector('.lgp img')||H.querySelector('.lgp')||br,a=lg.getBoundingClientRect(),ab=br.getBoundingClientRect(),c=($('accBtn')||r2).getBoundingClientRect(),bv=eg&&eg.offsetParent!==null,b=bv?eg.getBoundingClientRect():null;
+  const g1=[a.right-hb.left,(bv?b.left:c.left)-hb.left],g2=bv?[b.right-hb.left,c.left-hb.left]:null,top=Math.round(ab.top-hb.top)-2;
   const G='#2e7d4f',G2='#1f6b3f',put=(x,y,h)=>`<span style="position:absolute;left:${Math.round(x)}px;top:${y}px;line-height:0">${h}</span>`;
-  const w1=g1[1]-g1[0],w2=g2[1]-g2[0],cx1=(g1[0]+g1[1])/2,cx2=(g2[0]+g2[1])/2;
   let h='';
-  h+=put(cx1-w1*.36-13,top+6,xdTree(40,[G,G2]));
-  h+=put(cx1-21,top-6,xdStar(42));
-  h+=put(cx1+w1*.2,top-2,xdTree(50,[G2,G]));
-  h+=put(cx2-34,top+4,xdKid('#f1c27d','#d32f2f','#d32f2f'));
-  h+=put(cx2+2,top+4,xdKid('#a9714b','#2e7d4f','#c62828'));
+  const w1=g1[1]-g1[0];if(w1>=52){const th=Math.min(52,Math.round(w1*.8));h+=put((g1[0]+g1[1])/2-th*.36,top+Math.max(2,Math.round((ab.height-th)/2)),xdTree(th,[G,G2]))}
+  if(g2){const w2=g2[1]-g2[0];if(w2>=60){const sz=Math.min(64,Math.round(w2*.85));h+=put((g2[0]+g2[1])/2-sz/2,top+Math.round((ab.height-sz)/2)+2,xdStar(sz))}}
+  if(!h)return;
   H.insertAdjacentHTML('beforeend','<div class="xdeco" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden">'+h+'</div>')}
 function drawLights(){const T=FXT,L=document.querySelector('#hdr .lights');if(!L||!T)return;const cols=T.L,nc=cols.length,w=Math.max(320,Math.round(L.clientWidth||innerWidth)),n=Math.ceil(w/30)+1;
   let d='M0 4';for(let i=0;i<n;i++)d+=' Q '+(i*30+15)+' 16 '+(i*30+30)+' 4';
@@ -1070,6 +1066,8 @@ function drawLights(){const T=FXT,L=document.querySelector('#hdr .lights');if(!L
   for(let i=0;i<n;i++){const x=i*30+15,c=cols[i%nc];if(x>w)break;o+='<g><circle cx="'+x+'" cy="19" r="7.5" fill="'+c+'" opacity=".28"/><rect x="'+(x-2.2)+'" y="8.5" width="4.4" height="3.8" rx="1" fill="#3b3b3b"/><rect x="'+(x-2.6)+'" y="10.2" width="5.2" height="0.8" fill="#6b6b6b"/><circle cx="'+x+'" cy="19" r="5" fill="'+c+'"/><circle cx="'+x+'" cy="19" r="5" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".8"/><ellipse cx="'+(x-1.7)+'" cy="17" rx="1.5" ry="1" fill="#fff" opacity=".75" transform="rotate(-30 '+(x-1.7)+' 17)"/></g>'}
   L.innerHTML=o+'</svg>';drawDeco()}
 let lrt;addEventListener('resize',()=>{clearTimeout(lrt);lrt=setTimeout(drawLights,120)});
+/* redraw the header decorations once fonts and layout have settled, so they are placed from the final button/badge positions */
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(()=>{try{drawDeco()}catch(_){}},80));addEventListener('load',()=>setTimeout(()=>{try{drawDeco()}catch(_){}},250));
 function fxApply(){const F=FX(),T=TH[F.theme],on=festOn(),b=document.body;FXT=T||null;
   b.classList.toggle('xn',on&&xdOn());document.documentElement.classList.toggle('xn',on&&xdOn());xdLogo(on&&xdOn());
   b.classList.toggle('fest',on&&F.colors);b.classList.toggle('fx-l',on&&F.lights);
@@ -1619,7 +1617,7 @@ try{A.tok=localStorage.getItem('cv_tok')||''}catch(_){}
 const live=()=>!(API_URL.startsWith('__')||API_URL.includes('PASTE'));
 async function api(p){const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});return res.json()}
 function setTok(t){A.tok=t;try{t?localStorage.setItem('cv_tok',t):localStorage.removeItem('cv_tok')}catch(_){}}
-function accBtn(){const n=A.tok&&A.profile&&A.profile.name?A.profile.name.split(' ')[0]:'';$('accTxt').textContent=A.tok?(n?'Hi, '+n:'My account'):'Sign up / Sign in';$('accBtn').classList.toggle('su',!A.tok);try{renderSubmitLbl()}catch(_){}}
+function accBtn(){const n=A.tok&&A.profile&&A.profile.name?A.profile.name.split(' ')[0]:'';$('accTxt').textContent=A.tok?(n?'Hi, '+n:'My account'):'Sign up / Sign in';$('accBtn').classList.toggle('su',!A.tok);try{renderSubmitLbl()}catch(_){}try{if(typeof drawDeco==='function')drawDeco()}catch(_){}}
 const needSU=()=>live()&&!A.tok;
 const subLbl=()=>needSU()?'Sign up / Sign in to send order':'Send order request';
 function renderSubmitLbl(){const b=$('submit');if(!b)return;
