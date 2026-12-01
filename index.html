@@ -511,6 +511,7 @@ body.nav-on .bn>*:nth-child(5){animation-delay:.22s}
 .gs img.gpan,.hgs img.gpan{height:100%!important;transform:none!important;will-change:object-position;animation:gpan var(--pd,9s) ease-in-out .3s both!important}
 @media (prefers-reduced-motion:reduce){.gs img.gpan,.hgs img.gpan{animation:none!important}}
 /* sign-up required to order: big header button + review card */
+.suc button.eml{background:#fff!important;color:#0d2160!important;border:2px solid #0d2160!important;box-shadow:none!important}
 #hdr .acc.su{background:linear-gradient(135deg,#2a52be,#0d2160)!important;color:#fff!important;border:0!important;font-weight:800;font-size:16px;padding:13px 20px;max-width:none;letter-spacing:.2px;box-shadow:0 6px 16px rgba(13,33,96,.38)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media (max-width:480px){#hdr .acc.su{font-size:15px;padding:12px 15px}}
 .suc{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px;padding:16px;border-radius:16px;background:#eef2ff;border:1.5px solid #2a52be;color:#0d2160}
@@ -1311,7 +1312,7 @@ function renderReview(){saveCart();
   else if(t.flag)msgs.push('Some cake weights are estimates; we\'ll confirm the final price.');
   if(S.photos.length&&!S.cakes.some(l=>{const c=findCake(l.id);return c&&c.custom}))msgs.push('Custom designs may cost extra; we\'ll confirm after seeing your photo.');
   n.style.display=msgs.length?'block':'none';n.textContent=msgs.join(' ');
-  $('revSign').innerHTML=A.tok?'Signed in as '+esc(A.profile?whoIs(A.profile):'your account')+'. This order will appear in your history.':(live()?'<div class="suc"><b>Sign up to place your order</b><span>Orders can be placed only by signed-up customers. It takes a minute: we send a code to your WhatsApp or email, no password needed. Your cart stays saved.</span><button type="button" class="go" data-signin>Sign up / Sign in</button></div>':'<a class="lnk" data-signin>Sign in</a> to save your details and track this order.');renderSubmitLbl();
+  $('revSign').innerHTML=A.tok?'Signed in as '+esc(A.profile?whoIs(A.profile):'your account')+'. This order will appear in your history.':(live()?'<div class="suc"><b>Sign up to place your order</b><span>Orders can be placed only by signed-up customers. It takes a minute: we send a code to your WhatsApp or email, no password needed. Your cart stays saved.</span>'+(CFG&&CFG.mlogin?'<button type="button" class="go" data-signin="m">💬 Sign up with WhatsApp</button><button type="button" class="go eml" data-signin="e">✉️ Sign up with email</button>':'<button type="button" class="go" data-signin="e">✉️ Sign up with email</button>')+'</div>':'<a class="lnk" data-signin>Sign in</a> to save your details and track this order.');renderSubmitLbl();
   const md=minDate(),f=$('fDate');f.min=ymd(md);
   if(f.value&&f.value<f.min)f.value='';limitTimes(f,$('fTime'),leadHours());
   const cs=canSplit(),sep=cs&&S.how==='s';S.split=sep;
@@ -1702,14 +1703,19 @@ function detForm(p,locked){
     <div class="hint" id="pPinHint" style="color:#a24a00"></div></div>`}
 function acRender(){
   const b=$('acBody'),m=A.msg?`<div class="err">${esc(A.msg)}</div>`:'';
-  if(A.view==='in'){
-    b.innerHTML=`${acTabs('e')}<h2 class="t" style="margin-top:20px;font-size:23px">Sign in</h2>
+  if(A.view==='pick'){
+    b.innerHTML=`<h2 class="t" style="margin-top:20px;font-size:23px">Sign up or sign in</h2>
+    <p class="hint" style="font-size:14px">Choose how you would like to get your 6-digit code. No password needed.</p>
+    <button class="go" data-act="tomob" style="width:100%;margin-top:16px;padding:16px;font-size:17px">💬 Continue with WhatsApp</button>
+    <button class="btn ol" data-act="chg" style="width:100%;margin-top:12px;padding:16px;font-size:17px">✉️ Continue with email</button>${m}`;
+  }else if(A.view==='in'){
+    b.innerHTML=`${acTabs('e')}<h2 class="t" style="margin-top:20px;font-size:23px">Sign up or sign in with email</h2>
     <p class="hint" style="font-size:14px">Enter your email and we'll send a 6-digit code. No password needed. Signing in lets you see your orders and saves your details for next time.</p>
     <label class="f">Email</label><input class="i" id="aEmail" type="email" inputmode="email" autocomplete="email" value="${esc(A.email)}" placeholder="you@example.com">${m}
     <button class="go" data-act="send" style="width:100%;margin-top:14px;padding:15px;font-size:16px">Send code</button>
 `;
   }else if(A.view==='min'){
-    b.innerHTML=`${acTabs('m')}<h2 class="t" style="margin-top:20px;font-size:23px">Sign in with WhatsApp</h2>
+    b.innerHTML=`${acTabs('m')}<h2 class="t" style="margin-top:20px;font-size:23px">Sign up or sign in with WhatsApp</h2>
     <p class="hint" style="font-size:14px">Enter your mobile number and we'll send a 6-digit code on WhatsApp. Make sure WhatsApp is active on this number.</p>
     <label class="f">Mobile number</label><input class="i" id="aMob" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" value="${esc(A.mob)}" placeholder="98765 43210">${m}
     <button class="go" data-act="msend" style="width:100%;margin-top:14px;padding:15px;font-size:16px">Send code on WhatsApp</button>
@@ -1799,10 +1805,10 @@ $('acBody').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.t
   if(t.id==='aEmail'||t.id==='aCode'||t.id==='aMob'){e.preventDefault();const b=$('acBody').querySelector('button.go');if(b)b.click()}});
 function acFoot(){const f=document.querySelector('.ft2');if(!f)return;const c=f.cloneNode(true);c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));$('acFoot').replaceChildren(c)}
 function acNav(on){document.querySelectorAll('#bn [data-n]').forEach(b=>b.classList.toggle('on',on?b.dataset.n==='orders':b.dataset.n==='home'))}
-async function openAcct(){
+async function openAcct(v){v=typeof v==='string'?v:'';
   const li=document.querySelector('#logoHome img');if(li&&!$('acLg').src)$('acLg').src=li.src;acFoot();acNav(true);
   $('acct').classList.add('on');document.body.classList.add('acct-open');document.body.style.overflow='hidden';
-  A.msg='';A.view=A.tok?'home':(CFG&&CFG.mlogin?'min':'in');acRender();$('acct').scrollTop=0;
+  A.msg='';A.view=A.tok?'home':(CFG&&CFG.mlogin?(v==='m'?'min':v==='e'?'in':'pick'):'in');acRender();$('acct').scrollTop=0;
   if(A.tok){await loadMe();if(!A.tok)A.view='in';acRender()}
 }
 function closeAcct(){
@@ -1816,7 +1822,7 @@ function goOrder(){
   else{$('review').classList.remove('on');scrollTo({top:Math.max(0,$('tabs').offsetTop),behavior:'smooth'});toast('Pick something from the menu, then tap Order now')}
 }
 $('accBtn').onclick=openAcct;$('acBack').onclick=closeAcct;$('acLg').onclick=()=>{closeAcct();goHome()};$('acLg').onkeydown=e=>{if(e.key==='Enter'){closeAcct();goHome()}};
-document.addEventListener('click',e=>{if(e.target.closest('[data-signin]'))openAcct()});
+document.addEventListener('click',e=>{const q=e.target.closest('[data-signin]');if(q)openAcct(q.dataset.signin||'')});
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.classList)e.target.classList.remove('bad')}));
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
