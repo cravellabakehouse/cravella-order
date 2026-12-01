@@ -471,6 +471,7 @@ body{background:#c4e5f7}.ng{display:grid;grid-template-columns:repeat(3,minmax(0
 <div class="sheet hide" id="edSheet"><div class="in" id="edIn"></div></div>
 <div class="sheet hide" id="pwSheet"><div class="in" id="pwIn"></div></div>
 <div class="sheet hide" id="cpSheet"><div class="in" id="cpIn"></div></div>
+<div class="sheet hide" id="hiSheet"><div class="in" id="hiIn"></div></div>
 <div class="sheet hide" id="mailSheet"><div class="in" id="mailIn"></div></div>
 <div class="sheet hide" id="cropSheet" style="z-index:40;align-items:center"><div class="in" id="cropIn" style="border-radius:18px;max-width:380px;margin:0 12px"></div></div>
 <div class="toast" id="toast"></div>
@@ -1562,7 +1563,7 @@ function accHtml(){
     +lane('a-or','Orders','<span class="acx-n">'+a.orders+'</span>')+lane('a-sp','Spent','<span class="acx-n sp">'+inr(a.spent)+'</span>')
     +lane('a-d1','Joined','<span class="acx-d">'+dShort(a.created)+'</span>')+lane('a-d2','Last login','<span class="acx-d">'+(a.last?dShort(a.last):'–')+'</span>')+lane('a-d3','Last order','<span class="acx-d">'+(a.lastOrder?dShort(a.lastOrder):'–')+'</span>')
     +`<div class="a-cp"><span class="l">Coupon</span>${cpnCell(a)}</div>`
-    +`<div class="a-ac acx-ac"><span class="l">Actions</span>${ph?`<a class="btn ol sm" href="tel:+91${ph}" title="Call" aria-label="Call">📞<span class="t"> Call</span></a>`:''}${ph?`<button class="btn ol sm" data-wchat="91${ph}" title="Message on WhatsApp" aria-label="Message">💬<span class="t"> Message</span></button>`:(a.email?`<a class="btn ol sm" href="mailto:${esc(a.email)}" title="Email" aria-label="Message">💬<span class="t"> Message</span></a>`:'')}${accKey(a)?`<button class="btn ol sm" data-apref="${esc(accKey(a))}" title="Preferences and notes" aria-label="Preferences">⭐<span class="t"> Preference</span></button>${isArc(a)?`<button class="btn ol sm" data-aunarc="${esc(accKey(a))}" title="Restore" aria-label="Restore">↩<span class="t"> Restore</span></button>`:`<button class="btn ol sm acx-del" data-aarc="${esc(accKey(a))}" data-an="${esc(a.name||ph||a.email||'this customer')}" title="Delete" aria-label="Delete">🗑<span class="t"> Delete</span></button>`}`:''}</div></div>`}).join('')+'</div></div>':`<div class="hint" style="margin:14px 0">${all.length?'No accounts match your search.':'No accounts yet.'}</div>`;
+    +`<div class="a-ac acx-ac"><span class="l">Actions</span><button class="btn ol sm" data-ahist="${esc(a.id)}" title="Order history" aria-label="Order history">📋<span class="t"> History</span></button>${ph?`<a class="btn ol sm" href="tel:+91${ph}" title="Call" aria-label="Call">📞<span class="t"> Call</span></a>`:''}${ph?`<button class="btn ol sm" data-wchat="91${ph}" title="Message on WhatsApp" aria-label="Message">💬<span class="t"> Message</span></button>`:(a.email?`<a class="btn ol sm" href="mailto:${esc(a.email)}" title="Email" aria-label="Message">💬<span class="t"> Message</span></a>`:'')}${accKey(a)?`<button class="btn ol sm" data-apref="${esc(accKey(a))}" title="Preferences and notes" aria-label="Preferences">⭐<span class="t"> Preference</span></button>${isArc(a)?`<button class="btn ol sm" data-aunarc="${esc(accKey(a))}" title="Restore" aria-label="Restore">↩<span class="t"> Restore</span></button>`:`<button class="btn ol sm acx-del" data-aarc="${esc(accKey(a))}" data-an="${esc(a.name||ph||a.email||'this customer')}" title="Delete" aria-label="Delete">🗑<span class="t"> Delete</span></button>`}`:''}</div></div>`}).join('')+'</div></div>':`<div class="hint" style="margin:14px 0">${all.length?'No accounts match your search.':'No accounts yet.'}</div>`;
   return h}
 function accCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',dt=ms=>ms?new Date(ms).toLocaleString('en-IN'):'';
   const rows=[['Name','Mobile','Email','Signs in with','Address','Landmark','City','State','Pincode','Full address','Signed up','Last sign-in','Orders','Total spent (Rs)','Last order','Sign-up form filled','Coupons']].concat((D.acc||[]).map(a=>[a.name,a.phone,a.email,a.via,a.line,a.landmark,a.city,a.state,a.pin,accAddr(a),dt(a.created),dt(a.last),a.orders,a.spent,dt(a.lastOrder),a.reg?'Yes':'No',accCpn(a).map(c=>c.code+' ('+cpnSt(c)[0]+')').join('; ')]));
@@ -2031,6 +2032,30 @@ function custCsv(){
   Object.keys(CM).map(cInfo).forEach(c=>{const m=crmOf(c.k);R.push([c.l.name,c.l.phone,c.email,SEG[c.seg][0],c.ok.length,Math.round(c.sp),Math.round(c.avg),c.ok.length?new Date(c.ok[0].placedMs).toISOString().slice(0,10):'',c.lastMs?new Date(c.lastMs).toISOString().slice(0,10):'',Math.round(c.since),c.avgGap?Math.round(c.avgGap):'',c.items.map(x=>x[0]).join('; '),c.days.map(x=>x[0]).join('; '),c.modes.map(x=>x[0]).join('; '),(m.tags||[]).join('; '),m.notes||'',m.pref||'',m.bday||'',m.anniv||''])});
   const b=new Blob(['﻿'+R.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='cravella-customers-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)
 }
+/* ---------- one customer's full order history ---------- */
+function histHtml(a,L,err){
+  const nm=esc(a.name||'No name yet'),ph=String(a.phone||'').replace(/\D/g,'').slice(-10);
+  const tot=(L||[]).filter(o=>o.status!=='Cancelled').reduce((x,o)=>x+o.total,0);
+  let h=`<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${nm}</h3><button class="btn ol sm" id="hiClose">Close</button></div>
+  <div class="hint" style="margin:4px 0 10px">${ph?esc(ph.slice(0,5)+' '+ph.slice(5)):''}${a.email?' · '+esc(a.email):''}</div>`;
+  if(err)return h+`<div class="hint">${esc(err)}</div>`;
+  if(!L)return h+'<div class="hint">Loading orders…</div>';
+  if(!L.length)return h+'<div class="hint">No orders yet.</div>';
+  h+=`<div class="hint" style="margin-bottom:8px"><b>${L.length}</b> order${L.length>1?'s':''} · <b>${inr(tot)}</b> in total (cancelled orders not counted)</div>`;
+  return h+L.map(o=>{const items=(o.rows||[]).map(r=>esc(r.name)+(r.qty?' · '+esc(r.qty):'')).join('<br>')||esc((o.lines||[]).join(', '));
+    const paid=o.paid?`<span class="acx-p g">Paid ${inr(o.paid.amt||o.total)}</span>`:'<span class="acx-p o">Not paid</span>';
+    return `<div style="border:1px solid var(--line,#e5d9c5);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff">
+    <div class="row" style="justify-content:space-between"><b>${esc(o.id)}</b><b>${inr(o.total)}</b></div>
+    <div class="hint">Placed ${esc(o.placed)} · ${esc(o.mode)}${o.date?' · for '+esc(/^\d{4}-\d{2}-\d{2}$/.test(o.date)?new Date(o.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):o.date)+(o.time?', '+esc(o.time):''):''}</div>
+    <div style="margin:6px 0;font-size:14px;line-height:1.4">${items}</div>
+    <div><span class="acx-p ${o.status==='Cancelled'?'o':'w'}">${esc(o.status)}</span> ${paid}</div></div>`}).join('')}
+async function openHist(id){const a=(D.acc||[]).find(x=>x.id===id)||{id};
+  $('hiIn').innerHTML=histHtml(a,null);showSheet('hiSheet');
+  try{const r=await api({action:'admin_acc_orders',id});$('hiIn').innerHTML=r.ok?histHtml(a,r.orders||[]):histHtml(a,[],r.error||'Could not load orders.')}
+  catch(_){$('hiIn').innerHTML=histHtml(a,[],'Could not connect. Please try again.')}}
+function closeHist(){$('hiSheet').classList.add('hide');popSheet()}
+$('hiSheet').addEventListener('click',e=>{if(e.target===$('hiSheet')||e.target.closest('#hiClose'))closeHist()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ahist]');if(!b)return;e.preventDefault();e.stopPropagation();openHist(b.dataset.ahist)});
 function openCust(k){cOpen=k;const m=crmOf(k);CE={k,tags:(m.tags||[]).slice(),notes:m.notes||'',pref:m.pref||'',bday:m.bday||'',anniv:m.anniv||''};$('cpIn').innerHTML=custProfile(k);showSheet('cpSheet')}
 $('cpSheet').addEventListener('click',async e=>{
   if(e.target===$('cpSheet')||e.target.closest('#cpClose')){closeCust();return}
