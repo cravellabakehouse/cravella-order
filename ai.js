@@ -20,7 +20,7 @@
       L.push('- ' + c.name + ' (' + c.group + ', ' + c.desc + ')' + (off(c.id) ? ' SOLD OUT' : '') + ' — ' + cr.join(' | '));
     });
     var cu = M.cakes.filter(function(c){ return c.custom; })[0];
-    if (cu) L.push('CUSTOM / THEME CAKES: from ' + rs(cu.creams[0].prices[0]) + ' per kg (1 kg ' + rs(cu.creams[0].prices[0]) + ', 1.5 kg ' + rs(cu.creams[0].prices[1]) + ', 2 kg ' + rs(cu.creams[0].prices[2]) + '). Customer uploads a reference photo and budget at checkout; we confirm the design and final price on WhatsApp. 50% advance to book, balance on delivery/pickup. 2 days notice.');
+    if (cu) L.push('CUSTOM / THEME CAKES: from ' + rs(cu.creams[0].prices[0]) + ' per kg (1 kg ' + rs(cu.creams[0].prices[0]) + ', 1.5 kg ' + rs(cu.creams[0].prices[1]) + ', 2 kg ' + rs(cu.creams[0].prices[2]) + '). Customer uploads a reference photo and budget at checkout; we confirm the design and final price on WhatsApp. 2 days notice.');
     [['Cupcakes', M.cupcakes], ['Muffins', M.muffins], ['Brownies', M.brownies], ['Blondies', M.blondies]].forEach(function(g){
       if (!g[1] || !g[1].length) return;
       L.push(g[0].toUpperCase() + ' (sold in boxes): ' + g[1].map(function(d){ return d.name + (off(d.id) ? ' SOLD OUT' : '') + ' — box of ' + d.size + ' ' + rs(d.box); }).join('; '));

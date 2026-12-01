@@ -838,7 +838,7 @@ function renderPanel(){
   }else if(S.tab==='custom'){
     const c=MENU.cakes.find(x=>x.custom);
     h+=galHtml('Custom theme cakes')+`<div class="sec">Custom / theme cake</div><div class="card"><div class="t">Designed just for you</div><div class="d">Starts from ${inr(c.creams[0].prices[0])} per kg + taxes. Share a reference of your choice and we'll check if it's possible within your budget.</div>
-    <ol class="how"><li>Choose a size and tap Add.</li><li>At checkout, upload a sample reference photo of the cake you like and tell us your budget.</li><li>We'll check if it's possible within your budget and discuss the design with you on WhatsApp.</li><li>50% advance to book, and the remaining 50% on delivery.</li><li>No whipped cream, no palm oil, no preservatives.</li><li>We use premium quality fondant for decoration.</li></ol>
+    <ol class="how"><li>Choose a size and tap Add.</li><li>At checkout, upload a sample reference photo of the cake you like and tell us your budget.</li><li>We'll check if it's possible within your budget and discuss the design with you on WhatsApp.</li><li>No whipped cream, no palm oil, no preservatives.</li><li>We use premium quality fondant for decoration.</li></ol>
     <div class="d"><b>2 days' notice</b> needed for custom cakes.</div></div>`+cakeCard(c);
   }else if(S.tab==='cupcakes'){h+=`<div class="sec">Cupcakes</div>`+pcTop(MENU.cupcakes).map(d=>pcCard(d,'cupcakes')).join('')+`<div class="note">Sold by the box of 6. Each + adds one box (6 pieces). Bakes need 1 day's notice.</div>`}
   else if(S.tab==='muffins'){h+=`<div class="sec">Muffins</div>`+MENU.muffins.map(d=>pcCard(d,'muffins')).join('')+`<div class="note">Sold by the box of 6. Each + adds one box (6 pieces). Bakes need 1 day's notice.</div>`}
