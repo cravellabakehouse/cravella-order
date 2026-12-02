@@ -22,7 +22,9 @@ for it in items:
         pic = '%s/p/img/%s.jpg' % (SITE, i)
     else:
         pic = '%s/?mp=%s' % (API, i)
-    desc = (it['price'] + '. ' + it['desc'] + ' 100% eggless, baked fresh to order.').replace('..', '.')
+    d0 = it['desc'].strip()
+    if d0 and d0[-1] not in '.!?': d0 += '.'
+    desc = (it['price'] + '. ' + d0 + ' 100% eggless, baked fresh to order.').replace('..', '.')
     go = '/?item=%s&src=share' % i
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
