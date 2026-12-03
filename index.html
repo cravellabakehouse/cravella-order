@@ -641,6 +641,7 @@ body.nav-on .bn>*:nth-child(5){animation-delay:.22s}
 
 <script src="img.js"></script>
 <script src="xw.js"></script>
+<script src="flavour-icons.js"></script>
 <script src="santa.js" defer></script>
 <script>
 const API_URL='https://cravella-api.connect-679.workers.dev';
@@ -809,7 +810,7 @@ function pcCard(d,unit){
   const min=Math.min(...vs.map(x=>x.box));
   const price=ready?inr(v.box):(multi?'from '+inr(min):inr(d.box));
   const off=ready?isOff(v.id):isOff(d.id);
-  return `<div class="card pcx" data-pc="${d.id}"><div class="pcx-in"><div class="pcx-top">${thumbHtml(d,0,1)}<div class="pcx-tx"><div class="t">${esc(d.name)}</div><div class="d">Box of ${d.size} · <b class="pxp">${price}</b></div>${pxd(d)}</div></div>
+  return `<div class="card pcx" data-pc="${d.id}"><div class="pcx-in"><div class="pcx-top">${thumbHtml(d,0,1)}<div class="pcx-tx"><div class="t">${esc(d.name)}</div><div class="d">Box of ${d.size} · <b class="pxp">${price}</b></div>${pxd(d)}${unit==='muffins'&&window.flvHtml?flvHtml(d.id):''}</div></div>
   ${multi?`<div class="d" style="font-weight:700;margin:10px 0 4px;width:100%">Choice of Frosting</div><div class="chips fr fx" style="width:100%">${vs.map(x=>`<button class="chip cr ${x.id===sid?'on':''}${isOff(x.id)?' dis':''}" data-fr="${x.id}">${esc(x.fl)}<b>${inr(x.box)}</b></button>`).join('')}</div>`:''}
   ${inord}
   ${off?'<span class="soldout">Sold out</span>':(multi&&!ready?'<div class="row" style="width:100%;align-items:center;justify-content:space-between;gap:10px"><div class="pr" style="color:#b3302e">Choose a frosting<small>to see the price</small></div><div class="ctl"><div class="step pend"><button data-pm aria-label="Less">−</button><span>0</span><button class="p" data-pp aria-label="More">+</button></div><button class="add off" data-padd>Add</button></div></div>':ctlHtml(v?v.id:d.id,'pc',pe,pe))}</div>
@@ -861,7 +862,7 @@ function renderPanel(){
     <ol class="how"><li>Choose a size and tap Add.</li><li>At checkout, upload a sample reference photo of the cake you like and tell us your budget.</li><li>We'll check if it's possible within your budget and discuss the design with you on WhatsApp.</li><li>No whipped cream, no palm oil, no preservatives.</li><li>We use premium quality fondant for decoration.</li></ol>
     <div class="d"><b>2 days' notice</b> needed for custom cakes.</div></div>`+cakeCard(c);
   }else if(S.tab==='cupcakes'){h+=`<div class="sec">Cupcakes</div>`+pcTop(MENU.cupcakes).map(d=>pcCard(d,'cupcakes')).join('')+`<div class="note">Sold by the box of 6. Each + adds one box (6 pieces). Bakes need 1 day's notice.</div>`}
-  else if(S.tab==='muffins'){h+=`<div class="sec">Muffins</div>`+MENU.muffins.map(d=>pcCard(d,'muffins')).join('')+`<div class="note">Sold by the box of 6. Each + adds one box (6 pieces). Bakes need 1 day's notice.</div>`}
+  else if(S.tab==='muffins'){h+=`<div class="sec">Muffins</div>`+MENU.muffins.map(d=>pcCard(d,'muffins')).join('')+`<div class="note">Sold by the box of 6. Each + adds one box (6 pieces). Bakes need 1 day's notice.</div>`+`<div class="note"><b>Allergens:</b> made in a kitchen that handles wheat (gluten), dairy and nuts. The flavour chips show the main flavours, not a full allergen list. Have an allergy? Ask us on WhatsApp before ordering.</div>`}
   else if(S.tab==='cookies'){h+=`<div class="sec">Cookies · per 250 g</div>`+MENU.cookies.map(cookieCard).join('')+`<div class="note">Minimum 250 g per flavour. Bakes need 1 day's notice.</div>`}
   else if(S.tab==='about'){h=aboutHtml()}
   else if(S.tab==='policy'){h=policyHtml()}
