@@ -2261,6 +2261,74 @@ function bigPhoto(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f)
 document.addEventListener('change',async e=>{const t=e.target;if(!t.matches||!t.matches('[data-phg]')||!t.files||!t.files[0])return;const f=t.files[0];t.value='';let d;try{d=await bigPhoto(f)}catch(_){toast('Could not read that photo');return}
   toast('Uploading photo…');try{const r=await api({action:'admin_photo_set',id:t.getAttribute('data-phg')||'gift-diwali',data:d});if(r.ok){D.ph=r.photos;render();toast('Photo saved. It is live on the website.')}else toast(r.error||'Could not save the photo')}catch(_){toast('No connection')}});
 document.addEventListener('click',async e=>{const pb=e.target.closest('[data-phgx]');if(!pb)return;try{const r=await api({action:'admin_photo_del',id:pb.getAttribute('data-phgx')||'gift-diwali'});if(r.ok){D.ph=r.photos;render();toast(pb.getAttribute('data-phgx')==='gift-diwali'?'Back to the built-in photo':'Photo removed')}}catch(_){toast('No connection')}});
+/* ---------- WhatsApp menu cards: drawn from the live website menu and prices ---------- */
+const WC_PULL=`(function(){
+ const del=id=>(CFG.del||[]).includes(id);
+ const img=d=>{const rp=phUrl(d.id);if(rp)return{u:rp,m:'c'};const ph=IMG[d.id];if(ph)return{u:ph,m:'p'};if(d.img)return{u:new URL(d.img,location.href).href,m:'c'};return{m:'n'}};
+ const T=(d,price,sub)=>({n:d.name,s:sub||'',p:isOff(d.id)?'':price,off:isOff(d.id),i:img(d),e:emo(d.name,'')});
+ const cakes=MENU.cakes.filter(c=>!c.custom&&!del(c.id));
+ const note=a=>"Eggless \\u00b7 minimum 500 g \\u00b7 1 day's notice"+a.filter(c=>c.lead>24).map(c=>' \\u00b7 '+c.name+': '+Math.round(c.lead/24)+' days').join('');
+ const choc=cakes.filter(c=>/^chocolate/i.test(c.group)),rest=cakes.filter(c=>!/^chocolate/i.test(c.group));
+ const ct=c=>T(c,cakeFrom(c),c.desc||'');
+ const bro=[...MENU.brownies,...(MENU.blondies||[])].filter(d=>!del(d.id));
+ const cc=MENU.cakes.find(x=>x.custom);
+ const th=[['theme-barbie','Barbie theme'],['theme-unicorn','Unicorn cake'],['theme-bunny','Bunny cake'],['theme-jungle','Jungle theme'],['custom','Your own design']].filter(x=>PHM[x[0]]).map(x=>T({id:x[0],name:x[1]},'', 'Designed for you'));
+ return JSON.stringify([
+  {id:'card_choc',title:'Chocolate cakes',note:note(choc),tiles:choc.map(ct)},
+  {id:'card_fruit',title:'Berry, fruit & festive cakes',note:note(rest),tiles:rest.map(ct)},
+  {id:'card_cupcakes',title:'Cupcakes',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:pcTop(MENU.cupcakes).filter(d=>!del(d.id)).map(d=>T(d,'from '+inr(Math.min(...pcVars(d).map(x=>x.box)))+' + taxes','Box of '+d.size))},
+  {id:'card_muffins',title:'Muffins',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:MENU.muffins.filter(d=>!del(d.id)).map(d=>T(d,'from '+inr(d.box)+' + taxes',inr(d.rate)+' each'))},
+  {id:'card_brownies',title:'Brownies & blondies',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:bro.map(d=>T(d,'from '+inr(d.box)+' + taxes','Box of '+d.size))},
+  {id:'card_cookies',title:'Cookies',note:"Eggless \\u00b7 per 250 g \\u00b7 1 day's notice",tiles:MENU.cookies.filter(d=>!del(d.id)).map(d=>T(d,'from '+inr(d.rate)+' + taxes','per 250 g'))},
+  {id:'card_theme',title:'Custom & theme cakes',note:"Eggless \\u00b7 2 days' notice \\u00b7 minimum 1 kg \u00b7 send us a reference photo",head:cc?'From '+inr(cc.creams[0].prices[0])+' per kg + taxes':'',tiles:th}
+ ])})()`;
+function wcSite(){return new Promise((ok,no)=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-9999px;top:0;width:420px;height:800px;border:0;visibility:hidden';let n=0;const t=setInterval(()=>{n++;let r=false;try{r=!!f.contentWindow.CB_CFG_READY}catch(_){}if(r){clearInterval(t);ok(f)}else if(n>80){clearInterval(t);f.remove();no(new Error('The website menu did not load. Please try again.'))}},250);f.src='index.html?sp=1&wc='+Date.now();document.body.appendChild(f)})}
+function wcImg(u){return new Promise(ok=>{if(!u)return ok(null);const i=new Image();if(!/^data:/.test(u))i.crossOrigin='anonymous';const t=setTimeout(()=>ok(null),15000);i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u})}
+function wcRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function wcWrap(c,t,w,mx){const ws=String(t||'').split(' '),L=[];let cur='';for(const x of ws){const n=cur?cur+' '+x:x;if(c.measureText(n).width<=w||!cur)cur=n;else{L.push(cur);cur=x}}if(cur)L.push(cur);if(L.length>mx){L.length=mx;let l=L[mx-1];while(l.length>3&&c.measureText(l+'\u2026').width>w)l=l.slice(0,-1);L[mx-1]=l+'\u2026'}return L}
+function wcFit(c,t,w,sz,wt){let s=sz;for(;s>20;s-=1){c.font=wt+' '+s+'px "Hanken Grotesk",system-ui,Arial,sans-serif';if(c.measureText(t).width<=w)break}if(c.measureText(t).width>w){let x=t;while(x.length>3&&c.measureText(x+'…').width>w)x=x.slice(0,-1);return x+'…'}return t}
+async function wcDraw(cd){
+  const W=900,M=30,G=24,TW=(W-2*M-G)/2,IH=270,F='"Hanken Grotesk",system-ui,Arial,sans-serif';
+  const ims=await Promise.all(cd.tiles.map(t=>wcImg(t.i&&t.i.u)));const m0=document.createElement('canvas').getContext('2d');m0.font='500 22px '+F;const SL=Math.max(1,...cd.tiles.map(t=>wcWrap(m0,t.s,TW-36,2).length)),TH=IH+80+(SL-1)*28+66;
+  const HD=150,top=HD+(cd.head?170:130),rows=Math.ceil(cd.tiles.length/2),H=top+rows*(TH+G)+60+90;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#fffaf0';c.fillRect(0,0,W,H);
+  c.fillStyle='#fff6b8';c.fillRect(0,0,W,HD);
+  c.fillStyle='#3b2416';c.font='800 46px '+F;c.textBaseline='alphabetic';c.fillText('Cravella Bake House',M,70);
+  c.fillStyle='#6b5a4b';c.font='500 25px '+F;c.fillText('Artisan Baking. Professional Craft.',M,112);
+  c.fillStyle='#b5532b';c.font='800 58px '+F;c.fillText(wcFit(c,cd.title,W-2*M,58,'800'),M,HD+66);
+  c.fillStyle='#6b5a4b';c.font='500 24px '+F;c.fillText(wcFit(c,cd.note,W-2*M,24,'500'),M,HD+104);
+  if(cd.head){c.fillStyle='#b5532b';c.font='800 40px '+F;c.fillText(wcFit(c,cd.head,W-2*M,40,'800'),M,HD+156)}
+  cd.tiles.forEach((t,k)=>{const x=M+(k%2)*(TW+G),y=top+Math.floor(k/2)*(TH+G);
+    c.save();c.shadowColor='rgba(59,36,22,.16)';c.shadowBlur=14;c.shadowOffsetY=3;c.fillStyle='#fff';wcRR(c,x,y,TW,TH,22);c.fill();c.restore();
+    c.save();wcRR(c,x,y,TW,IH,22);c.clip();c.fillRect(x,y,TW,IH);
+    const im=ims[k],m=t.i&&t.i.m;
+    if(im&&m==='c'){const s=Math.max(TW/im.width,IH/im.height),w=im.width*s,h=im.height*s;c.drawImage(im,x+(TW-w)/2,y+(IH-h)*.42,w,h)}
+    else{const g=c.createLinearGradient(x,y,x+TW,y+IH);g.addColorStop(0,'#fff6cf');g.addColorStop(1,'#ffe3c6');c.fillStyle=g;c.fillRect(x,y,TW,IH);
+      if(im){const s=Math.min(TW*.62/im.width,IH*.62/im.height);c.drawImage(im,x+(TW-im.width*s)/2,y+(IH-im.height*s)*.42,im.width*s,im.height*s)}
+      else if(t.e){c.font='110px sans-serif';c.textAlign='center';c.fillText(t.e,x+TW/2,y+IH/2+38);c.textAlign='left'}}
+    if(t.off){c.fillStyle='rgba(255,255,255,.62)';c.fillRect(x,y,TW,IH)}
+    c.restore();
+    c.fillStyle="#3b2416";c.textAlign="left";c.font='800 30px '+F;c.fillText(wcFit(c,t.n,TW-36,30,'800'),x+18,y+IH+46);
+    c.fillStyle='#6b5a4b';c.font='500 22px '+F;const SLn=wcWrap(c,t.s,TW-36,2);SLn.forEach((ln,j)=>c.fillText(ln,x+18,y+IH+80+j*28));
+    c.fillStyle=t.off?'#8a7a6c':'#b5532b';c.font='800 30px '+F;c.fillText(wcFit(c,t.off?'Sold out':t.p,TW-36,30,'800'),x+18,y+TH-26)});
+  c.fillStyle='#3b2416';c.fillRect(0,H-90,W,90);c.fillStyle='#ffe9a8';c.font='700 26px '+F;c.textAlign='center';c.fillText('Pre-orders only · order at order.cravellabakehouse.com',W/2,H-38);c.textAlign='left';
+  return cv}
+function wcJpeg(cv){const tries=[[1,.84],[1,.74],[1,.64],[.85,.74],[.85,.62],[.7,.62]];for(const [s,q] of tries){let k=cv;if(s<1){k=document.createElement('canvas');k.width=Math.round(cv.width*s);k.height=Math.round(cv.height*s);k.getContext('2d').drawImage(cv,0,0,k.width,k.height)}const u=k.toDataURL('image/jpeg',q),b=u.slice(u.indexOf(',')+1);if(b.length<=390000)return{url:u,b64:b}}return null}
+function waCardsHtml(){const c=D.wc||{};return `<div class="sec">WhatsApp menu cards</div><div class="card" style="padding:12px 14px"><div class="hint" style="margin:0 0 10px">The pictures customers get when they pick a category in the WhatsApp menu. They are drawn from your live website menu and prices, so they match the website exactly. Preview first, then save. Do this again after any price or menu change.</div>${c.busy?`<div class="hint">${esc(c.busy)}</div>`:''}${c.list?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:10px 0">${c.list.map(x=>`<div><img data-zoom="1" src="${x.url}" alt="" style="width:100%;border:1px solid var(--line);border-radius:8px;cursor:zoom-in"><div class="hint" style="margin:4px 0 0;text-align:center">${esc(x.title)}</div></div>`).join('')}</div>`:''}<div class="stk"><button class="btn ol" data-wcp ${c.busy?'disabled':''}>${c.list?'Draw again':'Preview cards'}</button>${c.list?`<button class="btn" data-wcs ${c.busy?'disabled':''}>Save to WhatsApp menu</button>`:''}</div>${c.msg?`<div class="hint">${esc(c.msg)}</div>`:''}</div>`}
+function wcSet(o){D.wc=Object.assign(D.wc||{},o);if(tab==='menu')render()}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-wcp]')){if((D.wc||{}).busy)return;wcSet({busy:'Reading your live website menu…',msg:'',list:null});let f;
+    try{f=await wcSite();try{const mm=await (await fetch(API_URL+'?mp=_map&c='+Date.now(),{cache:'no-store'})).json();if(mm&&typeof mm==='object')f.contentWindow.eval('PHM='+JSON.stringify(mm))}catch(_){throw new Error('Could not read the website photos. Please try again.')}const raw=f.contentWindow.eval(WC_PULL);const cards=JSON.parse(raw),list=[];
+      for(const cd of cards){wcSet({busy:'Drawing '+cd.title+'…'});if(!cd.tiles.length&&cd.id!=='card_theme')continue;if(cd.tiles.some(t=>/NaN|undefined|null/.test(t.p+' '+t.s+' '+t.n))||/NaN|undefined/.test(cd.head||''))throw new Error('A price on the website menu looks wrong ('+cd.title+'). Nothing was changed.');const j=wcJpeg(await wcDraw(cd));if(!j)throw new Error('Could not make '+cd.title+' small enough.');list.push({id:cd.id,title:cd.title,url:j.url,b64:j.b64})}
+      if(!list.length)throw new Error('No menu items found.');wcSet({busy:'',list,msg:'Check the pictures, then tap Save to WhatsApp menu. Nothing has changed yet.'})}
+    catch(x){wcSet({busy:'',list:null,msg:(x&&x.message)||'Could not draw the cards.'})}
+    finally{if(f)f.remove()}return}
+  if(e.target.closest('[data-wcs]')){const c=D.wc||{};if(c.busy||!c.list)return;if(!confirm('Replace the WhatsApp menu pictures with these? Customers will see them right away.'))return;let ok=0;
+    try{for(const x of c.list){wcSet({busy:'Saving '+x.title+'…'});const r=await api({action:'admin_photo_set',id:x.id,data:x.b64});if(!r||!r.ok)throw new Error((r&&r.error)||'Could not save '+x.title);D.ph=r.photos;ok++}
+      wcSet({busy:'',list:null,msg:'Saved. The WhatsApp menu now matches the website ('+ok+' pictures).'});toast('WhatsApp menu cards saved')}
+    catch(x){wcSet({busy:'',msg:((x&&x.message)||'Could not save')+(ok?' ('+ok+' saved before this).':'')+' Tap Save again to retry.'})}}
+});
 function xAddHtml(){const gs=['Chocolate cakes','Berry cakes','Fruit cakes','Tea time cakes'];((D.settings&&D.settings.xitems)||[]).forEach(q=>{if(gs.indexOf(q.group)<0)gs.push(q.group)});
   return `<div class="sec">Add a new cake</div><div class="card" style="padding:12px 14px"><div class="hint" style="margin:0 0 8px">Adds a cake to the website straight away, with no code change. Then add its photo in the list below. Orders of 3 kg and above are priced at the 2 kg price ÷ 2, per kg.</div><label class="f" for="xaG">Section</label><input class="i" id="xaG" list="xaGl" maxlength="40" placeholder="e.g. Tea time cakes" autocomplete="off"><datalist id="xaGl">${gs.map(g=>`<option value="${esc(g)}">`).join('')}</datalist><label class="f" for="xaN">Cake name</label><input class="i" id="xaN" maxlength="60" autocomplete="off"><label class="f" for="xaD">Short description</label><input class="i" id="xaD" maxlength="140" autocomplete="off"><label class="f">Prices (₹)</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${['500 g','1 kg','1.5 kg','2 kg'].map((l,i)=>`<div><span class="hint" style="margin:0">${l}</span><input class="i" id="xaP${i}" type="number" inputmode="numeric" min="1" style="margin:0"></div>`).join('')}</div><button class="btn" data-xadd style="margin-top:10px">Add cake</button></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-xadd]');if(!b)return;const v=id=>(document.getElementById(id)||{}).value||'';b.disabled=true;try{const r=await api({action:'admin_item_add',group:v('xaG').trim(),name:v('xaN').trim(),desc:v('xaD').trim(),prices:[0,1,2,3].map(i=>Number(v('xaP'+i)))});if(r.ok){D.items=sortItems(r.items,(D.settings&&D.settings.order)||[]);if(D.settings)D.settings.xitems=r.settings.xitems;render();toast('Cake added and live on the website. Add its photo below.')}else toast(r.error||'Could not add the cake')}catch(_){toast('No connection')}b.disabled=false});
@@ -2271,7 +2339,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-cpli
 function menuHtml(){
   const s=D.settings;if(!s)return '<div class="hint">Loading…</div>';
   if(!D.ph&&!D.phBusy){D.phBusy=1;fetch(API_URL+'?mp=_map').then(r=>r.json()).then(m=>{D.ph=m||{};if(tab==='menu')render()}).catch(()=>{D.ph={};D.phBusy=0})}
-  let h=`<div class="hint" style="margin-top:12px">Switch an item off when it is sold out. Customers will see it as unavailable and cannot order it. Tap Save changes at the bottom.</div>`+giftPhHtml()+chocPhHtml()+xAddHtml(),g='';
+  let h=`<div class="hint" style="margin-top:12px">Switch an item off when it is sold out. Customers will see it as unavailable and cannot order it. Tap Save changes at the bottom.</div>`+giftPhHtml()+chocPhHtml()+waCardsHtml()+xAddHtml(),g='';
   const dels=s.del||[];
   D.items.filter(it=>!dels.includes(it.id)).forEach(it=>{
     if(it.group!==g){if(g)h+='</div>';g=it.group;h+=`<div class="sec">${esc(g)} <button data-cplink="?go=${shareTab(it.id)}" style="all:unset;font-size:12px;color:#1d2b6b;font-weight:600;cursor:pointer;margin-left:8px;text-transform:none;letter-spacing:0">Copy section link</button></div><div class="card" style="padding:4px 14px">`}

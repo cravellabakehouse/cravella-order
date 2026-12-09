@@ -1916,7 +1916,7 @@ document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if
 loadCart();purgeOff();footApply();renderAll();accBtn();hdrH();if(A.tok)loadMe();galLoad();hgLoad();galWire();siteLoad();if(PV)try{parent.postMessage({cbReady:1},'*')}catch(_){}
 if(!(API_URL.startsWith('__')||API_URL.includes('PASTE')))fetch(API_URL+'?mp=_map').then(r=>r.json()).then(m=>{if(m&&typeof m==='object'&&JSON.stringify(m)!==JSON.stringify(PHM)){PHM=m;try{localStorage.setItem('cb_ph',JSON.stringify(m))}catch(_){}renderAll()}}).catch(()=>{});
 if(!(API_URL.startsWith('__')||API_URL.includes('PASTE')))api({action:'settings'}).then(r=>{
-  if(!r||!r.ok||!r.settings)return;CFG=r.settings;applyNames();applyOrder();try{localStorage.setItem('cb_cfg',JSON.stringify(CFG))}catch(_){}
+  if(!r||!r.ok||!r.settings)return;CFG=r.settings;applyNames();applyOrder();window.CB_CFG_READY=1;try{localStorage.setItem('cb_cfg',JSON.stringify(CFG))}catch(_){}
   bannerSet();offerStrip();
   const n=purgeOff();renderAll();if(n)toast('Some items in your order are sold out and were removed.')
 }).catch(()=>{});
