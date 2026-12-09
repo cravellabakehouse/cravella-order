@@ -2272,7 +2272,7 @@ const WC_PULL=`(function(){
  const ct=c=>T(c,cakeFrom(c),c.desc||'');
  const bro=[...MENU.brownies,...(MENU.blondies||[])].filter(d=>!del(d.id));
  const cc=MENU.cakes.find(x=>x.custom);
- const th=[['theme-barbie','Barbie theme'],['theme-unicorn','Unicorn cake'],['theme-bunny','Bunny cake'],['theme-jungle','Jungle theme'],['custom','Your own design']].filter(x=>PHM[x[0]]).map(x=>T({id:x[0],name:x[1]},'', 'Designed for you'));
+ const th=GAL.filter(g=>g&&(g.u||g.id)).slice(0,6).map(g=>({n:g.cap||'Theme cake',s:'',p:'',off:false,i:{u:g.u?new URL(g.u,location.href).href:galUrl(g),m:'c'},e:'\ud83c\udf82'}));
  return JSON.stringify([
   {id:'card_choc',title:'Chocolate cakes',note:note(choc),tiles:choc.map(ct)},
   {id:'card_fruit',title:'Berry, fruit & festive cakes',note:note(rest),tiles:rest.map(ct)},
@@ -2280,7 +2280,7 @@ const WC_PULL=`(function(){
   {id:'card_muffins',title:'Muffins',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:MENU.muffins.filter(d=>!del(d.id)).map(d=>T(d,'from '+inr(d.box)+' + taxes',inr(d.rate)+' each'))},
   {id:'card_brownies',title:'Brownies & blondies',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:bro.map(d=>T(d,'from '+inr(d.box)+' + taxes','Box of '+d.size))},
   {id:'card_cookies',title:'Cookies',note:"Eggless \\u00b7 per 250 g \\u00b7 1 day's notice",tiles:MENU.cookies.filter(d=>!del(d.id)).map(d=>T(d,'from '+inr(d.rate)+' + taxes','per 250 g'))},
-  {id:'card_theme',title:'Custom & theme cakes',note:"Eggless \\u00b7 2 days' notice \\u00b7 minimum 1 kg \u00b7 send us a reference photo",head:cc?'From '+inr(cc.creams[0].prices[0])+' per kg + taxes':'',tiles:th}
+  {id:'card_theme',title:'Custom & theme cakes',note:"Eggless \\u00b7 2 days' notice \\u00b7 minimum 1 kg",head:cc?'From '+inr(cc.creams[0].prices[0])+' per kg + taxes':'',tiles:th}
  ])})()`;
 function wcSite(){return new Promise((ok,no)=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-9999px;top:0;width:420px;height:800px;border:0;visibility:hidden';let n=0;const t=setInterval(()=>{n++;let r=false;try{r=!!f.contentWindow.CB_CFG_READY}catch(_){}if(r){clearInterval(t);ok(f)}else if(n>80){clearInterval(t);f.remove();no(new Error('The website menu did not load. Please try again.'))}},250);f.src='index.html?sp=1&wc='+Date.now();document.body.appendChild(f)})}
 function wcImg(u){return new Promise(ok=>{if(!u)return ok(null);const i=new Image();if(!/^data:/.test(u))i.crossOrigin='anonymous';const t=setTimeout(()=>ok(null),15000);i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u})}
@@ -2289,7 +2289,7 @@ function wcWrap(c,t,w,mx){const ws=String(t||'').split(' '),L=[];let cur='';for(
 function wcFit(c,t,w,sz,wt){let s=sz;for(;s>20;s-=1){c.font=wt+' '+s+'px "Hanken Grotesk",system-ui,Arial,sans-serif';if(c.measureText(t).width<=w)break}if(c.measureText(t).width>w){let x=t;while(x.length>3&&c.measureText(x+'…').width>w)x=x.slice(0,-1);return x+'…'}return t}
 async function wcDraw(cd){
   const W=900,M=30,G=24,TW=(W-2*M-G)/2,IH=270,F='"Hanken Grotesk",system-ui,Arial,sans-serif';
-  const ims=await Promise.all(cd.tiles.map(t=>wcImg(t.i&&t.i.u)));const m0=document.createElement('canvas').getContext('2d');m0.font='500 22px '+F;const SL=Math.max(1,...cd.tiles.map(t=>wcWrap(m0,t.s,TW-36,2).length)),TH=IH+80+(SL-1)*28+66;
+  const ims=await Promise.all(cd.tiles.map(t=>wcImg(t.i&&t.i.u)));const m0=document.createElement('canvas').getContext('2d');m0.font='500 22px '+F;const SL=Math.max(1,...cd.tiles.map(t=>wcWrap(m0,t.s,TW-36,2).length)),NP=cd.tiles.every(t=>!t.p&&!t.s),TH=NP?IH+72:IH+80+(SL-1)*28+66;
   const HD=150,top=HD+(cd.head?170:130),rows=Math.ceil(cd.tiles.length/2),H=top+rows*(TH+G)+60+90;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   c.fillStyle='#fffaf0';c.fillRect(0,0,W,H);
@@ -2319,7 +2319,7 @@ function waCardsHtml(){const c=D.wc||{};return `<div class="sec">WhatsApp menu c
 function wcSet(o){D.wc=Object.assign(D.wc||{},o);if(tab==='menu')render()}
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-wcp]')){if((D.wc||{}).busy)return;wcSet({busy:'Reading your live website menu…',msg:'',list:null});let f;
-    try{f=await wcSite();try{const mm=await (await fetch(API_URL+'?mp=_map&c='+Date.now(),{cache:'no-store'})).json();if(mm&&typeof mm==='object')f.contentWindow.eval('PHM='+JSON.stringify(mm))}catch(_){throw new Error('Could not read the website photos. Please try again.')}const raw=f.contentWindow.eval(WC_PULL);const cards=JSON.parse(raw),list=[];
+    try{f=await wcSite();try{const mm=await (await fetch(API_URL+'?mp=_map&c='+Date.now(),{cache:'no-store'})).json();if(mm&&typeof mm==='object')f.contentWindow.eval('PHM='+JSON.stringify(mm));const gl=await (await fetch(API_URL+'?gal=1&c='+Date.now(),{cache:'no-store'})).json();if(Array.isArray(gl))f.contentWindow.eval('GAL='+JSON.stringify(gl))}catch(_){throw new Error('Could not read the website photos. Please try again.')}const raw=f.contentWindow.eval(WC_PULL);const cards=JSON.parse(raw),list=[];
       for(const cd of cards){wcSet({busy:'Drawing '+cd.title+'…'});if(!cd.tiles.length&&cd.id!=='card_theme')continue;if(cd.tiles.some(t=>/NaN|undefined|null/.test(t.p+' '+t.s+' '+t.n))||/NaN|undefined/.test(cd.head||''))throw new Error('A price on the website menu looks wrong ('+cd.title+'). Nothing was changed.');const j=wcJpeg(await wcDraw(cd));if(!j)throw new Error('Could not make '+cd.title+' small enough.');list.push({id:cd.id,title:cd.title,url:j.url,b64:j.b64})}
       if(!list.length)throw new Error('No menu items found.');wcSet({busy:'',list,msg:'Check the pictures, then tap Save to WhatsApp menu. Nothing has changed yet.'})}
     catch(x){wcSet({busy:'',list:null,msg:(x&&x.message)||'Could not draw the cards.'})}
