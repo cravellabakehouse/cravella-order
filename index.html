@@ -692,6 +692,7 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
   <a class="btn ol" id="dWa" style="display:none" target="_blank" rel="noopener">Or send as a text message</a>
   <button class="btn ol" id="dInstall" style="display:none">Add Cravella to your home screen</button>
   <div class="hint" id="dIos" style="display:none;text-align:center">Order faster next time: tap <b>Share</b>, then <b>Add to Home Screen</b>.</div>
+  <button class="btn" id="dHome">Back to home page</button>
   <button class="btn ol" id="dAgain">Place another order</button>
  </div>
 </div>
@@ -1734,6 +1735,7 @@ function clearOrder(){S.placed=false;try{localStorage.removeItem('cb_cart');loca
   try{[...$('modeSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.m==='Pickup'));$('addrBox').style.display='none'}catch(_){}
   try{renderThumbs()}catch(_){}
   $('review').classList.remove('on');$('done').classList.remove('on');document.body.style.overflow='';renderAll()}
+$('dHome').onclick=()=>$('dAgain').onclick();
 $('dAgain').onclick=()=>{doneWatchStop();$('dPay').style.display='none';$('dHead').textContent='Order request received';$('dSub2').firstChild.textContent="We'll confirm on WhatsApp. You pay after that.";S.placed=false;S.cakes=[];S.pc={};S.cookie={};S.gift={};S.pend={};S.photos=[];S.sel={};S.coupon=null;S.split=false;S.how='t';S.mode2='Pickup';$('cpnIn').value='';setCpn('');['fNotes','fHouse','fLand','fGeo','fAddr','fPin','fDate','fTime','fDate2','fTime2','fBudget'].forEach(i=>$(i).value='');document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));renderThumbs();
   $('done').classList.remove('on');document.body.style.overflow='';renderAll();scrollTo(0,0)};
 
