@@ -1852,8 +1852,8 @@ function doneShowConfirmed(o){
   const tot=Math.round(o.total||0),link=location.origin+'/pay.html?o='+encodeURIComponent(o.id);
   if(o.status==='Advance received'||o.paid){$('dHead').textContent='Order booked';$('dSub2').firstChild.textContent='We have received your payment. Your order is booked. Thank you!';$('dPay').style.display='none';return}
   $('dHead').textContent='Order confirmed';$('dSub2').firstChild.textContent='Thank you! Please pay to book your order.';
-  $('dPayT').textContent='Amount to pay: '+inr(tot)+'. Pay by UPI QR or link.';
-  $('dPayB').href=link;$('dPay').style.display='block';
+  $('dPayT').textContent='Amount to pay: '+inr(tot)+'. Pay online by UPI or card.';
+  const pb=$('dPayB');pb.href='#';pb.removeAttribute('target');pb.dataset.id=o.id;pb.dataset.kind='full';pb.onclick=ev=>{ev.preventDefault();rzpPay(pb)};$('dPay').style.display='block';
   try{if(navigator.vibrate)navigator.vibrate(120)}catch(_){}
 }
 function doneWatch(id){
