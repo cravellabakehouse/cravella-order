@@ -1853,7 +1853,7 @@ function doneShowConfirmed(o){
   if(o.status==='Advance received'||o.paid){$('dHead').textContent='Order booked';$('dSub2').firstChild.textContent='We have received your payment. Your order is booked. Thank you!';$('dPay').style.display='none';return}
   $('dHead').textContent='Order confirmed';$('dSub2').firstChild.textContent='Thank you! Please pay to book your order.';
   $('dPayT').textContent='Amount to pay: '+inr(tot);
-  const pb=$('dPayB');
+  const pb=$('dPayB');pb.style.cssText='display:block;text-decoration:none;text-align:center;background:#1f7a4d;color:#fff;font-weight:800;font-size:16px;padding:14px 16px;border-radius:14px';
   const upiFallback=()=>{
   const upa='9845904310@ybl';
   pb.href='upi://pay?pa='+encodeURIComponent(upa)+'&pn='+encodeURIComponent('Cravella Bake House')+'&am='+tot+'&cu=INR&tn='+encodeURIComponent('Order '+o.id);pb.removeAttribute('target');pb.onclick=null;pb.textContent='Pay '+inr(tot)+' with UPI app';
