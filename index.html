@@ -614,7 +614,7 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
 .pnd-b .btn{margin-top:8px}
 @media (min-width:700px){.pnd{align-items:center}.pnd-b{border-radius:20px}}
 
-.pnd-bb{position:absolute;z-index:35;width:290px;box-sizing:border-box;background:rgba(43,58,143,.94);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:3px solid #1a2260;border-radius:50%/46%;padding:22px 32px 20px;text-align:center;color:#fff;transform:rotate(-2deg);box-shadow:3px 4px 0 #1a2260;animation:pndpop .28s cubic-bezier(.3,1.6,.5,1)}
+.pnd-bb{position:absolute;z-index:35;width:290px;box-sizing:border-box;background:rgba(43,58,143,.76);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:3px solid #1a2260;border-radius:50%/46%;padding:22px 32px 20px;text-align:center;color:#fff;transform:rotate(-2deg);box-shadow:3px 4px 0 #1a2260;animation:pndpop .28s cubic-bezier(.3,1.6,.5,1)}
 .pnd-tl{position:absolute;left:calc(var(--tx,60%) - 20px);bottom:-30px;width:40px;height:34px;overflow:visible;pointer-events:none}
 .pnd-bb.dn .pnd-tl{bottom:auto;top:-30px;transform:scaleY(-1)}
 .pnd-bb h4{margin:0 0 3px;font-size:19px;font-weight:800;letter-spacing:.01em}
@@ -1479,7 +1479,7 @@ function showPend(items,go){
     $('pnd').dataset.sig=sig;$('pnd').classList.add('on');return}
   const one=items.length===1,b=document.createElement('div');b.id='pndB';b.className='pnd-bb';b.dataset.sig=sig;
   b.setAttribute('role','dialog');b.setAttribute('aria-label','Add this to your order');
-  b.innerHTML=`<h4>${go?'Wait, one more thing!':'Almost there!'}</h4><p>${one?'Tap <b>Add</b> to put '+(items[0].cake?esc(items[0].name)+' ('+esc(items[0].qty)+')':esc(items[0].qty))+' in your order.':'You have '+items.length+' items not added yet.'}</p><button class="y" id="pndBY">${one?'Add now':'Add all'}</button><button class="n" id="pndBN">${go?'Continue anyway':'Not now'}</button><svg class="pnd-tl" viewBox="0 0 40 34" aria-hidden="true"><path d="M6 0C8 12 14 23 20 33C23 22 28 10 34 0Z" fill="#374595"/><path d="M6 0C8 12 14 23 20 33C23 22 28 10 34 0" fill="none" stroke="#1a2260" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="-4" width="26" height="6" fill="#374595"/></svg>`;
+  b.innerHTML=`<h4>${go?'Wait, one more thing!':'Almost there!'}</h4><p>${one?'Tap <b>Add</b> to put '+(items[0].cake?esc(items[0].name)+' ('+esc(items[0].qty)+')':esc(items[0].qty))+' in your order.':'You have '+items.length+' items not added yet.'}</p><button class="y" id="pndBY">${one?'Add now':'Add all'}</button><button class="n" id="pndBN">${go?'Continue anyway':'Not now'}</button><svg class="pnd-tl" viewBox="0 0 40 34" aria-hidden="true"><path d="M6 0C8 12 14 23 20 33C23 22 28 10 34 0Z" fill="rgba(43,58,143,.76)"/><path d="M6 0C8 12 14 23 20 33C23 22 28 10 34 0" fill="none" stroke="#1a2260" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="-4" width="26" height="6" fill="rgba(43,58,143,.76)"/></svg>`;
   document.body.appendChild(b);anchor.classList.add('pnd-glow');
   const place=()=>{const r=anchor.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,sx=scrollX,sy=scrollY;
     let left=r.right-w+sx;left=Math.max(8+sx,Math.min(left,innerWidth-w-8+sx));
@@ -1493,9 +1493,9 @@ $('pndY').onclick=()=>{const g0=pndGo;pendItems().forEach(x=>{if(x.cake){const b
 $('pndN').onclick=()=>{pndSeen=($('pndB')?$('pndB').dataset.sig:$('pnd').dataset.sig)||'';pndClose()};
 $('pnd').addEventListener('click',e=>{if(e.target===$('pnd'))$('pndN').onclick()});
 function pendIdle(){pndT=null;if(document.hidden||$('pnd').classList.contains('on')||$('pndB')||document.querySelector('.ov.on'))return;const l=pendItems();if(l.length&&pndSig(l)!==pndSeen)showPend(l,null)}
-document.addEventListener('click',e=>{const ck=e.target.closest('[data-cream],[data-wi],[data-kgm],[data-kgp],[data-add]');if(ck){const cc=ck.closest('[data-cake]');if(cc){window.pndCake=cc.dataset.cake;clearTimeout(pndT);pndT=setTimeout(pendIdle,10000)}}
+document.addEventListener('click',e=>{const ck=e.target.closest('[data-cream],[data-wi],[data-kgm],[data-kgp],[data-add]');if(ck){const cc=ck.closest('[data-cake]');if(cc){window.pndCake=cc.dataset.cake;clearTimeout(pndT);pndT=setTimeout(pendIdle,2000)}}
   if(e.target.closest('[data-add],[data-padd]')){pndSeen='';pndGo=null;pndHide()}
-  const bb=$('pndB');if(bb&&!bb.contains(e.target)&&Date.now()-(window._pndAt||0)>400){pndSeen=bb.dataset.sig||'';pndGo=null;pndHide()}if(e.target.closest('[data-pm],[data-pp],[data-fr],[data-padd],[data-cm],[data-cp]')){clearTimeout(pndT);pndT=setTimeout(pendIdle,8000)}});
+  const bb=$('pndB');if(bb&&!bb.contains(e.target)&&Date.now()-(window._pndAt||0)>400){pndSeen=bb.dataset.sig||'';pndGo=null;pndHide()}if(e.target.closest('[data-pm],[data-pp],[data-fr],[data-padd],[data-cm],[data-cp]')){clearTimeout(pndT);pndT=setTimeout(pendIdle,2000)}});
 function pendGuard(fn){return function(){if(window._pndBy)return fn.apply(this,arguments);const l=pendItems();if(l.length&&!$('pnd').classList.contains('on')&&!$('pndB')){const a=arguments,t=this;showPend(l,()=>fn.apply(t,a));return}return fn.apply(this,arguments)}}
 openReview=pendGuard(openReview);
 goOrder=pendGuard(goOrder);
