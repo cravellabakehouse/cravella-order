@@ -596,7 +596,7 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
 #review .wrap{max-width:1080px}
 #review .wrap::after{content:"";display:block;clear:both}
 #review .wrap>*{width:calc(100% - 430px);box-sizing:border-box;margin-right:0}
-#review .wrap>:nth-child(-n+13){float:right;clear:right;width:380px}.car.rv-car{display:flex;overflow-x:auto;gap:18px;scroll-snap-type:x mandatory;padding-bottom:6px}
+#review .wrap>#revBox{float:right;clear:right;width:380px;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:6px 18px 16px;box-sizing:border-box}.car.rv-car{display:flex;overflow-x:auto;gap:18px;scroll-snap-type:x mandatory;padding-bottom:6px}
 .car.rv-car .rv{flex:0 0 calc((100% - 54px)/4);width:auto;min-width:0;scroll-snap-align:start;align-self:stretch}#panel:has(>.sec){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:0;align-items:stretch}
 #panel:has(>.sec)>*{grid-column:1/-1}
 #panel:has(>.sec)>.card{grid-column:auto;margin-left:0;margin-right:0}
@@ -667,6 +667,7 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
 <div class="ov" id="review">
  <div class="ovh"><button class="back" id="revBack" aria-label="Back">‹</button><h2>Your order</h2></div>
  <div class="wrap">
+  <div id="revBox">
   <div id="revLines" style="margin-top:10px"></div>
   <div class="hr"></div>
   <div class="line"><span>Subtotal</span><b id="revSub"></b></div>
@@ -680,6 +681,7 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
   <div class="hint" id="revAdv" style="display:none;font-weight:600"></div>
   <div id="cpnBox" style="display:none"><div class="cpn"><input class="i" id="cpnIn" placeholder="Coupon code" maxlength="30" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="add sm" id="cpnGo" type="button">Apply</button></div><div class="cmsg" id="cpnMsg"></div></div>
   <div class="note" id="revNote" style="display:none"></div>
+  </div>
 
   <div id="howBox" style="display:none"><label class="f">How would you like your order? <button type="button" class="qh" id="howQ" aria-label="Why choose together or separately?">?</button></label>
   <div class="seg" id="howSeg"><button data-how="t" class="on">Everything together</button><button data-how="s">Separately</button></div>
@@ -1476,7 +1478,7 @@ goOrder=pendGuard(goOrder);
   const desk=()=>matchMedia('(min-width:1100px)').matches;
   function place(){
     const rr=R.getBoundingClientRect(),qr=q.getBoundingClientRect(),w=R.querySelector('.wrap'),wr=w.getBoundingClientRect(),sc=R.scrollTop;
-    let bot=0;[...w.children].slice(0,13).forEach(c=>{if(c.offsetParent!==null){const b=c.getBoundingClientRect().bottom;if(b>bot)bot=b}});
+    const bx=$('revBox');const bot=bx?bx.getBoundingClientRect().bottom:0;
     const left=wr.right-380-rr.left,top=bot-rr.top+sc+18;
     pop.style.left=left+'px';pop.style.top=top+'px';
     const x1=qr.right-rr.left+6,y1=qr.top+qr.height/2-rr.top+sc,mx=left-26,y2=top+34;
