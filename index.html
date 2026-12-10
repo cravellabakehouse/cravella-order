@@ -1405,11 +1405,16 @@ $('bn').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)
 
 /* Ordering assistant: if a customer picks a quantity with + but forgets to press Add, offer to add it. */
 function pendItems(){const out=[];Object.keys(S.pend).forEach(id=>{const n=S.pend[id],p=findPc(id),d=p||findCookie(id);if(!d||!n)return;const store=p?S.pc:S.cookie;if(n===(store[id]||0))return;
-  out.push({id,n,store,name:p?dName(d):d.name+' Cookies',qty:p?(n/d.size)+(n/d.size>1?' boxes':' box')+' ('+n+')':gLabel(n),amt:p?pcAmount(d,n):cookieAmount(d,n)})});return out}
+  out.push({id,n,store,name:p?dName(d):d.name+' Cookies',qty:p?(n/d.size)+(n/d.size>1?' boxes':' box')+' ('+n+')':gLabel(n),amt:p?pcAmount(d,n):cookieAmount(d,n)})});
+  const c=window.pndCake&&findCake(window.pndCake);if(c&&!isOff(c.id)&&S.sel[c.id]){const q=S.sel[c.id],ok=(c.creams.length<2||q.cream!==null)&&q.wi!==null;
+    if(ok){const kg=q.wi==='o'?q.kg:(c.weights||MENU.weights)[q.wi];if(!S.cakes.some(l=>l.id===c.id&&l.cream===q.cream&&l.kg===kg)){const cr=c.creams.find(x=>x.id===q.cream),pr=cakePrice(c,q.cream,kg);
+      out.push({cake:c.id,id:'cake:'+c.id,n:q.cream+'|'+kg,name:c.name,qty:(cr&&c.creams.length>1?cr.label+', ':'')+kgLabel(kg),amt:pr.amount})}}}
+  return out}
 let pndT=null,pndSeen='',pndGo=null;
 const pndSig=l=>l.map(x=>x.id+':'+x.n).join('|');
 function pndClose(){$('pnd').classList.remove('on');pndHide();const g=pndGo;pndGo=null;if(g)g()}
-function pndAnchor(id){const p=[...MENU.cupcakes,...MENU.muffins,...MENU.brownies,...MENU.blondies].find(d=>pcVars(d).some(v=>v.id===id));
+function pndAnchor(id){if(String(id).startsWith('cake:')){const c=document.querySelector('[data-cake="'+id.slice(5)+'"]');return c?c.querySelector('[data-add]'):null}
+  const p=[...MENU.cupcakes,...MENU.muffins,...MENU.brownies,...MENU.blondies].find(d=>pcVars(d).some(v=>v.id===id));
   const c=p?document.querySelector('[data-pc="'+p.id+'"]'):document.querySelector('[data-ck="'+id+'"]');return c?c.querySelector('.ctl'):null}
 function pndHide(){const b=$('pndB');if(b)b.remove();document.querySelectorAll('.pnd-glow').forEach(x=>x.classList.remove('pnd-glow'))}
 function showPend(items,go){
@@ -1422,7 +1427,7 @@ function showPend(items,go){
     $('pnd').dataset.sig=sig;$('pnd').classList.add('on');return}
   const one=items.length===1,b=document.createElement('div');b.id='pndB';b.className='pnd-bb';b.dataset.sig=sig;
   b.setAttribute('role','dialog');b.setAttribute('aria-label','Add this to your order');
-  b.innerHTML=`<h4>${go?'Wait, one more thing!':'Almost there!'}</h4><p>${one?'Tap <b>Add</b> to put '+esc(items[0].qty)+' in your order.':'You have '+items.length+' items not added yet.'}</p><button class="y" id="pndBY">${one?'Add now':'Add all'}</button><button class="n" id="pndBN">${go?'Continue anyway':'Not now'}</button>`;
+  b.innerHTML=`<h4>${go?'Wait, one more thing!':'Almost there!'}</h4><p>${one?'Tap <b>Add</b> to put '+(items[0].cake?esc(items[0].name)+' ('+esc(items[0].qty)+')':esc(items[0].qty))+' in your order.':'You have '+items.length+' items not added yet.'}</p><button class="y" id="pndBY">${one?'Add now':'Add all'}</button><button class="n" id="pndBN">${go?'Continue anyway':'Not now'}</button>`;
   document.body.appendChild(b);anchor.classList.add('pnd-glow');
   const place=()=>{const r=anchor.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,sx=scrollX,sy=scrollY;
     let left=r.right-w+sx;left=Math.max(8+sx,Math.min(left,innerWidth-w-8+sx));
@@ -1432,11 +1437,13 @@ function showPend(items,go){
   const r0=anchor.getBoundingClientRect();if(r0.top<150||r0.bottom>innerHeight-60){anchor.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(place,450)}
   window._pndAt=Date.now();
   $('pndBY').onclick=()=>$('pndY').onclick();$('pndBN').onclick=()=>$('pndN').onclick()}
-$('pndY').onclick=()=>{pendItems().forEach(x=>{x.store[x.id]=x.n;delete S.pend[x.id]});toast('Added to your order');pndSeen='';renderAll(true);pndClose()};
+$('pndY').onclick=()=>{const g0=pndGo;pendItems().forEach(x=>{if(x.cake){const b=document.querySelector('[data-cake="'+x.cake+'"] [data-add]');if(b)b.click();else{const q=S.sel[x.cake],kg=q.wi==='o'?q.kg:(findCake(x.cake).weights||MENU.weights)[q.wi];S.cakes.push({id:x.cake,cream:q.cream,kg,q:1})}return}x.store[x.id]=x.n;delete S.pend[x.id]});toast('Added to your order');pndSeen='';renderAll(true);pndGo=g0;pndClose()};
 $('pndN').onclick=()=>{pndSeen=($('pndB')?$('pndB').dataset.sig:$('pnd').dataset.sig)||'';pndClose()};
 $('pnd').addEventListener('click',e=>{if(e.target===$('pnd'))$('pndN').onclick()});
 function pendIdle(){pndT=null;if(document.hidden||$('pnd').classList.contains('on')||$('pndB')||document.querySelector('.ov.on'))return;const l=pendItems();if(l.length&&pndSig(l)!==pndSeen)showPend(l,null)}
-document.addEventListener('click',e=>{const bb=$('pndB');if(bb&&!bb.contains(e.target)&&Date.now()-(window._pndAt||0)>400){pndSeen=bb.dataset.sig||'';pndGo=null;pndHide()}if(e.target.closest('[data-pm],[data-pp],[data-fr],[data-padd],[data-cm],[data-cp]')){clearTimeout(pndT);pndT=setTimeout(pendIdle,8000)}});
+document.addEventListener('click',e=>{const ck=e.target.closest('[data-cream],[data-wi],[data-kgm],[data-kgp],[data-add]');if(ck){const cc=ck.closest('[data-cake]');if(cc){window.pndCake=cc.dataset.cake;clearTimeout(pndT);pndT=setTimeout(pendIdle,10000)}}
+  if(e.target.closest('[data-add],[data-padd]')){pndSeen='';pndGo=null;pndHide()}
+  const bb=$('pndB');if(bb&&!bb.contains(e.target)&&Date.now()-(window._pndAt||0)>400){pndSeen=bb.dataset.sig||'';pndGo=null;pndHide()}if(e.target.closest('[data-pm],[data-pp],[data-fr],[data-padd],[data-cm],[data-cp]')){clearTimeout(pndT);pndT=setTimeout(pendIdle,8000)}});
 function pendGuard(fn){return function(){const l=pendItems();if(l.length&&!$('pnd').classList.contains('on')&&!$('pndB')){const a=arguments,t=this;showPend(l,()=>fn.apply(t,a));return}return fn.apply(this,arguments)}}
 openReview=pendGuard(openReview);
 goOrder=pendGuard(goOrder);
