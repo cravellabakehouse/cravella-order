@@ -1483,7 +1483,7 @@ goOrder=pendGuard(goOrder);
     $('howPath').setAttribute('d','M'+x1+' '+y1+' L'+mx+' '+y1+' L'+mx+' '+y2+' L'+(left-5)+' '+y2);
     $('howDot').setAttribute('cx',left);$('howDot').setAttribute('cy',y2)}
   function close(){pop.classList.remove('on');dim.classList.remove('on');svg.classList.remove('on')}
-  function open(){pop.classList.add('on');if(desk()){svg.classList.add('on');place()}else dim.classList.add('on')}
+  function open(){pop.classList.add('on');if(desk()){svg.classList.add('on');place()}else{pop.style.left='';pop.style.top='';dim.classList.add('on')}}
   q.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pop.classList.contains('on')?close():open()});
   $('howOk').addEventListener('click',close);dim.addEventListener('click',close);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop.classList.contains('on'))close()});
