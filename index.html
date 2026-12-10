@@ -551,11 +551,13 @@ body.nav-on .bn>*:nth-child(5){animation-delay:.22s}
 .car{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;overflow:visible;margin:0;padding:0 0 4px}
 .car .tl{width:auto;min-width:0}
 .foot{max-width:1280px}
-body .bn,body:not(.nav-on) .bn{position:fixed!important;top:var(--hh,94px)!important;margin-top:10px!important;bottom:auto!important;height:auto!important;left:auto!important;right:max(32px,calc((100vw - 1216px)/2))!important;width:auto!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:10px!important;z-index:25;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body .bn,body:not(.nav-on) .bn{position:fixed!important;top:var(--hh,94px)!important;margin-top:10px!important;bottom:auto!important;height:auto!important;left:auto!important;right:max(32px,calc((100vw - 1216px)/2))!important;width:auto!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:26px!important;z-index:25;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body .bn>*{color:#fff!important;flex-direction:row!important;gap:8px;min-height:0!important;padding:8px 11px!important;border-radius:999px;font-size:14px;white-space:nowrap;width:auto!important;min-width:0!important}
 body .bn>.on{background:rgba(255,255,255,.18)!important}
 body .bn i{display:none!important}
 body .bn>:nth-child(-n+3){display:none!important}
+body .bn{gap:26px!important}
+body .bn>:nth-child(n+4){gap:10px!important}
 body .bn>:nth-child(n+4) i{display:inline-block!important;font-style:normal;font-size:16px;line-height:1}
 #tabs .tab{flex:1 1 0;text-align:center;white-space:nowrap;padding-left:8px;padding-right:8px}
 #tabs{padding-right:calc(max(32px,(100% - 1216px)/2) + 210px)}
