@@ -682,8 +682,9 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
  <div class="ovh"><h2 style="margin-left:8px">CRAVELLA BAKE HOUSE</h2></div>
  <div class="wrap">
   <div class="ok">✓</div>
-  <h2 style="text-align:center;font-size:23px">Order request received</h2>
-  <p class="d" style="text-align:center;margin:8px 10px 18px;font-size:14px">We'll confirm on WhatsApp. You pay after that.<span id="dName" style="display:none"></span></p>
+  <h2 style="text-align:center;font-size:23px" id="dHead">Order request received</h2>
+  <p class="d" style="text-align:center;margin:8px 10px 18px;font-size:14px" id="dSub2">We'll confirm on WhatsApp. You pay after that.<span id="dName" style="display:none"></span></p>
+  <div class="card" id="dPay" style="display:none;text-align:center;border:2px solid #1f7a4d;background:#f1faf4"><div style="font-weight:800;color:#1f7a4d;font-size:16px">✓ Your order is confirmed</div><div id="dPayT" style="margin:6px 0 12px;font-size:14px"></div><a class="btn" id="dPayB" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener">Pay advance now</a></div>
   <div class="card"><div class="sec" style="margin-top:0" id="dId"></div><div id="dLines"></div><div class="hr"></div><div class="line"><span>Pickup / delivery</span><b id="dWhen" style="text-align:right"></b></div><div class="line" id="dSubRow" style="display:none"><span>Subtotal</span><b id="dSub"></b></div><div class="line dsc" id="dDiscRow" style="display:none"><span id="dDiscL"></span><b id="dDisc"></b></div><div class="line" id="dGstRow" style="display:none"><span id="dGstL"></span><b id="dGst"></b></div><div class="line"><span id="dTotL">Estimated total</span><b id="dTot"></b></div><div class="hint" id="dAdv" style="display:none;margin-top:10px;font-weight:600"></div></div>
   <div class="card" id="dCpn" style="display:none;text-align:center;border:2px dashed #e0a800"></div>
   <button class="btn wa" id="dImg" style="display:none">💬 Send order picture on WhatsApp</button>
@@ -1655,10 +1656,40 @@ function showDone(id,t,when,name,total,disc,dnote,subt,cp){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
   $('dIos').style.display=ios?'block':'none';$('dInstall').style.display=deferred?'block':'none';
   $('done').classList.add('on');document.body.style.overflow='hidden';$('done').scrollTop=0;
+  try{$('dHead').textContent='Order request received';$('dSub2').firstChild.textContent="We'll confirm on WhatsApp. You pay after that.";$('dPay').style.display='none';doneWatch(id)}catch(_){}
   S.placed=true;try{localStorage.removeItem('cb_cart');localStorage.removeItem('cb_form')}catch(_){}try{navSync()}catch(_){}
   try{if(typeof gtag==='function'&&String(id).indexOf('DEMO')!==0)gtag('event','conversion',{send_to:'AW-18544042873/9Ar1CIuI7q8dEPnGvopF',value:Number(total!=null?total:t.tot)||1,currency:'INR',transaction_id:String(id)})}catch(_){}
 }
 let lastOrder=null;
+/* Customer "request received" screen: once the business confirms the order, switch it to "confirmed, please pay the advance" without a manual refresh. */
+let dwT=null,dwId='',dwEnd=0;
+function doneWatchStop(){if(dwT){clearTimeout(dwT);dwT=null}dwId=''}
+function doneShowConfirmed(o){
+  const tot=Math.round(o.total||0),adv=Math.ceil(tot/2),link=location.origin+'/pay.html?o='+encodeURIComponent(o.id);
+  if(o.status==='Advance received'||o.paid){$('dHead').textContent='Order booked';$('dSub2').firstChild.textContent='We have received your advance. Your order is booked. Thank you!';$('dPay').style.display='none';return}
+  $('dHead').textContent='Order confirmed';$('dSub2').firstChild.textContent='Thank you! Please pay the advance to book your order.';
+  $('dPayT').textContent='Advance to pay: '+inr(adv)+' (balance '+inr(tot-adv)+' at '+(S.mode==='Delivery'?'delivery':'pickup')+'). Pay by UPI QR or link.';
+  $('dPayB').href=link;$('dPay').style.display='block';
+  try{if(navigator.vibrate)navigator.vibrate(120)}catch(_){}
+}
+function doneWatch(id){
+  doneWatchStop();if(!A.tok||String(id).indexOf('DEMO')===0)return;
+  dwId=id;dwEnd=Date.now()+6*3600*1000;
+  const tick=async()=>{
+    if(dwId!==id||!$('done').classList.contains('on'))return doneWatchStop();
+    if(Date.now()>dwEnd)return doneWatchStop();
+    let again=true;
+    if(!document.hidden){
+      try{const r=await api({action:'me',token:A.tok});const o=(r.orders||[]).find(x=>String(x.id)===String(id));
+        if(o&&(o.status==='Confirmed'||o.status==='Advance received')){doneShowConfirmed(o);if(o.status==='Advance received')again=false}
+        else if(o&&(o.status==='Cancelled')){$('dHead').textContent='Order cancelled';$('dSub2').firstChild.textContent='Please message us on WhatsApp if you have questions.';$('dPay').style.display='none';again=false}
+      }catch(_){}
+    }
+    if(again&&dwId===id)dwT=setTimeout(tick,12000);else doneWatchStop();
+  };
+  dwT=setTimeout(tick,8000);
+  if(!window._dwVis){window._dwVis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dwId&&!dwT)doneWatch(dwId)})}
+}
 function orderImage(o){
   const W=1080,P=64,c=document.createElement('canvas'),x=c.getContext('2d'),F='"Hanken Grotesk",system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
   const wrap=(txt,max,font)=>{x.font=font;const w=String(txt).split(' '),out=[];let cur='';w.forEach(k=>{const n=cur?cur+' '+k:k;if(x.measureText(n).width>max&&cur){out.push(cur);cur=k}else cur=n});if(cur)out.push(cur);return out};
@@ -1703,7 +1734,7 @@ function clearOrder(){S.placed=false;try{localStorage.removeItem('cb_cart');loca
   try{[...$('modeSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.m==='Pickup'));$('addrBox').style.display='none'}catch(_){}
   try{renderThumbs()}catch(_){}
   $('review').classList.remove('on');$('done').classList.remove('on');document.body.style.overflow='';renderAll()}
-$('dAgain').onclick=()=>{S.placed=false;S.cakes=[];S.pc={};S.cookie={};S.gift={};S.pend={};S.photos=[];S.sel={};S.coupon=null;S.split=false;S.how='t';S.mode2='Pickup';$('cpnIn').value='';setCpn('');['fNotes','fHouse','fLand','fGeo','fAddr','fPin','fDate','fTime','fDate2','fTime2','fBudget'].forEach(i=>$(i).value='');document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));renderThumbs();
+$('dAgain').onclick=()=>{doneWatchStop();$('dPay').style.display='none';$('dHead').textContent='Order request received';$('dSub2').firstChild.textContent="We'll confirm on WhatsApp. You pay after that.";S.placed=false;S.cakes=[];S.pc={};S.cookie={};S.gift={};S.pend={};S.photos=[];S.sel={};S.coupon=null;S.split=false;S.how='t';S.mode2='Pickup';$('cpnIn').value='';setCpn('');['fNotes','fHouse','fLand','fGeo','fAddr','fPin','fDate','fTime','fDate2','fTime2','fBudget'].forEach(i=>$(i).value='');document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));renderThumbs();
   $('done').classList.remove('on');document.body.style.overflow='';renderAll();scrollTo(0,0)};
 
 /* ---------- account: sign in with an emailed code, saved details, order history ---------- */
