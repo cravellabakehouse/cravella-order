@@ -1686,9 +1686,9 @@ function doneWatch(id){
         else if(o&&(o.status==='Cancelled')){$('dHead').textContent='Order cancelled';$('dSub2').firstChild.textContent='Please message us on WhatsApp if you have questions.';$('dPay').style.display='none';again=false}
       }catch(_){}
     }
-    if(again&&dwId===id)dwT=setTimeout(tick,12000);else doneWatchStop();
+    if(again&&dwId===id)dwT=setTimeout(tick,3000);else doneWatchStop();
   };
-  dwT=setTimeout(tick,8000);
+  dwT=setTimeout(tick,2000);
   if(!window._dwVis){window._dwVis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dwId&&!dwT)doneWatch(dwId)})}
 }
 function orderImage(o){
