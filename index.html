@@ -1255,6 +1255,8 @@ function hgFit(im){const f=im.closest('figure');if(!f||!f.closest('.hgc'))return
   im.classList.add('af');im.style.cssText='width:'+(100*W/cw)+'%;height:'+(100*H/ch)+'%;left:'+(-100*x0/cw)+'%;top:'+(-100*y0/ch)+'%'}
 function hgFitAll(){document.querySelectorAll('.hgc .hgs img').forEach(im=>{if(im.complete&&im.naturalWidth)hgFit(im)})}
 addEventListener('resize',()=>{clearTimeout(hgFitAll._t);hgFitAll._t=setTimeout(hgFitAll,150)});
+/* desktop only: re-fit collage photos if the layout settles after they load */
+try{if(window.ResizeObserver){const pn=document.getElementById('panel');if(pn)new ResizeObserver(()=>{if(matchMedia('(min-width:1100px)').matches){clearTimeout(hgFitAll._r);hgFitAll._r=setTimeout(hgFitAll,200)}}).observe(pn)}}catch(e){}
 /* home collage: when there are more photos than fit, fade out and fade in the next set */
 function hcolTick(){const secs=Math.max(4,+sx('gal').secs||5);setTimeout(hcolTick,secs*1000+1300);if(document.hidden||Date.now()<galHold||sx('gal').auto===false)return;document.querySelectorAll('.hgset').forEach(w=>{const st=[...w.children];if(st.length<2)return;const r=w.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const i=Math.max(0,st.findIndex(x=>x.classList.contains('on'))),nx=st[(i+1)%st.length];st[i].classList.remove('on');setTimeout(()=>nx.classList.add('on'),650)})}
 setTimeout(hcolTick,5000);
