@@ -584,6 +584,13 @@ body:has(.ov.on) .bn{display:none!important}
 .hxm .xm-in .xv b{font-size:28px}
 .hxm .xm-in .xv span{font-size:16px;display:block}
 .hxm .xm-in .xf{margin-top:26px}
+#panel:has(.gal .gbw){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:center}
+#panel:has(.gal .gbw)>*{grid-column:1/-1}
+#panel:has(.gal .gbw)>.gal:has(.gbw){display:contents}
+#panel:has(.gal .gbw) .gal:has(.gbw)>*{grid-column:1/-1}
+#panel:has(.gal .gbw) .gal>.gbw{grid-column:1;margin:14px 0 8px;max-width:none}
+#panel:has(.gal .gbw) .gal>.gbw .gbtn{max-width:none;width:100%}
+#panel:has(.gal .gbw) .gal+.hero.sm{grid-column:2;margin:14px 0 8px}
 }
 </style>
 </head>
