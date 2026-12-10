@@ -945,7 +945,7 @@ function todayHtml(){
   if(nw.length)h+=`<div class="sc"><span>Needs you now</span><span>${nw.length}</span></div>`+nw.map(o=>todayCard(o,o.date)).join('');
   if(td.length)h+=`<div class="sc"><span>Today's bakes &amp; deliveries</span><span>${td.length}</span></div>`+td.map(o=>todayCard(o,t)).join('');
   if(!nw.length&&!td.length)h+=`<div class="card empty"><b>🎉</b><div class="t" style="font-size:19px;margin-top:6px">All clear for today</div><div class="hint">No orders to confirm and nothing due today.</div></div>`;
-  if(soon.length)h+=`<div class="sc"><span>Coming up · next 3 days</span><span>${soon.length}</span></div><div class="card">`+soon.map(o=>{const p=o.date>t?{d:o.date,tm:o.time}:{d:o.split.date,tm:o.split.time};return `<div class="up" data-open="${esc(o.id)}"><span><b>${esc(fmtD(p.d))}, ${esc(p.tm)} · ${esc(o.name)}</b><small>${esc(sumLine(o))}</small></span><span class="pill ${o.status==='Advance received'?'Advance':esc(o.status)}">${esc(o.status==='Advance received'?'Paid':o.status)}</span></div>`}).join('')+`</div>`;
+  if(soon.length)h+=`<div class="sc"><span>Coming up · next 3 days</span><span>${soon.length}</span></div><div class="card">`+soon.map(o=>{const p=o.date>t?{d:o.date,tm:o.time}:{d:o.split.date,tm:o.split.time};return `<div class="up" data-open="${esc(o.id)}"><span><b>${esc(fmtD(p.d))}, ${esc(p.tm)} · ${esc(o.name)}</b><small>${esc(sumLine(o))}</small></span><span class="pill ${o.status==='Advance received'?'Advance':esc(o.status)}">${esc(o.status==='Advance received'?'Payment received':o.status)}</span></div>`}).join('')+`</div>`;
   return h
 }
 /* ---------- orders ---------- */
@@ -987,7 +987,7 @@ function lineRow(l){const m=/^(.*) \u2013 \u20B9(\d+(?:\.\d+)?)$/.exec(l),d=m?m[
   if((x=/^(.*) × (\d+) \((.*)\)$/.exec(d)))return {n:x[1],q:x[3]+' · '+x[2]+' pcs',a};
   if((x=/^(.*?) · (.*)$/.exec(d)))return {n:x[1],q:x[2].replace(/ × (\d+)/,' × $1'),a};
   return {n:d,q:'',a}}
-const OSTEP=[['New','📝','New'],['Confirmed','✅','Confirmed'],['Advance received','💰','Paid'],['Ready','🎂','Ready'],['Delivered','🚚','Delivered']];
+const OSTEP=[['New','📝','New'],['Confirmed','✅','Confirmed'],['Advance received','💰','Payment received'],['Ready','🎂','Ready'],['Delivered','🚚','Delivered']];
 function ocdHtml(o){if(o.status==='Cancelled')return '<div class="ocd cx">✖ This order was cancelled</div>';if(o.status==='Delivered')return `<div class="ocd ok">✅ ${o.mode==='Pickup'?'Collected':'Delivered'} · order complete</div>`;
   const now=nowMs();return dueOf(o).filter(x=>x.ms).map(x=>{const dl=x.ms-now,c=dl<0?'r':dl<6*36e5?'r':dl<24*36e5?'w':'ok',d=Math.abs(dl),dd=Math.floor(d/864e5),hh=Math.floor(d%864e5/36e5),mm=Math.floor(d%36e5/6e4);
   const big=dl<0?'Overdue':`${dd?`<b>${dd}</b><small>d</small> `:''}<b>${hh}</b><small>h</small> <b>${mm}</b><small>m</small>`;
@@ -2720,7 +2720,7 @@ function wPrev(c){const b=String(c.last||''),m=/^\[([a-z0-9_]+)\]\s*([\s\S]*)$/.
 const WAVC=['#c0703f','#6d8f5a','#7a6aa8','#3f86a8','#a89a3f','#b0566f','#4f8f86'];
 function wRow(c){const p=esc(c.phone),o=wOrdFor(c.phone)[0],nm=String(c.name||'').trim()||(o?o.name:'')||wPhoneFmt(c.phone);
   const ini=/^\+/.test(nm)?'#':esc(nm.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()),col=WAVC[Number(w10(c.phone).slice(-2))%WAVC.length];
-  const oc=o?`<span class="woc ${o.status==='Delivered'?'g':o.status==='New'||o.status==='Confirmed'?'am':''}">${esc(o.id)} · ${esc(o.status==='Delivered'&&o.mode==='Pickup'?'Collected':o.status==='Advance received'?'Paid':o.status)}</span>`:'';
+  const oc=o?`<span class="woc ${o.status==='Delivered'?'g':o.status==='New'||o.status==='Confirmed'?'am':''}">${esc(o.id)} · ${esc(o.status==='Delivered'&&o.mode==='Pickup'?'Collected':o.status==='Advance received'?'Payment received':o.status)}</span>`:'';
   return `<div class="wr2${c.waiting?' un':''}${c.blocked?' blk':''}" data-wt="${p}"><span class="wav2" style="background:${c.blocked?'#9a948c':col}">${ini}</span><span class="wm2"><span class="wl1"><b>${esc(nm)}</b><time>${esc(wWhen(c.t))}</time></span><span class="wl2"><span class="wpv">${esc(wPrev(c))}</span>${c.waiting?'<span class="wdot">Reply</span>':''}${c.blocked?'<span class="wdot b">Blocked</span>':''}</span>${oc}</span></div>`}
 function wGrp(k,ic,t,arr,sub){const op=WS.grp===k,last=arr[0];return `<div class="wg2${op?' op':''}" data-wgrp="${k}"><span class="wav2 gi">${ic}</span><span class="wm2"><span class="wl1"><b>${t} <small>(${arr.length})</small></b><time>${last?esc(wWhen(last.t)):''}</time></span><span class="wl2"><span class="wpv">${sub}</span><span class="wchev">${op?'▾':'▸'}</span></span></span></div>${op?`<div class="wgi">${arr.map(wRow).join('')}</div>`:''}`}
 function wListInner(){const l=D.wInb;if(!l)return `<div class="hint" style="margin:12px 0">${D.wInbE?esc(D.wInbE):'Loading chats…'}</div>`;
@@ -2859,7 +2859,7 @@ function wWin(t){const ins=(t.msgs||[]).filter(m=>m.dir==='in'),last=ins.length?
   return '<i class="wcv-on"></i>Reply free until '+tm+(k(until)!==k(Date.now())?' tomorrow':'')}
 function wStrip(ph){const L=wOrdFor(ph),o=L[0];
   if(!o)return `<div class="wstrip"><span>📋 No order yet</span><span class="sp"></span><a class="wlink" href="./index.html" target="_blank" rel="noopener">＋ Make order</a></div>`;
-  return `<div class="wstrip"><span>📋 <b>${esc(o.id)}</b> · ${esc(o.status==='Advance received'?'Paid':o.status==='Delivered'&&o.mode==='Pickup'?'Collected':o.status)} · ${inr(o.total)}</span><span class="sp"></span><button class="wlink" data-wopen="${esc(o.id)}">Open order</button>${L.length>1?`<button class="wlink" data-wpast="${esc(w10(ph))}">Past orders (${L.length-1})</button>`:''}</div>`}
+  return `<div class="wstrip"><span>📋 <b>${esc(o.id)}</b> · ${esc(o.status==='Advance received'?'Payment received':o.status==='Delivered'&&o.mode==='Pickup'?'Collected':o.status)} · ${inr(o.total)}</span><span class="sp"></span><button class="wlink" data-wopen="${esc(o.id)}">Open order</button>${L.length>1?`<button class="wlink" data-wpast="${esc(w10(ph))}">Past orders (${L.length-1})</button>`:''}</div>`}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-wgear],[data-wgrp],[data-wmenu],[data-wmc],[data-wmy],[data-wmn],[data-wopen],[data-wpast],[data-wt],[data-wsub]');if(!t)return;
   if(t.dataset.wt!==undefined||t.dataset.wsub!==undefined){WS.menu=0;WS.mc=null;return}   // opening/leaving a chat: just close the menu, the normal handler does the rest
   e.preventDefault();e.stopPropagation();const re=()=>{const y=scrollY;render();scrollTo(0,y)};
