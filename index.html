@@ -594,6 +594,7 @@ body:has(.ov.on) .bn{display:none!important}
 #panel:has(.gal .gbw) .gal+.hero.sm{grid-column:2;margin:14px 0 8px}#tabs .tab{transition:background .15s,border-color .15s,color .15s}
 #tabs .tab:not(.on):hover{background:#2b3a8f!important;border-color:#8fa0ff!important;color:#fff!important}body .bn>*,body .bn>* i{animation:none!important;transform:none!important;transition:none!important}
 body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
+.rvh{display:flex;align-items:center;gap:8px;padding:12px 0 10px;border-bottom:1px solid var(--line);color:var(--ok)}.rvh h3{margin:0;font:800 15px/1.2 inherit;font-family:inherit;letter-spacing:.09em;text-transform:uppercase;color:var(--ok)}.rvh small{margin-left:auto;font-size:12px;font-weight:600;color:var(--mut)}
 #review .wrap{max-width:1080px}
 #review .wrap::after{content:"";display:block;clear:both}
 #review .wrap>*{width:calc(100% - 430px);box-sizing:border-box;margin-right:0}
@@ -669,6 +670,7 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
  <div class="ovh"><button class="back" id="revBack" aria-label="Back">‹</button><h2>Your order</h2></div>
  <div class="wrap">
   <div id="revBox">
+  <div class="rvh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><h3>Order Summary</h3><small id="rvN"></small></div>
   <div id="revLines" style="margin-top:10px"></div>
   <div class="hr"></div>
   <div class="line"><span>Subtotal</span><b id="revSub"></b></div>
@@ -1568,6 +1570,7 @@ function setCpn(m,k){const e=$('cpnMsg');e.textContent=m;e.className='cmsg'+(k?'
 function renderReview(){saveCart();
   const t=totals();
   if(!t.count){closeReview();return}
+  $('rvN').textContent=t.L.length+(t.L.length===1?' item':' items');
   $('revLines').innerHTML=t.L.map((l,i)=>`<div class="line" data-i="${i}"><div class="l"><b>${esc(l.name)}</b><small>${esc(l.sub)}</small>${l.p100?`<small>${l.p100}</small>`:''}</div>
    <div style="text-align:right"><b>${inr(l.amount)}</b><div class="step" style="margin-top:4px;justify-content:flex-end"><button data-rm>−</button><button class="p" data-ad>+</button></div></div></div>`).join('');
   if(S.coupon&&t.sub<S.coupon.min){setCpn('Coupon '+S.coupon.code+' needs an order of at least '+inr(S.coupon.min)+'.','bad');S.coupon=null;const t2=totals();Object.assign(t,t2)}
