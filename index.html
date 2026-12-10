@@ -304,6 +304,7 @@ body{background:radial-gradient(700px 300px at 90% -4%,#1c3470,transparent 70%),
 #hdr .hr2{gap:6px}
 #hdr .acc{padding:9px 10px}
 .xn #hdr{background:#0a1744}.xn #hdr .band{position:relative;isolation:isolate;background:linear-gradient(180deg,#06103a,#0d2160 55%,#1b3b88)}.xsky{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}.xsky .tw{animation:xtw 3.2s ease-in-out infinite}@keyframes xtw{50%{opacity:.2}}@media (prefers-reduced-motion:reduce){.xsky .tw{animation:none}}.xn .lights g circle:first-child{opacity:.55}.xn #hdr .acc,.xn #hdr .cartb{background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid #fff!important;box-shadow:0 3px 10px rgba(0,0,0,.28)}.xn #hdr .lgp img{content:url(cravella-logo-white.png);filter:drop-shadow(0 1px 6px rgba(0,0,0,.35))}
+.xdeco .xg{transform-box:fill-box;transform-origin:center;animation:xgl 4s ease-in-out infinite}.xdeco .xg.g2{animation-delay:1.3s}.xdeco .xg.g3{animation-delay:2.6s}@keyframes xgl{0%,100%{opacity:.5}50%{opacity:1}}.xdeco .xbeat{animation:xbt 4s ease-in-out infinite}@keyframes xbt{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.15);opacity:1}}.xdeco .xrot{transform-box:fill-box;transform-origin:center;animation:xrt 24s linear infinite}@keyframes xrt{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.xdeco .xg,.xdeco .xbeat,.xdeco .xrot{animation:none}}
 #hdr #accBtn>span[aria-hidden="true"]{display:none}
 @media (max-width:380px){#hdr .lgp img{height:40px;width:auto}}
 #hdr .lgp img{height:54px}@media (max-width:380px){#hdr .lgp img{height:44px}}
@@ -1171,6 +1172,38 @@ function xdOn(){return Date.now()<new Date('2027-01-01T00:00:00+05:30').getTime(
 const xdTree=(h,c)=>`<svg width="${h*.72}" height="${h}" viewBox="0 0 36 50" aria-hidden="true"><rect x="15.5" y="41" width="5" height="8" rx="1" fill="#7a4b2a"/><path d="M18 7 L30 24 H6z" fill="${c[0]}"/><path d="M18 15 L33 34 H3z" fill="${c[1]}"/><path d="M18 24 L35 43 H1z" fill="${c[0]}"/><circle cx="14" cy="30" r="2" fill="#e53935"/><circle cx="23" cy="36" r="2" fill="#ffd54f"/><circle cx="12" cy="40" r="1.8" fill="#42a5f5"/><circle cx="26" cy="27" r="1.6" fill="#ff8a65"/><path d="M18 0.5l1.9 3.9 4.3.6-3.1 3 .7 4.2-3.8-2-3.8 2 .7-4.2-3.1-3 4.3-.6z" fill="#ffd54f"/></svg>`;
 const xdStar=s=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="xsg"><stop offset="0" stop-color="#ffe082" stop-opacity=".75"/><stop offset=".6" stop-color="#ffd54f" stop-opacity=".25"/><stop offset="1" stop-color="#ffd54f" stop-opacity="0"/></radialGradient></defs><circle cx="20" cy="21" r="20" fill="url(#xsg)"/><path d="M20 2l5.2 11.6 12.6 1.3-9.4 8.5 2.7 12.4L20 29l-11.1 6.8 2.7-12.4-9.4-8.5 12.6-1.3z" fill="#ffc107" stroke="#f59f00" stroke-width="1.2" stroke-linejoin="round"/><path d="M20 7l3.6 8.5 7.4.8-5.6 5 1.6 7.4L20 24.5" fill="#ffe082" opacity=".9"/></svg>`;
 const xdKid=(skin,coat,hat)=>`<svg width="30" height="46" viewBox="0 0 30 46" aria-hidden="true"><rect x="9" y="38" width="4.4" height="6" rx="1.5" fill="#4e342e"/><rect x="16.6" y="38" width="4.4" height="6" rx="1.5" fill="#4e342e"/><path d="M6 37c0-8 3-14 9-14s9 6 9 14z" fill="${coat}"/><path d="M6 27L2 20" stroke="${skin}" stroke-width="3.4" stroke-linecap="round"/><path d="M24 27L28 20" stroke="${skin}" stroke-width="3.4" stroke-linecap="round"/><circle cx="15" cy="16" r="8" fill="${skin}"/><path d="M6.6 14C7.4 6 22.6 6 23.4 14z" fill="${hat}"/><rect x="5.6" y="12.6" width="18.8" height="3.4" rx="1.7" fill="#fff"/><circle cx="23" cy="6" r="2.4" fill="#fff"/><circle cx="12" cy="18" r="1" fill="#3e2723"/><circle cx="18" cy="18" r="1" fill="#3e2723"/><path d="M12.4 21c1.6 1.6 3.6 1.6 5.2 0" stroke="#3e2723" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="9.8" cy="20" r="1.4" fill="#ff8a80" opacity=".6"/><circle cx="20.2" cy="20" r="1.4" fill="#ff8a80" opacity=".6"/></svg>`;
+/* Desktop Christmas scene (>=1100px): tree beside the logo, a big glowing star that turns slowly, small glowing stars, gifts, candy cane, cake and cupcakes. */
+function xdScene(hp){const w=Math.round(hp*8);const st=(x,y,c)=>'<use href="#xsp" class="xg '+c+'" x="'+x+'" y="'+y+'"/>';
+  return '<svg width="'+w+'" height="'+hp+'" viewBox="0 0 480 60" aria-hidden="true" style="overflow:visible"><defs>'
+  +'<linearGradient id="xs-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa86a"/><stop offset="1" stop-color="#1f5e3a"/></linearGradient>'
+  +'<linearGradient id="xs-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#e0a52a"/></linearGradient>'
+  +'<linearGradient id="xs-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef5a4c"/><stop offset="1" stop-color="#a8231c"/></linearGradient>'
+  +'<linearGradient id="xs-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#58c283"/><stop offset="1" stop-color="#25704a"/></linearGradient>'
+  +'<linearGradient id="xs-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4e0"/><stop offset="1" stop-color="#f1d3a6"/></linearGradient>'
+  +'<linearGradient id="xs-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5535"/><stop offset="1" stop-color="#4e2c18"/></linearGradient>'
+  +'<linearGradient id="xs-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2d6"/><stop offset="1" stop-color="#f08ab0"/></linearGradient>'
+  +'<radialGradient id="xs-h"><stop offset="0" stop-color="#ffe07a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe07a" stop-opacity="0"/></radialGradient>'
+  +'<filter id="xs-f" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+  +'<path id="xsp" d="M0-5 L1.2-1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2-1.2Z"/></defs>'
+  /* tree */
+  +'<g><polygon points="28,6 42,26 14,26" fill="url(#xs-t)"/><polygon points="28,16 46,40 10,40" fill="url(#xs-t)"/><polygon points="28,28 50,54 6,54" fill="url(#xs-t)"/><rect x="25" y="54" width="6" height="5" fill="#7a4a2a"/>'
+  +'<circle cx="24" cy="22" r="1.8" fill="#ff5a4a" class="xg g1"/><circle cx="33" cy="33" r="1.8" fill="#ffd45a" class="xg g2"/><circle cx="19" cy="44" r="1.8" fill="#cfe0ff" class="xg g3"/><circle cx="38" cy="47" r="1.8" fill="#ff5a4a" class="xg g1"/><circle cx="29" cy="38" r="1.6" fill="#4fd488" class="xg g2"/>'
+  +'<circle cx="28" cy="6" r="13" fill="url(#xs-h)" class="xg g2"/><polygon points="28,0 29.8,4.2 34,4.4 30.6,7 31.8,11 28,8.7 24.2,11 25.4,7 22,4.4 26.2,4.2" fill="url(#xs-g)" filter="url(#xs-f)"/></g>'
+  /* candy cane */
+  +'<g><path d="M66 58 V22 A7 7 0 0 1 80 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M66 58 V22 A7 7 0 0 1 80 22" fill="none" stroke="#d6352d" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 5"/></g>'
+  /* gifts */
+  +'<g><rect x="94" y="38" width="26" height="20" rx="2" fill="url(#xs-r)"/><rect x="105" y="38" width="4" height="20" fill="url(#xs-g)"/><rect x="94" y="46" width="26" height="4" fill="url(#xs-g)"/><path d="M107 38 C99 28 94 33 101 38 M107 38 C115 28 120 33 113 38" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round"/></g>'
+  +'<g><rect x="126" y="43" width="20" height="15" rx="2" fill="url(#xs-n)"/><rect x="134" y="43" width="4" height="15" fill="#fff"/><rect x="126" y="49" width="20" height="3.4" fill="#fff"/></g>'
+  /* small glowing stars */
+  +'<g fill="#fff6c9" filter="url(#xs-f)">'+st(168,14,'g1')+st(150,30,'g2')+st(270,10,'g3')+st(232,50,'g1')+st(300,18,'g2')+st(402,12,'g3')+st(440,40,'g1')+st(466,18,'g2')+st(96,12,'g3')+'</g>'
+  /* big star: glows and turns slowly */
+  +'<g transform="translate(210 30)"><circle r="30" fill="url(#xs-h)" class="xg xbeat"/><g class="xrot" filter="url(#xs-f)"><polygon points="0,-20 5.8,-7 20,-7 8.5,2.3 12.7,16.2 0,8.5 -12.7,16.2 -8.5,2.3 -20,-7 -5.8,-7" fill="url(#xs-g)"/></g></g>'
+  /* cake */
+  +'<g><rect x="262" y="40" width="42" height="18" rx="3" fill="url(#xs-c)"/><rect x="267" y="28" width="32" height="14" rx="3" fill="url(#xs-v)"/><path d="M267 33 q4 6 8 0 q4 6 8 0 q4 6 8 0 q4 6 8 0 L299 28 L267 28Z" fill="#fff"/><path d="M262 47 q5 5 10 0 q5 5 10 0 q5 5 10 0 q6 5 12 0" fill="none" stroke="#fff4e0" stroke-width="2.4" stroke-linecap="round"/><circle cx="283" cy="25" r="4" fill="#e0382e"/><circle cx="282" cy="23.8" r="1.1" fill="#ffb3aa"/></g>'
+  /* cupcakes */
+  +'<g><path d="M318 44 L338 44 L335 58 L321 58Z" fill="url(#xs-r)"/><path d="M317 44 C314 38 320 35 323 36 C323 30 333 30 333 36 C336 35 342 38 339 44Z" fill="url(#xs-p)"/><circle cx="328" cy="30" r="3" fill="#e0382e"/></g>'
+  +'<g><path d="M348 46 L366 46 L363.5 58 L350.5 58Z" fill="url(#xs-n)"/><path d="M347 46 C344 40 350 37 353 38 C353 32 361 32 361 38 C364 37 369 40 366 46Z" fill="url(#xs-v)"/><circle cx="357" cy="32" r="2.6" fill="#e0382e"/></g>'
+  +'</svg>'}
 function drawSky(){const H=$('hdr'),B=H&&H.querySelector('.band');if(!B)return;B.querySelectorAll('.xsky').forEach(n=>n.remove());if(!document.body.classList.contains('xn'))return;
   const w=Math.max(320,Math.round(B.clientWidth||innerWidth)),h=Math.max(60,Math.round(B.clientHeight||90));let sd=7,r=()=>(sd=(sd*9301+49297)%233280)/233280,o='';
   const n=Math.round(w/8);for(let i=0;i<n;i++){const x=(r()*w).toFixed(1),y=(r()*h).toFixed(1),rr=(.5+r()*1.1).toFixed(2),op=(.45+r()*.55).toFixed(2),tw=r()<.35;o+='<circle cx="'+x+'" cy="'+y+'" r="'+rr+'" fill="#fff" opacity="'+op+'"'+(tw?' class="tw" style="animation-delay:-'+(r()*4).toFixed(1)+'s"':'')+'/>'}
@@ -1186,7 +1219,8 @@ function drawDeco(){const H=$('hdr');if(!H)return;drawSky();H.querySelectorAll('
   let h='';
   /* gap between the logo and the 100% badge (or the button): tree first, then the star */
   const w1=g1[1]-g1[0];let thh=Math.min(52,Math.round(w1*.8)),sz=30,tw=Math.round(thh*.72);
-  if(w1>=tw+sz+22){const x0=g1[0]+(w1-(tw+10+sz))/2;
+  if(innerWidth>=1100&&w1>=440){const hp=Math.min(58,Math.max(44,Math.round((ab.height+8)))),wd=Math.round(hp*8);h+=put(g1[0]+Math.max(10,Math.min(26,(w1-wd)/2)),34+Math.max(0,Math.round((58-hp)/2)),xdScene(hp))}
+  else if(w1>=tw+sz+22){const x0=g1[0]+(w1-(tw+10+sz))/2;
     h+=put(x0,top+Math.max(2,Math.round((ab.height-thh)/2)),xdTree(thh,[G,G2]));
     h+=put(x0+tw+10,top+Math.round((ab.height-sz)/2)+2,xdStar(sz).replace('<svg ','<svg style="opacity:.85" '))}
   else if(w1>=52){const th=Math.min(52,Math.round(w1*.8));h+=put((g1[0]+g1[1])/2-th*.36,top+Math.max(2,Math.round((ab.height-th)/2)),xdTree(th,[G,G2]))}
