@@ -41,8 +41,8 @@ function view(){
   if(S.state==='paid'){msg('Order '+esc(S.id)+' is paid in full. Nothing more to pay.','ok');return}
   if(S.state==='closed'){msg('Order '+esc(S.id)+' does not need a payment right now.');return}
   if(S.state==='wait'){msg('We are still confirming the final price for order '+esc(S.id)+'. We will WhatsApp you, and this page will then show the payment options.');return}
-  const o=S.opts.find(x=>x.kind===kind)||S.opts[0];kind=o.kind;
-  const tabs=S.opts.length>1?'<div class="seg">'+S.opts.map(x=>'<button data-k="'+x.kind+'" class="'+(x.kind===kind?'on':'')+'"><b>'+inr(x.amt)+'</b><small>'+label(x)+'</small></button>').join('')+'</div>':'';
+  const fo=S.opts.filter(x=>x.kind==='full'),ops=fo.length?fo:S.opts;const o=ops.find(x=>x.kind===kind)||ops[0];kind=o.kind;
+  const tabs=ops.length>1?'<div class="seg">'+ops.map(x=>'<button data-k="'+x.kind+'" class="'+(x.kind===kind?'on':'')+'"><b>'+inr(x.amt)+'</b><small>'+label(x)+'</small></button>').join('')+'</div>':'';
   const upi='upi://pay?pa='+encodeURIComponent(S.upi)+'&pn='+encodeURIComponent('Cravella Bake House')+'&am='+o.amt+'&cu=INR&tn='+encodeURIComponent('Order '+S.id);
   root.innerHTML='<h1>Hi'+(S.first?' '+esc(S.first):'')+', pay for order '+esc(S.id)+'</h1><p class="sub">Order total '+inr(S.total)+(S.paid?' · '+inr(S.paid.amt)+' received':'')+'</p>'+
   '<div class="card"><p class="h">How much?</p>'+(tabs||'<p class="m">'+label(o)+' · '+inr(o.amt)+'</p>')+'</div>'+
