@@ -1849,11 +1849,23 @@ let lastOrder=null;
 let dwT=null,dwId='',dwEnd=0;
 function doneWatchStop(){if(dwT){clearTimeout(dwT);dwT=null}dwId=''}
 function doneShowConfirmed(o){
-  const tot=Math.round(o.total||0),link=location.origin+'/pay.html?o='+encodeURIComponent(o.id);
+  const tot=Math.round(o.total||0);
   if(o.status==='Advance received'||o.paid){$('dHead').textContent='Order booked';$('dSub2').firstChild.textContent='We have received your payment. Your order is booked. Thank you!';$('dPay').style.display='none';return}
   $('dHead').textContent='Order confirmed';$('dSub2').firstChild.textContent='Thank you! Please pay to book your order.';
-  $('dPayT').textContent='Amount to pay: '+inr(tot)+'. Pay online by UPI or card.';
-  const pb=$('dPayB');pb.href='#';pb.removeAttribute('target');pb.dataset.id=o.id;pb.dataset.kind='full';pb.onclick=ev=>{ev.preventDefault();rzpPay(pb)};$('dPay').style.display='block';
+  $('dPayT').textContent='Amount to pay: '+inr(tot);
+  const pb=$('dPayB');pb.style.cssText='display:block;text-decoration:none;text-align:center;background:#1f7a4d;color:#fff;font-weight:800;font-size:16px;padding:14px 16px;border-radius:14px';
+  const upiFallback=()=>{
+  const upa='9845904310@ybl';
+  pb.href='upi://pay?pa='+encodeURIComponent(upa)+'&pn='+encodeURIComponent('Cravella Bake House')+'&am='+tot+'&cu=INR&tn='+encodeURIComponent('Order '+o.id);pb.removeAttribute('target');pb.onclick=null;pb.textContent='Pay '+inr(tot)+' with UPI app';
+  let q=$('dPayQ');if(!q){q=document.createElement('div');q.id='dPayQ';pb.parentNode.insertBefore(q,pb)}
+  q.innerHTML='<p style="margin:0 0 8px;font-size:13.5px">We have also sent this QR on WhatsApp. Scan it with any UPI app.</p><img src="pay-qr.jpg" alt="Cravella UPI QR code" style="width:200px;max-width:70%;border-radius:12px;border:1px solid var(--line)"><p style="margin:8px 0 2px;font-size:13.5px">UPI ID: <b>'+upa+'</b></p><p style="margin:0 0 12px;font-size:13px">Please type <b>'+esc(o.id)+'</b> in the payment note, then send the payment screenshot on WhatsApp.</p>';
+  };
+  window._plk=window._plk||{};window._plkFail=window._plkFail||{};
+  if(window._plk[o.id]){const q0=$('dPayQ');if(q0)q0.remove();pb.href=window._plk[o.id];pb.target='_blank';pb.rel='noopener';pb.onclick=null;pb.textContent='Pay '+inr(tot)+' now'}
+  else if(window._plkFail[o.id])upiFallback();
+  else{pb.href='#';pb.removeAttribute('target');pb.textContent='Pay '+inr(tot)+' now';pb.onclick=ev=>{ev.preventDefault();toast('One moment…')};
+    if(window._plkBusy!==o.id){window._plkBusy=o.id;api({action:'pay_link_me',token:A.tok,id:o.id}).then(r=>{window._plkBusy=null;if(r&&r.ok&&r.url){window._plk[o.id]=r.url}else window._plkFail[o.id]=1;doneShowConfirmed(o)}).catch(()=>{window._plkBusy=null;window._plkFail[o.id]=1;doneShowConfirmed(o)})}}
+  $('dPay').style.display='block';
   try{if(navigator.vibrate)navigator.vibrate(120)}catch(_){}
 }
 function doneWatch(id){
