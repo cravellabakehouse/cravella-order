@@ -741,7 +741,7 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
   <div class="ok">✓</div>
   <h2 style="text-align:center;font-size:23px" id="dHead">Order received</h2>
   <p class="d" style="text-align:center;margin:8px 10px 18px;font-size:14px" id="dSub2">We'll confirm on WhatsApp. You pay after that.<span id="dName" style="display:none"></span></p>
-  <div class="card" id="dPay" style="display:none;text-align:center;border:2px solid #1f7a4d;background:#f1faf4"><div style="font-weight:800;color:#1f7a4d;font-size:16px">✓ Your order is confirmed</div><div id="dPayT" style="margin:6px 0 12px;font-size:14px"></div><a class="btn" id="dPayB" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener">Pay advance now</a></div>
+  <div class="card" id="dPay" style="display:none;text-align:center;border:2px solid #1f7a4d;background:#f1faf4"><div style="font-weight:800;color:#1f7a4d;font-size:16px">✓ Your order is confirmed</div><div id="dPayT" style="margin:6px 0 12px;font-size:14px"></div><a class="btn" id="dPayB" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener">Pay now</a></div>
   <div class="card"><div class="sec" style="margin-top:0" id="dId"></div><div id="dLines"></div><div class="hr"></div><div class="line"><span>Pickup / delivery</span><b id="dWhen" style="text-align:right"></b></div><div class="line" id="dSubRow" style="display:none"><span>Subtotal</span><b id="dSub"></b></div><div class="line dsc" id="dDiscRow" style="display:none"><span id="dDiscL"></span><b id="dDisc"></b></div><div class="line" id="dGstRow" style="display:none"><span id="dGstL"></span><b id="dGst"></b></div><div class="line"><span id="dTotL">Estimated total</span><b id="dTot"></b></div><div class="hint" id="dAdv" style="display:none;margin-top:10px;font-weight:600"></div></div>
   <div class="card" id="dCpn" style="display:none;text-align:center;border:2px dashed #e0a800"></div>
   <button class="btn wa" id="dImg" style="display:none">💬 Send order picture on WhatsApp</button>
@@ -827,7 +827,7 @@ function calcDisc(sub){
 const totals=()=>{const L=lines(),sub=L.reduce((a,l)=>a+l.amount,0),gf=L.reduce((a,l)=>a+(l.gfull||0),0),go=L.reduce((a,l)=>a+(l.goff||0),0),d=calcDisc(sub-gf),da=d.amt+go,dn=go?'Diwali Gift Box 10% off (−'+inr(go)+')'+(d.note?' + '+d.note:''):d.note;const gr=GSTR(),gst=gr?Math.round((sub-da)*gr/100):0;return{L,sub,gf,disc:da,dnote:dn,dused:d.used,gst,gr,tot:sub-da+gst,count:L.length,flag:L.some(l=>l.flag)}};
 function GSTR(){try{const g=CFG&&CFG.gst;return g&&g.on?(+g.rate||5):0}catch(_){return 0}}
 const hasCustom=()=>S.cakes.some(l=>{const c=findCake(l.id);return c&&c.custom});
-function advText(t){if(!hasCustom())return '';const a=Math.round(t.tot/2);return 'Custom / theme cake: we\'ll check your reference against your budget and discuss it with you on WhatsApp. 50% advance ('+inr(a)+') to book, and the balance 50% on '+(S.mode==='Delivery'?'delivery':'pickup')+'. The final amount is confirmed after we agree the design.'}
+function advText(t){if(!hasCustom())return '';return 'Custom / theme cake: we\'ll check your reference against your budget and discuss it with you on WhatsApp. You pay the full amount by UPI once we confirm the design and the final price.'}
 function itemsPayload(){return[...S.cakes.map(l=>({t:'cake',id:l.id,cream:l.cream,kg:l.kg,q:l.q})),...Object.entries(S.pc).map(([id,q])=>({t:'pc',id,q})),...Object.entries(S.cookie).map(([id,g])=>({t:'cookie',id,q:g})),...Object.entries(S.gift).filter(([,q])=>q>0).map(([id,q])=>({t:'gift',id,q}))]}
 
 /* ---------- menu rendering ---------- */
@@ -1786,7 +1786,7 @@ async function cardDraw(o){
   x.fillStyle='#6f5c4b';x.font='600 31px '+F;x.fillText('Here is what you ordered',P,410);
   /* items card */
   const items=o.items.slice(0,3),more=o.items.length-items.length,cw=W-2*P,cx=P;let cy=446,ch=32;
-  const single=o.items.length===1;ch+=items.length*(single?96:70)+(more>0?50:0)+22+58+50+50+32;
+  const single=o.items.length===1;ch+=items.length*(single?96:70)+(more>0?50:0)+22+58+50+32;
   x.fillStyle='#ffffff';rr(cx,cy,cw,ch,36);x.fill();x.strokeStyle='#eadfce';x.lineWidth=2;rr(cx,cy,cw,ch,36);x.stroke();
   let y=cy+32+46;x.textAlign='left';
   items.forEach(it=>{x.fillStyle='#3b2416';x.font='800 42px '+F;x.textAlign='left';x.fillText(fit(it.name,cw-300,'800 42px '+F),cx+40,y);
@@ -1796,8 +1796,7 @@ async function cardDraw(o){
   x.fillStyle='#eadfce';x.fillRect(cx+40,y-24,cw-80,2);y+=34;
   const row=(l,v,font,col)=>{x.fillStyle=col;x.font=font;x.textAlign='left';x.fillText(l,cx+40,y);x.textAlign='right';x.fillText(v,cx+cw-40,y);y+=50};
   row('Total',o.total,'800 36px '+F,'#3b2416');y+=8;
-  row('Advance 50% (after we confirm)',o.adv,'600 30px '+F,'#6f5c4b');
-  row(o.mode==='Delivery'?'Balance on delivery':'Balance on pickup',o.bal,'600 30px '+F,'#6f5c4b');
+  row('You pay in full (after we confirm)',o.total,'600 30px '+F,'#6f5c4b');
   /* date block */
   const by=cy+ch+28,rows=o.when,fee=o.mode==='Delivery'&&rows.length===1?36:0,bh=Math.max(150,52+rows.length*84+fee);
   x.fillStyle='#3b2416';rr(P,by,W-2*P,bh,36);x.fill();
@@ -1850,10 +1849,10 @@ let lastOrder=null;
 let dwT=null,dwId='',dwEnd=0;
 function doneWatchStop(){if(dwT){clearTimeout(dwT);dwT=null}dwId=''}
 function doneShowConfirmed(o){
-  const tot=Math.round(o.total||0),adv=Math.ceil(tot/2),link=location.origin+'/pay.html?o='+encodeURIComponent(o.id);
-  if(o.status==='Advance received'||o.paid){$('dHead').textContent='Order booked';$('dSub2').firstChild.textContent='We have received your advance. Your order is booked. Thank you!';$('dPay').style.display='none';return}
-  $('dHead').textContent='Order confirmed';$('dSub2').firstChild.textContent='Thank you! Please pay the advance to book your order.';
-  $('dPayT').textContent='Advance to pay: '+inr(adv)+' (balance '+inr(tot-adv)+' at '+(S.mode==='Delivery'?'delivery':'pickup')+'). Pay by UPI QR or link.';
+  const tot=Math.round(o.total||0),link=location.origin+'/pay.html?o='+encodeURIComponent(o.id);
+  if(o.status==='Advance received'||o.paid){$('dHead').textContent='Order booked';$('dSub2').firstChild.textContent='We have received your payment. Your order is booked. Thank you!';$('dPay').style.display='none';return}
+  $('dHead').textContent='Order confirmed';$('dSub2').firstChild.textContent='Thank you! Please pay to book your order.';
+  $('dPayT').textContent='Amount to pay: '+inr(tot)+'. Pay by UPI QR or link.';
   $('dPayB').href=link;$('dPay').style.display='block';
   try{if(navigator.vibrate)navigator.vibrate(120)}catch(_){}
 }
@@ -1966,7 +1965,7 @@ function prefill(){const p=A.profile;if(!p)return;
   if(!$('fPhone').value&&p.phone)$('fPhone').value=p.phone;
   if(!$('fEmail').value){const em=/@mobile\.cravella$/.test(p.email||'')?p.email2:p.email;if(em)$('fEmail').value=em}
   renderAddrDef()}
-const STL={New:'Received',Confirmed:'Price confirmed · advance due','Advance received':'Booked',Delivered:'Completed',Cancelled:'Cancelled'};
+const STL={New:'Received',Confirmed:'Price confirmed · payment due','Advance received':'Booked',Delivered:'Completed',Cancelled:'Cancelled'};
 const stCls=s=>s==='Advance received'?'Advance':s;
 /* Razorpay Standard Checkout: the customer pays an order online. The amount is always worked out on our server. */
 /* Hidden rollout: online payment shows only on a device opened once with ?pay=1 (clear it with ?pay=0). Remove this switch to open it to everyone. */
@@ -1974,7 +1973,7 @@ const payOn=()=>{try{const q=new URLSearchParams(location.search).get('pay');if(
 function payRow(o){
   if(!payOn()||!live()||!o||o.status==='Cancelled'||o.status==='Delivered'||o.status==='New')return '';
   const pd=o.paid,tot=Math.round(o.total||0);let b='';
-  if(!pd&&o.status==='Confirmed')b=`<button class="add sm" data-act="pay" data-id="${esc(o.id)}" data-kind="adv">Pay advance ${inr(Math.round(tot/2))}</button><button class="add sm" data-act="pay" data-id="${esc(o.id)}" data-kind="full">Pay full ${inr(tot)}</button>`;
+  if(!pd&&o.status==='Confirmed')b=`<button class="add sm" data-act="pay" data-id="${esc(o.id)}" data-kind="full">Pay ${inr(tot)}</button>`;
   else if(pd&&pd.k==='adv'&&tot-pd.amt>=1)b=`<button class="add sm" data-act="pay" data-id="${esc(o.id)}" data-kind="bal">Pay balance ${inr(tot-pd.amt)}</button>`;
   return b?`<div class="payr">${b}<span class="hint" id="pm-${esc(o.id)}">Secure online payment by Razorpay (UPI, cards, netbanking).</span></div>`:''}
 function rzpLoad(){return new Promise((ok,no)=>{if(window.Razorpay)return ok();const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
