@@ -1412,7 +1412,7 @@ function pendItems(){const out=[];Object.keys(S.pend).forEach(id=>{const n=S.pen
   return out}
 let pndT=null,pndSeen='',pndGo=null;
 const pndSig=l=>l.map(x=>x.id+':'+x.n).join('|');
-function pndClose(){$('pnd').classList.remove('on');pndHide();const g=pndGo;pndGo=null;if(g)g()}
+function pndClose(){$('pnd').classList.remove('on');pndHide();const g=pndGo;pndGo=null;if(g){window._pndBy=1;try{g()}finally{window._pndBy=0}}}
 function pndAnchor(id){if(String(id).startsWith('cake:')){const c=document.querySelector('[data-cake="'+id.slice(5)+'"]');return c?c.querySelector('[data-add]'):null}
   const p=[...MENU.cupcakes,...MENU.muffins,...MENU.brownies,...MENU.blondies].find(d=>pcVars(d).some(v=>v.id===id));
   const c=p?document.querySelector('[data-pc="'+p.id+'"]'):document.querySelector('[data-ck="'+id+'"]');return c?c.querySelector('.ctl'):null}
@@ -1444,7 +1444,7 @@ function pendIdle(){pndT=null;if(document.hidden||$('pnd').classList.contains('o
 document.addEventListener('click',e=>{const ck=e.target.closest('[data-cream],[data-wi],[data-kgm],[data-kgp],[data-add]');if(ck){const cc=ck.closest('[data-cake]');if(cc){window.pndCake=cc.dataset.cake;clearTimeout(pndT);pndT=setTimeout(pendIdle,10000)}}
   if(e.target.closest('[data-add],[data-padd]')){pndSeen='';pndGo=null;pndHide()}
   const bb=$('pndB');if(bb&&!bb.contains(e.target)&&Date.now()-(window._pndAt||0)>400){pndSeen=bb.dataset.sig||'';pndGo=null;pndHide()}if(e.target.closest('[data-pm],[data-pp],[data-fr],[data-padd],[data-cm],[data-cp]')){clearTimeout(pndT);pndT=setTimeout(pendIdle,8000)}});
-function pendGuard(fn){return function(){const l=pendItems();if(l.length&&!$('pnd').classList.contains('on')&&!$('pndB')){const a=arguments,t=this;showPend(l,()=>fn.apply(t,a));return}return fn.apply(this,arguments)}}
+function pendGuard(fn){return function(){if(window._pndBy)return fn.apply(this,arguments);const l=pendItems();if(l.length&&!$('pnd').classList.contains('on')&&!$('pndB')){const a=arguments,t=this;showPend(l,()=>fn.apply(t,a));return}return fn.apply(this,arguments)}}
 openReview=pendGuard(openReview);
 goOrder=pendGuard(goOrder);
 
