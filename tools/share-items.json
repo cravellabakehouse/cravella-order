@@ -1,6 +1,6 @@
 [
 {"id":"plumorange","kind":"cake","name":"Classic Orange Plum Cake","desc":"Non-alcoholic · Orange juice soaked · Limited Batches – Pre-Order Now","price":"From ₹600 + taxes (250 g)","img":"plum-orange.webp"},
-{"id":"plumrum","kind":"cake","name":"Rum-Soaked Plum Cake","desc":"Rich & festive · Limited Batches – Pre-Order Now","price":"From ₹900 + taxes (500 g)","img":"plum-rum.webp"},
+{"id":"plumrum","kind":"cake","name":"Rum-Soaked Plum Cake","desc":"Rich & festive · Limited Batches – Pre-Order Now","price":"From ₹600 + taxes (250 g)","img":"plum-rum.webp"},
 {"id":"truffle","kind":"cake","name":"Truffle Cake","desc":"Rich dark chocolate ganache","price":"From ₹750 + taxes (500 g)"},
 {"id":"whiteforest","kind":"cake","name":"White Forest","desc":"White chocolate and cream","price":"From ₹850 + taxes (500 g)"},
 {"id":"orange","kind":"cake","name":"Orange Chocolate Cake","desc":"Chocolate with a zesty orange note","price":"From ₹800 + taxes (500 g)"},
