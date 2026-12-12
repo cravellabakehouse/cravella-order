@@ -1186,7 +1186,7 @@ function orderCard(o){
   return `<details class="card o ocrd${cx?' isx':''}" data-st="${esc(o.status)}" data-hu="${(parseInt(String(o.id).replace(/\D/g,''),10)||0)%10}" data-id="${esc(o.id)}"${D.oopen&&D.oopen[o.id]?' open':''}>
   <summary class="oc-sum"><span class="tl-h"><small>${esc(o.id)}</small><b>${esc(o.name)}</b></span><span class="tl-b"><span class="tl-st"><span class="pill ${esc(sc)}">${esc(o.status==='Delivered'&&pk?'Collected':o.status)}</span>${pill}</span><span class="tl-mode ${pk?'pk':'dv'}">${pk?'Pickup':'Delivery'}</span><span class="tl-when">${fmtD(o.date)}, ${esc(o.time)}</span>${o.split?`<span class="tl-when">Other bakes: ${fmtD(o.split.date)}, ${esc(o.split.time)}</span>`:''}<span class="tl-its">${tlItems(o)}</span><span class="ocmw" data-id="${esc(o.id)}">${ocmHtml(o)}</span><span class="tl-ft"><span class="tl-tot">Total <b>${inr(o.total)}</b></span>${tlDue(o)}</span></span></summary>
   <div class="oc-body">${cbarHtml(o)}<div class="oc-pl">Placed ${esc(o.placed)}${repBadge(o)}</div>${xtraBox(o)}${ambBox(o)}
-  <div class="ofacts"><div style="font-size:15px;line-height:1.45"><b>${esc(prod)}</b><br><span style="color:var(--mut)">${pk?'Pickup':'Delivery'} · ${when}</span></div><div class="orow"><button class="btn ol" data-wchat="91${esc(ph)}">Chat on WhatsApp</button><a class="btn ol" href="tel:${esc(o.phone)}">Call ${esc(o.phone)}</a>${cx||o.status==='Delivered'?'':`<button class="btn ol" data-odt="${esc(o.id)}">📅 Change date &amp; time</button>`}${cx?'':`<button class="btn ol" data-ofx="${esc(o.id)}">✏️ Edit name &amp; address</button>`}</div></div>
+  <div class="ofacts"><div style="font-size:15px;line-height:1.45"><b>${esc(prod)}</b><br><span style="color:var(--mut)">${pk?'Pickup':'Delivery'} · ${when}</span></div><div class="orow"><button class="btn ol" data-wchat="91${esc(ph)}">Chat on WhatsApp</button><a class="btn ol" href="tel:${esc(o.phone)}">Call ${esc(o.phone)}</a>${cx||o.status==='Delivered'?'':`<button class="btn ol" data-odt="${esc(o.id)}">📅 Change date &amp; time</button>`}${cx?'':`<button class="btn ol" data-ofx="${esc(o.id)}">✏️ Edit details</button>`}</div></div>
   ${miniSteps(o,f)}
   <div class="nsbox"><div class="nshd">NEXT STEP</div>
   ${o.status==='Confirmed'&&!cx&&!o.later?qrBlock(o):''}
@@ -1849,7 +1849,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-poxe
 },true);
 document.addEventListener('input',e=>{const f=e.target.closest('[data-poed]');if(f&&PO.ed)PO.ed[f.dataset.poed]=f.value});
 document.addEventListener('change',e=>{const f=e.target.closest('[data-poed]');if(f&&PO.ed)PO.ed[f.dataset.poed]=f.value});
-/* ---------- Correct the name, address or cake message, then preview and resend the PDF ---------- */
+/* ---------- Correct name, phone, address, cake message, date or time, then preview and resend the PDF ---------- */
 const OFX={busy:0,msg0:''};
 function ofxClose(){const v=document.getElementById('ofxOv');v&&v.remove()}
 function ofxBox(html){ofxClose();const v=document.createElement('div');v.id='ofxOv';v.className='ep-m';v.innerHTML=`<div class="ep-mi" style="max-width:400px;overflow:auto">${html}</div>`;document.body.appendChild(v)}
@@ -1858,8 +1858,10 @@ function ofxOpen(id){const o=(D.orders||[]).find(x=>x.id===id);if(!o)return;OFX.
   const f=(label,el)=>`<label style="display:block;font-size:13px;font-weight:600">${label}${el}</label>`;
   ofxBox(`<div class="ep-mh"><b>✏️ Edit ${esc(o.id)}</b><button class="btn ol sm" data-ofxx="1">Close</button></div>
   ${f('Customer name',`<input class="i" id="ofxName" maxlength="80" autocomplete="off" value="${esc(o.name)}" style="width:100%;margin-top:4px">`)}
+  ${f('Mobile number',`<input class="i" id="ofxPhone" type="tel" inputmode="numeric" maxlength="15" autocomplete="off" value="${esc(o.phone)}" style="width:100%;margin-top:4px">`)}
   ${f(o.mode==='Delivery'?'Delivery address':'Address (optional)',`<textarea class="i" id="ofxAddr" maxlength="300" rows="3" style="width:100%;margin-top:4px;min-height:0">${esc(o.address||'')}</textarea>`)}
   ${f('Message on the cake',`<input class="i" id="ofxCake" maxlength="80" autocomplete="off" value="${esc(OFX.msg0)}" style="width:100%;margin-top:4px">`)}
+  ${o.status==='Delivered'?'':f((o.mode==='Delivery'?'Delivery':'Pickup')+' date',`<input class="i" id="ofxDate" type="date" value="${esc(o.date||'')}" style="width:100%;margin-top:4px">`)+f('Time',`<select class="i" id="ofxTime" style="width:100%;margin-top:4px">${(POTIMES.indexOf(o.time)<0&&o.time?[o.time].concat(POTIMES):POTIMES).map(t=>`<option${t===o.time?' selected':''}>${esc(t)}</option>`).join('')}</select>`)}
   <div class="hint" id="ofxErr" style="color:#b3261e;margin:0"></div>
   <button class="btn" data-ofxsave="${esc(o.id)}">Save changes</button>`)}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-ofx],[data-ofxx],[data-ofxsave],[data-ofxpdf]');if(!t)return;e.preventDefault();e.stopPropagation();
@@ -1869,10 +1871,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ofx]
   if(t.dataset.ofxpdf){ofxClose();EP.o=o;EP.pdf=null;EP.err='';epModal();try{EP.pdf=await epMake(o)}catch(_){EP.err='Could not make the PDF. Check the connection and try again.'}epModal();return}
   if(OFX.busy)return;const err=$('ofxErr'),name=$('ofxName').value.trim(),address=$('ofxAddr').value.trim(),msg=$('ofxCake').value.trim();
   const p={action:'admin_order_fix',id:o.id,name,address};if(msg!==OFX.msg0)p.msg=msg;
+  const phone=$('ofxPhone').value.trim(),dEl=$('ofxDate'),tEl=$('ofxTime');if(phone!==String(o.phone))p.phone=phone;
+  if(dEl&&dEl.value!==(o.date||''))p.date=dEl.value;if(tEl&&tEl.value!==(o.time||''))p.time=tEl.value;
   OFX.busy=1;t.disabled=true;t.textContent='Saving…';err.textContent='';
   try{const r=await api(p);OFX.busy=0;
     if(!r||!r.ok){t.disabled=false;t.textContent='Save changes';err.textContent=(r&&r.error)||'Could not save. The server may need the latest update.';return}
-    o.name=r.name;o.address=r.address;o.notes=r.notes;saveCache();const y=scrollY;render();scrollTo(0,y);
+    o.name=r.name;o.phone=r.phone;o.address=r.address;o.notes=r.notes;if(r.date)o.date=r.date;if(r.time)o.time=r.time;saveCache();const y=scrollY;render();scrollTo(0,y);
     ofxBox(`<div class="ep-mh"><b>✅ Saved</b><button class="btn ol sm" data-ofxx="1">Close</button></div>
     <div class="hint" style="margin:0">Nothing has been sent to the customer yet. To send the corrected PDF, check the preview and then tap Send.</div>
     <button class="btn" data-ofxpdf="${esc(o.id)}">📄 Preview and resend PDF</button>`)}
