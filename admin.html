@@ -2277,9 +2277,9 @@ const WC_PULL=`(function(){
  const img=d=>{const rp=phUrl(d.id);if(rp)return{u:rp,m:'c'};const ph=IMG[d.id];if(ph)return{u:ph,m:'p'};if(d.img)return{u:new URL(d.img,location.href).href,m:'c'};return{m:'n'}};
  const T=(d,price,sub)=>({n:d.name,s:sub||'',p:isOff(d.id)?'':price,off:isOff(d.id),i:img(d),e:emo(d.name,'')});
  const cakes=MENU.cakes.filter(c=>!c.custom&&!del(c.id));
- const note=a=>"Eggless \\u00b7 minimum 500 g (plum cakes 250 g) \\u00b7 1 day's notice"+a.filter(c=>c.lead>24).map(c=>' \\u00b7 '+c.name+': '+Math.round(c.lead/24)+' days').join('');
+ const note=a=>"Eggless \\u00b7 min 500 g"+(a.some(c=>c.weights)?", plum 250 g":"")+" \\u00b7 1 day's notice"+a.filter(c=>c.lead>24).map(c=>' \\u00b7 '+c.name+': '+Math.round(c.lead/24)+' days').join('');
  const choc=cakes.filter(c=>/^chocolate/i.test(c.group)),rest=cakes.filter(c=>!/^chocolate/i.test(c.group));
- const ct=c=>{const t=T(c,cakeFrom(c),c.desc||'');if(c.creams.length>1){t.p='';t.c='Frosting choice \\u00b7 '+kgLabel((c.weights||MENU.weights)[0]);t.o=c.creams.map(x=>({l:x.label,p:isOff(c.id)?'':inr(x.prices[0])+' + taxes'}))}return t};
+ const ct=c=>{const t=T(c,cakeFrom(c),c.desc||'');if(c.weights&&c.creams.length<2){t.p='';t.c='Sizes';t.o=c.weights.map((w,i)=>({l:kgLabel(w),p:isOff(c.id)?'':inr(c.creams[0].prices[i])+' + taxes'}))}else if(c.creams.length>1){t.p='';t.c='Frosting choice \\u00b7 '+kgLabel((c.weights||MENU.weights)[0]);t.o=c.creams.map(x=>({l:x.label,p:isOff(c.id)?'':inr(x.prices[0])+' + taxes'}))}return t};
  const bro=[...MENU.brownies,...(MENU.blondies||[])].filter(d=>!del(d.id));
  const cc=MENU.cakes.find(x=>x.custom);
  const th=GAL.filter(g=>g&&(g.u||g.id)).slice(0,6).map(g=>({n:g.cap||'Theme cake',s:'',p:'',off:false,i:{u:g.u?new URL(g.u,location.href).href:galUrl(g),m:'c'},e:'\ud83c\udf82'}));
