@@ -3301,7 +3301,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
  }
  dn.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)goTab(b.dataset.tab)});
  function chart(type,extra){
-  const words=['eggless cake','plum cake','theme cake'];
+  const words=type==='RELATED_QUERIES'?['plum cake']:['eggless cake','plum cake','theme cake'];
   const req={comparisonItem:words.map(k=>({keyword:k,geo:'IN-KA',time:'today 3-m'})),category:0,property:''};
   return '<iframe loading="lazy" title="Google Trends: '+extra+'" height="'+(type==='TIMESERIES'?330:380)+'" src="https://trends.google.com/trends/embed/explore/'+type+'?req='+encodeURIComponent(JSON.stringify(req))+'&tz=-330"></iframe>';
  }
@@ -3315,7 +3315,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   +'<div class="card"><h3>Your marketing agent</h3><p class="hint">Judge a post, plan the week, keep the scorecard and ask questions. It opens in Claude, so the website needs no AI key.</p><div class="links"><a class="btn" href="'+AGENT+'" target="_blank" rel="noopener">Open marketing agent</a></div></div>'
   +'<div class="card"><h3>Weekly posting rhythm</h3><table>'+week.map((r,i)=>'<tr'+(i===day?' style="background:#fff4d6"':'')+'><td><b>'+r[0]+'</b>'+(i===day?' (today)':'')+'</td><td style="text-align:left">'+r[1]+'</td><td style="text-align:left">'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</table><p class="hint">Times are a first guess. The scorecard will show what really works.</p></div>'
   +'<div class="card"><h3>Google Trends: interest over time, Karnataka</h3><p class="hint">eggless cake, plum cake, theme cake, last 3 months. 100 is the busiest point. It is not a count of searches.</p>'+chart('TIMESERIES','interest over time')+'</div>'
-  +'<div class="mk-two"><div class="card"><h3>Where in Karnataka</h3>'+chart('GEO_MAP','map')+'</div><div class="card"><h3>People also search</h3>'+chart('RELATED_QUERIES','related searches')+'</div></div>'
+  +'<div class="mk-two"><div class="card"><h3>Where in Karnataka</h3>'+chart('GEO_MAP','map')+'</div><div class="card"><h3>People also search with plum cake</h3>'+chart('RELATED_QUERIES','related searches')+'</div></div>'
   +'<div class="card"><h3>Other places to look</h3><div class="links">'+link('Open in Google Trends','https://trends.google.com/trends/explore?date=today%203-m&geo=IN-KA&q=eggless%20cake,plum%20cake,theme%20cake')+link('Trending in India today','https://trends.google.com/trending?geo=IN')+link('YouTube: eggless cake Bangalore','https://www.youtube.com/results?search_query=eggless+cake+bangalore')+link('Instagram: #egglesscake','https://www.instagram.com/explore/tags/egglesscake/')+'</div></div></div>';
  }
  const base=render;
