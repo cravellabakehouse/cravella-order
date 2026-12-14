@@ -3255,5 +3255,78 @@ $('panel').addEventListener('click',e=>{const a=e.target.closest('[data-ren]');i
 $('panel').addEventListener('keydown',e=>{if(e.target.id==='renIn'){if(e.key==='Enter'){e.preventDefault();renSave(D.renId)}else if(e.key==='Escape'){D.renId=null;render()}}});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
+<!-- desktop layout: computers only (wide screen with a mouse); phones and tablets are unchanged -->
+<style id="deskCss">
+#dnav{display:none}
+@media screen and (min-width:1100px) and (hover:hover) and (pointer:fine){
+ :root{--acc:#9c4221}
+ body{background:#faf4ea!important;padding-left:232px;padding-bottom:40px!important}
+ body:has(#nav.hide){padding-left:0}
+ #nav{display:none!important}
+ #dnav{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:232px;overflow-y:auto;background:#3b2416;padding:14px 12px 24px;z-index:12}
+ body:has(#nav.hide) #dnav{display:none}
+ #dnav h6{font-size:12px;font-weight:700;color:#e8c9a8;margin:12px 10px 2px}
+ #dnav button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;border-radius:9px;color:#fff;font-weight:600;font-size:14.5px}
+ #dnav button:hover{background:#563826}
+ #dnav button.on{background:#fff;color:#3b2416}
+ #dnav button:focus-visible{outline:3px solid #e8c9a8;outline-offset:1px}
+ #dnav .n{background:#c0392b;color:#fff;border-radius:999px;font-size:11.5px;padding:0 7px}
+ .top{background:#f3e3c8;padding-left:24px;padding-right:24px}
+ .wrap{max-width:1240px;padding:0 24px}
+ .save{left:232px;bottom:0!important}
+ body.hasSave{padding-bottom:110px!important}
+ .toast{bottom:30px!important}
+ .hb.g{background:#9c4221!important;border-color:#9c4221!important;color:#fff!important}
+ .sheet{align-items:center}.sheet .in{border-radius:18px}
+}
+.mk{display:grid;gap:14px;margin:14px 0}.mk .card{margin:0}.mk h3{font-size:17px;margin-bottom:8px}
+.mk iframe{width:100%;border:0;display:block;background:#fff;border-radius:10px}
+.mk .links{display:flex;flex-wrap:wrap;gap:8px}
+.mk-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+</style>
+<nav id="dnav" aria-label="All pages"></nav>
+<script>
+(function(){
+ const AGENT='https://claude.ai/artifact/9BVSQ6NLGZPPUczwDsV7dj';
+ const dn=document.getElementById('dnav');
+ const names=Object.fromEntries(MAIN.concat(MORE).map(x=>[x[0],x[1]]));
+ names.mkt='Marketing agent';
+ const groups=SECS.map(s=>[s[0],s[3].filter(k=>names[k])]);
+ groups[0][1]=['home'].concat(groups[0][1],groups[0][1].includes('wa')?[]:['wa']);
+ groups.forEach(g=>{if(g[0]!==groups[0][0])g[1]=g[1].filter(k=>k!=='wa')});
+ groups.splice(1,0,['Marketing',['mkt']]);
+ function side(){
+  const nNew=D.orders.filter(o=>o.status==='New').length;
+  dn.innerHTML=groups.map(g=>'<h6>'+esc(g[0])+'</h6>'+g[1].map(k=>'<button type="button" data-tab="'+k+'"'+(tab===k?' class="on" aria-current="page"':'')+'><span>'+esc(names[k])+'</span>'+((k==='home'&&nNew)?'<span class="n">'+nNew+'</span>':(k==='wa'&&D.waUn)?'<span class="n">'+D.waUn+'</span>':'')+'</button>').join('')).join('');
+ }
+ dn.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)goTab(b.dataset.tab)});
+ function chart(type,extra){
+  const words=['eggless cake','plum cake','theme cake'];
+  const req={comparisonItem:words.map(k=>({keyword:k,geo:'IN-KA',time:'today 3-m'})),category:0,property:''};
+  return '<iframe loading="lazy" title="Google Trends: '+extra+'" height="'+(type==='TIMESERIES'?330:380)+'" src="https://trends.google.com/trends/embed/explore/'+type+'?req='+encodeURIComponent(JSON.stringify(req))+'&tz=-330"></iframe>';
+ }
+ function mktHtml(){
+  const n=new Date(),left=Math.round((new Date(2026,11,19)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+  const dead=(n.getFullYear()===2026&&n.getMonth()===11&&left>=0)?'<div class="card" style="background:#fff4d6;font-weight:700">'+(left?left+' day'+(left>1?'s':'')+' left':'Today is the last day')+' to take Orange plum cake orders for Christmas Eve (Saturday 19 December).</div>':'';
+  const week=[['Monday','Pick 3 bakes and film them','Camera','any'],['Tuesday','Cake reveal clip','Reel, Short','7:30 pm'],['Wednesday',"Today's bake and order deadline",'Status, broadcast','11:00 am'],['Thursday','How it was made','Reel, Short','7:30 pm'],['Friday','Weekend order reminder','Story, Status','11:00 am'],['Saturday','Decorating close-up','Reel, Short, Facebook','12:30 pm'],['Sunday','Count enquiries and orders','Scorecard','any']];
+  const day=(n.getDay()+6)%7;
+  const link=(t,u)=>'<a class="btn ol sm" href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
+  return '<div class="mk" data-mkt="1">'+dead
+  +'<div class="card"><h3>Your marketing agent</h3><p class="hint">Judge a post, plan the week, keep the scorecard and ask questions. It opens in Claude, so the website needs no AI key.</p><div class="links"><a class="btn" href="'+AGENT+'" target="_blank" rel="noopener">Open marketing agent</a></div></div>'
+  +'<div class="card"><h3>Weekly posting rhythm</h3><table>'+week.map((r,i)=>'<tr'+(i===day?' style="background:#fff4d6"':'')+'><td><b>'+r[0]+'</b>'+(i===day?' (today)':'')+'</td><td style="text-align:left">'+r[1]+'</td><td style="text-align:left">'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</table><p class="hint">Times are a first guess. The scorecard will show what really works.</p></div>'
+  +'<div class="card"><h3>Google Trends: interest over time, Karnataka</h3><p class="hint">eggless cake, plum cake, theme cake, last 3 months. 100 is the busiest point. It is not a count of searches.</p>'+chart('TIMESERIES','interest over time')+'</div>'
+  +'<div class="mk-two"><div class="card"><h3>Where in Karnataka</h3>'+chart('GEO_MAP','map')+'</div><div class="card"><h3>People also search</h3>'+chart('RELATED_QUERIES','related searches')+'</div></div>'
+  +'<div class="card"><h3>Other places to look</h3><div class="links">'+link('Open in Google Trends','https://trends.google.com/trends/explore?date=today%203-m&geo=IN-KA&q=eggless%20cake,plum%20cake,theme%20cake')+link('Trending in India today','https://trends.google.com/trending?geo=IN')+link('YouTube: eggless cake Bangalore','https://www.youtube.com/results?search_query=eggless+cake+bangalore')+link('Instagram: #egglesscake','https://www.instagram.com/explore/tags/egglesscake/')+'</div></div></div>';
+ }
+ const base=render;
+ render=function(){
+  if(tab==='mkt'){
+   CM=custMap();renderTabs();
+   if(!$('panel').querySelector('[data-mkt]'))$('panel').innerHTML=mktHtml();
+  }else base();
+  side();
+ };
+})();
+</script>
 </body>
 </html>
