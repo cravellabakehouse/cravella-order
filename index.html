@@ -665,6 +665,10 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
 .hgs.hxb .xm-in .xv span{font-size:13px;color:#33261c;text-shadow:none}
 .hgs.hxb .xm-in .xf{margin-top:2px}
 .hgs.hxb .xm-in .xe{color:#f0d999;text-shadow:none}
+.hgs.hxb .xm-in .xv[data-xv]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease}
+.hgs.hxb .xm-in .xv[data-xv]:active{transform:scale(.98)}
+.hgs.hxb .xm-in .xv[data-xv]:focus-visible{outline:3px solid #f4d57c;outline-offset:2px}
+@media (hover:hover){.hgs.hxb .xm-in .xv[data-xv]:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.35)}}
 @media (min-width:700px){
  .hgs.hxb.hxm{--ph:320px;--pt:118px}
  .hgs.hxb .xm-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-content:start;padding:16px 56px 14px}
@@ -1017,9 +1021,17 @@ function onlyHtml(){const o=S.only;if(!o)return '';if(o.tab!==S.tab){S.only=null
     note=f.kind==='ck'?"Minimum 250 g per flavour. Bakes need 1 day's notice.":'Sold by the box of '+f.d.size+". Each + adds one box ("+f.d.size+" pieces). Bakes need 1 day's notice."}}
   if(!cards){S.only=null;return ''}
   const all=S.tab==='cakes'?'cakes':((TABS.find(t=>t[0]===S.tab)||[])[1]||'items').toLowerCase();
-  return `<div class="sec">${esc(title)}</div>`+cards+(note?`<div class="note">${note}</div>`:'')+`<button class="fmbtn" data-showall="1">See all ${all} ›</button>`}
+  return `<div class="sec">${esc(title)}</div>`+cards+(note?`<div class="note">${note}</div>`:'')+(o.bare?'':`<button class="fmbtn" data-showall="1">See all ${all} ›</button>`)}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-tab],[data-fl],[data-go]');if(x&&!(['cakes','cupcakes','muffins','cookies','brownies'].includes(x.dataset.tab)&&matchMedia('(min-width:700px)').matches))S.only=null},true);
 document.addEventListener('click',e=>{if(!e.target.closest('[data-showall]'))return;S.only=null;renderPanel();scrollTo(0,0)});
+/* Christmas banner cards: show just the plum cakes, at the one tapped */
+function xmasPick(id){const d=MENU.cakes.find(c=>c.id===id);if(!d)return;exitFocus();S.q='';$('q').value='';setSearch(false);S.tab='cakes';S.only={tab:'cakes',group:d.group,bare:1};
+  try{vev('tab','cakes',d.group)}catch(_){}renderTabs();renderPanel();scrollTo(0,0);
+  requestAnimationFrame(()=>{const card=document.querySelector(`#panel [data-cake="${id}"]`),sec=document.querySelector('#panel .sec');if(!card||!sec)return;
+    const top=$('hdr').offsetHeight+$('tabs').offsetHeight+8,first=card===document.querySelector('#panel [data-cake]'),el=first?sec:card;
+    scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-top))})}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-xv]');if(c)xmasPick(c.dataset.xv)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('[data-xv]');if(c){e.preventDefault();xmasPick(c.dataset.xv)}});
 function renderPanel(){
   let h='';
   if(S.q.trim()){$('panel').innerHTML=searchHtml(S.q);return}
@@ -1386,7 +1398,7 @@ function siteLoad(){if(PV)return;if(API_URL.startsWith('__')||API_URL.includes('
 let HGAL=[];try{HGAL=JSON.parse(localStorage.getItem('cb_hgal')||'[]')||[]}catch(_){}
 function hgFallback(){return[{fb:1,cap:''}]}
 function hgPrice(g){const T=()=>{const cc=MENU.cakes.find(x=>x.custom);return cc?'from '+inr(cc.creams[0].prices[0])+'/kg':''};if(g.th)return T();const c=String(g.cap||'').trim().toLowerCase();if(!c)return '';const eq=d=>String(d.name||'').trim().toLowerCase()===c;let d=MENU.cakes.find(x=>!x.custom&&eq(x));if(d)return cakeFrom(d);d=MENU.cupcakes.find(eq);if(d)return 'from '+inr(Math.min(...pcVars(d).map(x=>x.box)));d=MENU.muffins.find(eq);if(d)return 'from '+inr(d.box);d=[...MENU.brownies,...(MENU.blondies||[])].find(eq);if(d)return 'from '+inr(d.box);d=MENU.cookies.find(eq);if(d)return 'from '+inr(d.rate);return /theme/.test(c)?T():''}
-const XMAS_SLIDE=`<div class="hgs hxm hxb" role="region" aria-label="Christmas Plum Cakes, pre-orders open"><div class="xm-in"><small class="xk">THE CHRISTMAS COLLECTION · 2026</small><h2>CHRISTMAS PLUM CAKES</h2><p class="xs">Two Varieties. One Festive Love.</p><div class="xv"><small>WITH ALCOHOL</small><b>Rum-Soaked Plum Cake</b><span>Rich, matured and full of festive character</span></div><div class="xv"><small>ALCOHOL-FREE</small><b>Classic Orange Plum Cake</b><span>Fruits slow-soaked for a week, crafted with patience and love</span></div><div class="xf"><button type="button" class="xp" data-go="cakes" data-jump="plumorange">PRE-ORDER NOW</button><span class="xe">100% EGGLESS</span></div></div></div>`;
+const XMAS_SLIDE=`<div class="hgs hxm hxb" role="region" aria-label="Christmas Plum Cakes, pre-orders open"><div class="xm-in"><small class="xk">THE CHRISTMAS COLLECTION · 2026</small><h2>CHRISTMAS PLUM CAKES</h2><p class="xs">Two Varieties. One Festive Love.</p><div class="xv" data-xv="plumrum" role="button" tabindex="0" aria-label="See the Rum-Soaked Plum Cake, with alcohol"><small>WITH ALCOHOL</small><b>Rum-Soaked Plum Cake</b><span>Rich, matured and full of festive character</span></div><div class="xv" data-xv="plumorange" role="button" tabindex="0" aria-label="See the Classic Orange Plum Cake, alcohol-free"><small>ALCOHOL-FREE</small><b>Classic Orange Plum Cake</b><span>Fruits slow-soaked for a week, crafted with patience and love</span></div><div class="xf"><button type="button" class="xp" data-go="cakes" data-jump="plumorange">PRE-ORDER NOW</button><span class="xe">100% EGGLESS</span></div></div></div>`;
 /* banner photo uploaded from admin (stored as "xmasbg"); the built-in photo shows if there is none */
 const xmasSlide=()=>{const u=phUrl('xmasbg');return u?XMAS_SLIDE.replace('<div class="hgs hxm hxb"',`<div class="hgs hxm hxb" style="--xbg:url('${u}') 50% 50%"`):XMAS_SLIDE};
 function hgHtml(){if(sx('gal').hban===false)return xmasSlide();const L=HGAL.length?HGAL:hgFallback();
