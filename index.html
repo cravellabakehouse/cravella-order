@@ -968,10 +968,24 @@ const SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 function addShare(){document.querySelectorAll('#panel .card[data-cake],#panel .card[data-pc],#panel .card[data-ck]').forEach(c=>{if(c.querySelector('.shbtn'))return;const id=c.dataset.cake||c.dataset.pc||c.dataset.ck;c.style.position='relative';c.classList.add('shon');const b=document.createElement('button');b.type='button';b.className='shbtn';b.dataset.share=id;b.setAttribute('aria-label','Share this item on WhatsApp');b.innerHTML=SHI;c.appendChild(b)})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-share]');if(!b)return;e.preventDefault();e.stopPropagation();const f=findItem(b.dataset.share);if(!f)return;const pid=f.d.id,url=location.origin+(SHP.includes(pid)?'/p/'+pid+'/':'/?item='+encodeURIComponent(f.d.id)),txt='Take a look at '+f.d.name+' from Cravella Bake House (100% eggless, baked fresh to order): '+url;vev('share',f.d.id,f.d.name);if(navigator.share){try{await navigator.share({title:f.d.name,text:'Take a look at '+f.d.name+' from Cravella Bake House (100% eggless, baked fresh to order)',url});return}catch(_){return}}window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')},true);
 document.addEventListener('click',e=>{if(!e.target.closest('[data-fullmenu]'))return;exitFocus();S.tab='home';renderTabs();renderPanel();scrollTo(0,0)});
+/* menu pick: show only the cake section or the single item chosen in the phone menu */
+function onlyHtml(){const o=S.only;if(!o)return '';if(o.tab!==S.tab){S.only=null;return ''}
+  let title='',cards='',note='';
+  if(o.group){const l=MENU.cakes.filter(c=>!c.custom&&c.group===o.group);title=o.group;cards=l.map(cakeCard).join('');
+    if(!/plum/i.test(o.group))note="Cakes need 1 day's notice. Custom and theme cakes need 2 days."}
+  else{const f=findItem(o.id);if(f){title=f.kind==='ck'?'Cookies · per 250 g':f.unit==='blondies'?'Blondies':(TABS.find(t=>t[0]===S.tab)||[])[1]||'';
+    cards=f.kind==='ck'?cookieCard(f.d):pcCard(f.d,f.unit);
+    note=f.kind==='ck'?"Minimum 250 g per flavour. Bakes need 1 day's notice.":'Sold by the box of '+f.d.size+". Each + adds one box ("+f.d.size+" pieces). Bakes need 1 day's notice."}}
+  if(!cards){S.only=null;return ''}
+  const all=S.tab==='cakes'?'cakes':((TABS.find(t=>t[0]===S.tab)||[])[1]||'items').toLowerCase();
+  return `<div class="sec">${esc(title)}</div>`+cards+(note?`<div class="note">${note}</div>`:'')+`<button class="fmbtn" data-showall="1">See all ${all} ›</button>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-tab],[data-fl],[data-go]'))S.only=null},true);
+document.addEventListener('click',e=>{if(!e.target.closest('[data-showall]'))return;S.only=null;renderPanel();scrollTo(0,0)});
 function renderPanel(){
   let h='';
   if(S.q.trim()){$('panel').innerHTML=searchHtml(S.q);return}
   if(S.focus){const fh=focusHtml();if(fh){$('panel').innerHTML=fh;return}}
+  const oh=onlyHtml();if(oh){$('panel').innerHTML=oh;return}
   if(S.tab==='home'){$('panel').innerHTML=homeHtml();return}
   if(S.tab==='cakes'){
     let g='';MENU.cakes.filter(c=>!c.custom).forEach(c=>{if(c.group!==g){g=c.group;h+=`<div class="sec">${g}</div>`}h+=cakeCard(c)});
@@ -2307,8 +2321,9 @@ setTimeout(q,600);q()})();
   function open(){main();place();document.body.classList.add('hm-open');mark(true)}
   function close(){if(!isOpen())return;document.body.classList.remove('hm-open');mark(false)}
   function go(tab,group,id){exitFocus();if($('acct').classList.contains('on'))closeAcct();S.q='';$('q').value='';setSearch(false);S.tab=tab;
+    S.only=group?{tab:tab,group:group}:id?{tab:tab,id:id}:null;
     try{vev('tab',tab,group||'menu')}catch(_){}renderTabs();renderPanel();scrollTo(0,0);
-    if(group||id)requestAnimationFrame(()=>{const el=id?document.querySelector('#panel [data-pc="'+id+'"],#panel [data-ck="'+id+'"]'):[...document.querySelectorAll('#panel .sec')].find(e=>e.textContent.trim()===group);
+    if(S.only)requestAnimationFrame(()=>{const el=document.querySelector('#panel .sec');
       if(el)scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-$('hdr').offsetHeight-$('tabs').offsetHeight-8))})}
   bs.forEach(b=>b.addEventListener('click',()=>isOpen()?close():open()));
   scrim.addEventListener('click',close);
