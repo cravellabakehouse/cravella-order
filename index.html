@@ -979,7 +979,7 @@ function onlyHtml(){const o=S.only;if(!o)return '';if(o.tab!==S.tab){S.only=null
   if(!cards){S.only=null;return ''}
   const all=S.tab==='cakes'?'cakes':((TABS.find(t=>t[0]===S.tab)||[])[1]||'items').toLowerCase();
   return `<div class="sec">${esc(title)}</div>`+cards+(note?`<div class="note">${note}</div>`:'')+`<button class="fmbtn" data-showall="1">See all ${all} ›</button>`}
-document.addEventListener('click',e=>{const x=e.target.closest('[data-tab],[data-fl],[data-go]');if(x&&!(x.dataset.tab==='cakes'&&matchMedia('(min-width:700px)').matches))S.only=null},true);
+document.addEventListener('click',e=>{const x=e.target.closest('[data-tab],[data-fl],[data-go]');if(x&&!(['cakes','cupcakes','muffins','cookies','brownies'].includes(x.dataset.tab)&&matchMedia('(min-width:700px)').matches))S.only=null},true);
 document.addEventListener('click',e=>{if(!e.target.closest('[data-showall]'))return;S.only=null;renderPanel();scrollTo(0,0)});
 function renderPanel(){
   let h='';
@@ -2293,18 +2293,18 @@ setTimeout(q,600);q()})();
 /* wider screens: keep the panel under the button, in line with the page */
 @media (min-width:700px){body.hm-open #hmNav{right:max(12px,calc((100vw - 640px)/2));width:320px;border:1px solid rgba(255,255,255,.7);border-radius:0 0 22px 22px;bottom:auto;max-height:calc(100vh - var(--hmt,150px) - 12px)}}
 @media (min-width:1100px){body.hm-open #hmNav{right:max(32px,calc((100vw - 1216px)/2))}}
-/* iPad and desktop: the Cakes tab opens a drop-down of cake sections */
+/* iPad and desktop: the menu tabs open a drop-down of their sections or items */
 #tabDd{display:none}
 @media (min-width:700px){
-  #tabs .tab[data-tab="cakes"]::after{content:"\25BE";margin-left:6px;font-size:11px}
-  #tabs .tab[data-tab="cakes"][aria-expanded="true"]::after{content:"\25B4"}
-  #tabDd.on{display:block;position:fixed;z-index:992;width:260px;box-sizing:border-box;padding:8px;overflow-y:auto;background:rgba(255,250,240,.76);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.75);border-radius:16px;box-shadow:0 16px 36px rgba(10,30,15,.25)}
+  #tabs .tab:is([data-tab="cakes"],[data-tab="cupcakes"],[data-tab="muffins"],[data-tab="cookies"],[data-tab="brownies"])::after{content:"\25BE";margin-left:6px;font-size:11px}
+  #tabs .tab[aria-expanded="true"]::after{content:"\25B4"}
+  #tabDd.on{display:block;position:fixed;z-index:992;width:260px;box-sizing:border-box;padding:8px;overflow-y:auto;overscroll-behavior:contain;background:rgba(255,250,240,.76);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.75);border-radius:16px;box-shadow:0 16px 36px rgba(10,30,15,.25)}
   #tabDd button{display:block;width:100%;min-height:42px;padding:0 14px;border:0;border-radius:10px;background:none;color:#14213d;font:600 15.5px 'Hanken Grotesk',system-ui,sans-serif;text-align:left;cursor:pointer}
   #tabDd button:hover,#tabDd button:focus-visible{background:rgba(31,77,43,.12)}
   #tabDd hr{border:0;height:1px;background:rgba(20,33,61,.18);margin:5px 10px}
 }
 </style>
-<div id="tabDd" role="group" aria-label="Cake sections"></div>
+<div id="tabDd" role="group" aria-label="Menu choices"></div>
 <div id="hmScrim"></div><nav id="hmNav" aria-label="Main menu"></nav>
 <script id="hmJs">
 (function(){
@@ -2324,8 +2324,9 @@ setTimeout(q,600);q()})();
   function cakes(){const list=groups().filter(g=>!/^custom cakes?$/i.test(g));
     nav.innerHTML=head('Cakes')+row('tab:cakes','All cakes',null,{more:1})
       +list.map(g=>row('group',g,null,{g:g,more:1})).join('')+row('tab:custom','Custom cakes',null,{more:1});nav.scrollTop=0}
+  const itemList=tab=>tab==='cupcakes'?pcTop(MENU.cupcakes).map(d=>[d.id,d.name]):tab==='brownies'?MENU.brownies.map(d=>[d.id,d.name]).concat((MENU.blondies||[]).map(d=>[d.id,d.name+' (blondie)'])):(MENU[tab]||[]).map(d=>[d.id,d.name]);
   function items(tab){const name=(TABS.find(t=>t[0]===tab)||[])[1]||'';
-    const list=tab==='cupcakes'?pcTop(MENU.cupcakes).map(d=>[d.id,d.name]):tab==='brownies'?MENU.brownies.map(d=>[d.id,d.name]).concat((MENU.blondies||[]).map(d=>[d.id,d.name+' (blondie)'])):(MENU[tab]||[]).map(d=>[d.id,d.name]);
+    const list=itemList(tab);
     nav.innerHTML=head(name)+row('tab:'+tab,'All '+name.toLowerCase(),null,{more:1})
       +list.map(x=>row('item:'+tab,x[1],null,{g:x[0],more:1})).join('');nav.scrollTop=0}
   const isOpen=()=>document.body.classList.contains('hm-open');
@@ -2347,16 +2348,17 @@ setTimeout(q,600);q()})();
   ['tabs','logoHome','sBtn','cartBtn','bn','acBack','acLg'].forEach(id=>{const el=$(id);if(el)el.addEventListener('click',close)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   addEventListener('resize',()=>{if(isOpen())place()});
-  const dd=$('tabDd'),ddTab=()=>document.querySelector('#tabs [data-tab="cakes"]');
-  function ddClose(){if(!dd.classList.contains('on'))return;dd.classList.remove('on');const t=ddTab();if(t)t.setAttribute('aria-expanded','false')}
-  function ddOpen(t){close();const it=(a,label,g)=>'<button type="button" data-dd="'+a+'"'+(g?' data-g="'+esc(g)+'"':'')+'>'+esc(label)+'</button>';
-    dd.innerHTML=it('all','All cakes')+'<hr>'+groups().filter(g=>!/^custom cakes?$/i.test(g)).map(g=>it('group',g,g)).join('')+it('custom','Custom cakes');
-    const r=t.getBoundingClientRect(),top=r.bottom+8;dd.classList.add('on');dd.style.top=top+'px';dd.style.left=Math.max(8,Math.min(r.left,innerWidth-268))+'px';dd.style.maxHeight=(innerHeight-top-8)+'px';t.setAttribute('aria-expanded','true')}
-  document.addEventListener('click',e=>{const t=e.target.closest('#tabs [data-tab="cakes"]');
-    if(t&&matchMedia('(min-width:700px)').matches){e.preventDefault();e.stopPropagation();dd.classList.contains('on')?ddClose():ddOpen(t);return}
+  const dd=$('tabDd'),ddKeys=['cakes','cupcakes','muffins','cookies','brownies'];let ddFor='';
+  const ddPick=e=>{const t=e.target.closest('#tabs [data-tab]');return t&&ddKeys.includes(t.dataset.tab)?t:null};
+  function ddClose(){if(!dd.classList.contains('on'))return;dd.classList.remove('on');ddFor='';document.querySelectorAll('#tabs [aria-expanded]').forEach(t=>t.setAttribute('aria-expanded','false'))}
+  function ddOpen(t){close();ddClose();const k=t.dataset.tab,name=(TABS.find(x=>x[0]===k)||[])[1]||'';const it=(a,label,g)=>'<button type="button" data-dd="'+a+'"'+(g?' data-g="'+esc(g)+'"':'')+'>'+esc(label)+'</button>';
+    dd.innerHTML=it('all','All '+name.toLowerCase())+'<hr>'+(k==='cakes'?groups().filter(g=>!/^custom cakes?$/i.test(g)).map(g=>it('group',g,g)).join('')+it('custom','Custom cakes'):itemList(k).map(x=>it('item',x[1],x[0])).join(''));
+    const r=t.getBoundingClientRect(),top=r.bottom+8;ddFor=k;dd.classList.add('on');dd.scrollTop=0;dd.style.top=top+'px';dd.style.left=Math.max(8,Math.min(r.left,innerWidth-268))+'px';dd.style.maxHeight=(innerHeight-top-8)+'px';t.setAttribute('aria-expanded','true')}
+  document.addEventListener('click',e=>{const t=ddPick(e);
+    if(t&&matchMedia('(min-width:700px)').matches){e.preventDefault();e.stopPropagation();ddFor===t.dataset.tab?ddClose():ddOpen(t);return}
     if(!e.target.closest('#tabDd'))ddClose()},true);
-  dd.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(!b)return;ddClose();const a=b.dataset.dd;
-    if(a==='group')go('cakes',b.dataset.g);else go(a==='custom'?'custom':'cakes')});
+  dd.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(!b)return;const k=ddFor,a=b.dataset.dd;ddClose();
+    if(a==='group')go(k,b.dataset.g);else if(a==='item')go(k,'',b.dataset.g);else go(a==='custom'?'custom':k)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')ddClose()});
   addEventListener('resize',ddClose);
   let ddY=0;addEventListener('scroll',()=>{if(!dd.classList.contains('on')){ddY=scrollY;return}if(Math.abs(scrollY-ddY)>40)ddClose()},{passive:true});
