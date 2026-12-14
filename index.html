@@ -2286,31 +2286,35 @@ setTimeout(q,600);q()})();
   const ic=(k,c)=>'<svg'+(c?' class="'+c+'"':'')+' viewBox="0 0 24 24" width="'+(c?16:20)+'" height="'+(c?16:20)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[k]+'"/></svg>';
   const row=(act,label,icon,o)=>{o=o||{};return '<button type="button" data-hm="'+act+'"'+(o.hi?' class="hi"':'')+(o.g?' data-g="'+esc(o.g)+'"':'')+'>'+(icon?ic(icon):'')+'<span>'+esc(label)+'</span>'+(o.more?ic('next','ch'):'')+'</button>'};
   const groups=()=>[...new Set(MENU.cakes.filter(c=>!c.custom&&c.group).map(c=>c.group))];
-  const xmas=()=>groups().find(g=>/christmas|plum/i.test(g));
-  function main(){const x=xmas(),acc=($('accTxt')&&$('accTxt').textContent)||'Sign up / Sign in';
-    nav.innerHTML=(x?row('group',x,'tree',{hi:1,g:x}):'')+row('sub','Cakes','cakes',{more:1})
-      +TABS.filter(t=>!['home','cakes','custom'].includes(t[0])).map(t=>row('tab:'+t[0],t[1],I[t[0]]?t[0]:'cakes')).join('')
+  function main(){const acc=($('accTxt')&&$('accTxt').textContent)||'Sign up / Sign in';
+    nav.innerHTML=row('sub','Cakes','cakes',{more:1,g:'cakes'})
+      +TABS.filter(t=>!['home','cakes','custom'].includes(t[0])).map(t=>row('sub',t[1],I[t[0]]?t[0]:'cakes',{more:1,g:t[0]})).join('')
       +row('tab:custom','Design a custom cake','pen')+'<hr>'+row('acct',acc,'user')+row('acct','My orders','list')+row('cart','Cart','bag')+'<hr>'
       +'<a href="https://wa.me/918147733224?text=Hi%2C%20I%27d%20like%20to%20see%20the%20menu" target="_blank" rel="noopener">'+ic('chat')+'<span>Chat on WhatsApp</span></a>'
       +'<a href="tel:+919845904310">'+ic('phone')+'<span>Call us</span></a>';nav.scrollTop=0}
+  const head=t=>'<button type="button" class="bk" data-hm="main" aria-label="Back to menu">'+ic('back')+'<span>'+esc(t)+'</span></button><hr>';
   function cakes(){const list=groups().filter(g=>!/^custom cakes?$/i.test(g));
-    nav.innerHTML='<button type="button" class="bk" data-hm="main" aria-label="Back to menu">'+ic('back')+'<span>Cakes</span></button><hr>'
-      +list.map(g=>row('group',g,null,{g:g,more:1,hi:g===xmas()})).join('')+row('tab:custom','Custom cakes',null,{more:1})+row('tab:cakes','All cakes',null,{more:1});nav.scrollTop=0}
+    nav.innerHTML=head('Cakes')+row('tab:cakes','All cakes',null,{more:1})
+      +list.map(g=>row('group',g,null,{g:g,more:1})).join('')+row('tab:custom','Custom cakes',null,{more:1});nav.scrollTop=0}
+  function items(tab){const name=(TABS.find(t=>t[0]===tab)||[])[1]||'';
+    const list=tab==='cupcakes'?pcTop(MENU.cupcakes).map(d=>[d.id,d.name]):tab==='brownies'?MENU.brownies.map(d=>[d.id,d.name]).concat((MENU.blondies||[]).map(d=>[d.id,d.name+' (blondie)'])):(MENU[tab]||[]).map(d=>[d.id,d.name]);
+    nav.innerHTML=head(name)+row('tab:'+tab,'All '+name.toLowerCase(),null,{more:1})
+      +list.map(x=>row('item:'+tab,x[1],null,{g:x[0],more:1})).join('');nav.scrollTop=0}
   const isOpen=()=>document.body.classList.contains('hm-open');
   function place(){if($('acct').classList.contains('on')){document.documentElement.style.setProperty('--hmt',Math.round($('acct').querySelector('.ovh').getBoundingClientRect().bottom)+'px');return}
     const t=$('tabs'),h=$('hdr').getBoundingClientRect().bottom,tb=t&&t.offsetHeight?t.getBoundingClientRect().bottom:h;
     document.documentElement.style.setProperty('--hmt',Math.round(Math.max(h,Math.min(tb,innerHeight-260)))+'px')}
   function open(){main();place();document.body.classList.add('hm-open');mark(true)}
   function close(){if(!isOpen())return;document.body.classList.remove('hm-open');mark(false)}
-  function go(tab,group){exitFocus();if($('acct').classList.contains('on'))closeAcct();S.q='';$('q').value='';setSearch(false);S.tab=tab;
+  function go(tab,group,id){exitFocus();if($('acct').classList.contains('on'))closeAcct();S.q='';$('q').value='';setSearch(false);S.tab=tab;
     try{vev('tab',tab,group||'menu')}catch(_){}renderTabs();renderPanel();scrollTo(0,0);
-    if(group)requestAnimationFrame(()=>{const el=[...document.querySelectorAll('#panel .sec')].find(e=>e.textContent.trim()===group);
+    if(group||id)requestAnimationFrame(()=>{const el=id?document.querySelector('#panel [data-pc="'+id+'"],#panel [data-ck="'+id+'"]'):[...document.querySelectorAll('#panel .sec')].find(e=>e.textContent.trim()===group);
       if(el)scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-$('hdr').offsetHeight-$('tabs').offsetHeight-8))})}
   bs.forEach(b=>b.addEventListener('click',()=>isOpen()?close():open()));
   scrim.addEventListener('click',close);
   nav.addEventListener('click',e=>{if(e.target.closest('a')){close();return}const r=e.target.closest('[data-hm]');if(!r)return;const a=r.dataset.hm;
-    if(a==='sub')return cakes();if(a==='main')return main();close();
-    if(a==='group')go('cakes',r.dataset.g);else if(a.startsWith('tab:'))go(a.slice(4));else if(a==='acct')openAcct();else if(a==='cart')goOrder()});
+    if(a==='sub')return r.dataset.g==='cakes'?cakes():items(r.dataset.g);if(a==='main')return main();close();
+    if(a==='group')go('cakes',r.dataset.g);else if(a.startsWith('item:'))go(a.slice(5),'',r.dataset.g);else if(a.startsWith('tab:'))go(a.slice(4));else if(a==='acct')openAcct();else if(a==='cart')goOrder()});
   ['tabs','logoHome','sBtn','cartBtn','bn','acBack','acLg'].forEach(id=>{const el=$(id);if(el)el.addEventListener('click',close)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   addEventListener('resize',()=>{if(isOpen()){if(innerWidth>699)close();else place()}});
