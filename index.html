@@ -2354,8 +2354,18 @@ setTimeout(q,600);q()})();
   function ddOpen(t){close();ddClose();const k=t.dataset.tab,name=(TABS.find(x=>x[0]===k)||[])[1]||'';const it=(a,label,g)=>'<button type="button" data-dd="'+a+'"'+(g?' data-g="'+esc(g)+'"':'')+'>'+esc(label)+'</button>';
     dd.innerHTML=it('all','All '+name.toLowerCase())+'<hr>'+(k==='cakes'?groups().filter(g=>!/^custom cakes?$/i.test(g)).map(g=>it('group',g,g)).join('')+it('custom','Custom cakes'):itemList(k).map(x=>it('item',x[1],x[0])).join(''));
     const r=t.getBoundingClientRect(),top=r.bottom+8;ddFor=k;dd.classList.add('on');dd.scrollTop=0;dd.style.top=top+'px';dd.style.left=Math.max(8,Math.min(r.left,innerWidth-268))+'px';dd.style.maxHeight=(innerHeight-top-8)+'px';t.setAttribute('aria-expanded','true')}
+  /* mouse: hovering a tab previews its list and a click opens the whole section; touch and keyboard: tap or Enter opens the list */
+  let ddPtr='',ddSkip='',ddT=0;const ddStay=()=>{clearTimeout(ddT);ddT=0};
+  document.addEventListener('pointerdown',e=>{ddPtr=e.pointerType},true);
+  document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!matchMedia('(min-width:700px)').matches)return;const t=ddPick(e),k=t?t.dataset.tab:'';
+    if(k){if(k===ddSkip)return;ddStay();if(ddFor!==k)ddOpen(t);return}
+    if(e.target.closest('#tabDd'))ddStay();else if(ddFor&&!ddT)ddT=setTimeout(()=>{ddT=0;ddClose()},250)});
+  /* after a click the tabs are redrawn under the pointer: stay closed until the mouse really leaves that tab */
+  document.addEventListener('pointermove',e=>{if(!ddSkip)return;const t=ddPick(e);if(!t||t.dataset.tab!==ddSkip)ddSkip=''},{passive:true});
+  document.documentElement.addEventListener('mouseleave',()=>{if(ddFor&&!ddT)ddT=setTimeout(()=>{ddT=0;ddClose()},250)});
   document.addEventListener('click',e=>{const t=ddPick(e);
-    if(t&&matchMedia('(min-width:700px)').matches){e.preventDefault();e.stopPropagation();ddFor===t.dataset.tab?ddClose():ddOpen(t);return}
+    if(t&&matchMedia('(min-width:700px)').matches){e.preventDefault();e.stopPropagation();ddStay();const k=t.dataset.tab;
+      if(ddPtr==='mouse'&&e.detail>0){ddSkip=k;ddClose();go(k)}else ddFor===k?ddClose():ddOpen(t);ddPtr='';return}
     if(!e.target.closest('#tabDd'))ddClose()},true);
   dd.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(!b)return;const k=ddFor,a=b.dataset.dd;ddClose();
     if(a==='group')go(k,b.dataset.g);else if(a==='item')go(k,'',b.dataset.g);else go(a==='custom'?'custom':k)});
