@@ -1014,7 +1014,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-fullmenu]'))re
 /* menu pick: show only the cake section or the single item chosen in the phone menu */
 function onlyHtml(){const o=S.only;if(!o)return '';if(o.tab!==S.tab){S.only=null;return ''}
   let title='',cards='',note='';
-  if(o.group){const l=MENU.cakes.filter(c=>!c.custom&&c.group===o.group);title=o.group;cards=l.map(cakeCard).join('');
+  if(o.group){const l=MENU.cakes.filter(c=>!c.custom&&c.group===o.group);title=o.group;if(/plum/i.test(o.group))l.sort((x,y)=>(y.id==='plumrum')-(x.id==='plumrum'));cards=l.map(cakeCard).join('');
     if(!/plum/i.test(o.group))note="Cakes need 1 day's notice. Custom and theme cakes need 2 days."}
   else{const f=findItem(o.id);if(f){title=f.kind==='ck'?'Cookies · per 250 g':f.unit==='blondies'?'Blondies':(TABS.find(t=>t[0]===S.tab)||[])[1]||'';
     cards=f.kind==='ck'?cookieCard(f.d):pcCard(f.d,f.unit);
