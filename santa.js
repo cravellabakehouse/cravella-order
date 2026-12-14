@@ -136,6 +136,9 @@ function make(banner){
     I.W=bw;I.H=bh;I.sc=sc;I.on=sc>=.3&&!hid;
     var fw=78*sc;
     I.lanes={L:[3+fw/2,Math.max(3+fw/2,nx-6-fw/2)],R:[Math.min(bw-3-fw/2,xx+6+fw/2),bw-3-fw/2]};
+    /* side-by-side banner: the words fill the left, so he stays at the two edges of the photo */
+    var from=parseFloat(getComputedStyle(banner).getPropertyValue('--santa-from'));
+    if(from){sc=.5;fw=78*sc;I.sc=sc;I.on=!hid;var x0=bw*from+6+fw/2,x1=bw-3-fw/2;I.lanes={L:[x0,x0+40],R:[x1-40,x1]}}
     if(!I.on){sa.style.opacity=0;bub.style.opacity=0}
   }
   var ro=window.ResizeObserver?new ResizeObserver(function(){layout()}):null;if(ro)ro.observe(banner);
