@@ -2272,7 +2272,7 @@ d.textContent=['inner '+innerWidth+'x'+innerHeight+'  client '+E.clientWidth+'  
    On iPads only, size the page to the real window width ourselves and keep doing so after every rotation. */
 (function(){const ipad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!ipad)return;
 const H=document.documentElement;H.classList.add('ipad');let t;
-function set(){const w=window.innerWidth;if(!w)return;H.style.setProperty('width',w+'px','important');H.style.setProperty('min-width',w+'px','important');H.style.setProperty('overflow-x','hidden','important');if(document.body){document.body.style.setProperty('width',w+'px','important');document.body.style.setProperty('overflow-x','hidden','important')}}
+function set(){const w=window.innerWidth;if(!w)return;H.style.setProperty('width',w+'px','important');H.style.setProperty('min-width',w+'px','important');H.style.setProperty('overflow-x','hidden','important');if(document.body)document.body.style.setProperty('width',w+'px','important')}
 function go(){clearTimeout(t);set();t=setTimeout(set,300)}
 set();addEventListener('DOMContentLoaded',set);addEventListener('load',set);addEventListener('resize',go);addEventListener('orientationchange',()=>{go();setTimeout(set,700);setTimeout(set,1500)});addEventListener('pageshow',set);setInterval(set,1500)})();
 /* Photos that fail to download (slow/flaky network): quietly retry up to 3 times. */
