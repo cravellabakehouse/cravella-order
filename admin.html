@@ -2309,7 +2309,7 @@ function xbPhoto(f){const ld=u=>new Promise((res,rej)=>{const im=new Image();im.
     if(!src){try{const du=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('bad'));r.readAsDataURL(f)});src=await ld(du);iw=src.naturalWidth||src.width;ih=src.naturalHeight||src.height}catch(_){src=null}}
     if(!src||!iw||!ih)throw new Error('bad');
     let m=2000,q=.86,d='',w=0,h=0;
-    for(let k=0;k<14;k++){const r=Math.min(1,m/Math.max(iw,ih)),c=document.createElement('canvas');w=c.width=Math.max(1,Math.round(iw*r));h=c.height=Math.max(1,Math.round(ih*r));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);d=c.toDataURL('image/jpeg',q);d=d.slice(d.indexOf(',')+1);if(d.length<395000)break;if(q>.66)q-=.05;else{m=Math.round(m*.88);q=.8}}
+    for(let k=0;k<40;k++){const r=Math.min(1,m/Math.max(iw,ih)),c=document.createElement('canvas');w=c.width=Math.max(1,Math.round(iw*r));h=c.height=Math.max(1,Math.round(ih*r));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);d=c.toDataURL('image/jpeg',q);d=d.slice(d.indexOf(',')+1);if(d.length<395000)break;if(q>.62)q-=.06;else{if(m<800)break;m=Math.round(m*.9);q=.8}}
     if(src.close)try{src.close()}catch(_){}
     if(!(d.length<395000))throw new Error('big');
     return{d,w,h,from:iw}})()}
