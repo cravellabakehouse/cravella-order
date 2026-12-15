@@ -26,8 +26,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18544042873"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','AW-18544042873');</script>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700&display=swap"></noscript>
 <style>
 :root{--cream:#fffbbe;--bg:#fffdf6;--card:#ffffff;--ink:#3b2416;--mut:#7d6a58;--line:#eadfc9;--acc:#b4532a;--acc-ink:#fff;--ok:#2f7d4f;--warn-bg:#fff4e4;--warn-line:#f0dcb8;--warn-ink:#7a5a30;--shadow:0 1px 2px rgba(60,36,22,.06)}
 @media (prefers-color-scheme:dark){:root{--bg:#1d1612;--card:#271e18;--ink:#f6ece0;--mut:#b5a393;--line:#3c2f26;--acc:#e08a5e;--acc-ink:#2a160b;--ok:#5fc08a;--warn-bg:#33281a;--warn-line:#54402a;--warn-ink:#e7c996;--shadow:none}}
@@ -650,57 +650,49 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
 @media (min-width:1100px){.hdim{display:none!important}.hpop{position:absolute;left:auto;right:auto;bottom:auto;width:380px;border:2px solid #2b3a8f;border-radius:16px;z-index:5;max-height:none;overflow:visible}#howLn.on{display:block}}
 </style>
 <style id="xbLayoutCss">
-/* Christmas banner: words and photo kept apart, no shading over the cake */
-.hgs.hxb.hxm{--ph:min(260px,70vw);--pt:102px;position:relative;isolation:isolate;overflow:hidden;height:auto;min-height:0;background:#4a0d16;border:1px solid #c9a24f}
-.hgs.hxb.hxm::before{content:"";position:absolute;z-index:0;left:0;right:0;top:var(--pt);height:var(--ph);background:var(--xbg,url(xmas-classic2.webp) 58% 50%)/cover no-repeat;filter:brightness(1.06);border-top:1px solid #c9a24f;border-bottom:1px solid #c9a24f;box-sizing:border-box}
-.hgs.hxb .xm-in{position:relative;inset:auto;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:16px 12px 14px;text-align:center}
-.hgs.hxb .xm-in .xk{color:#e3bd66;line-height:16px}
-.hgs.hxb .xm-in h2{margin:8px 0 0;white-space:nowrap;font:700 min(21px,5vw)/28px Georgia,'Times New Roman',serif;color:#fff4dc;text-shadow:none}
-.hgs.hxb .xm-in .xs{margin:4px 0 calc(var(--ph) + 26px);font:italic 400 14px/18px Georgia,'Times New Roman',serif;color:#f0d999;text-shadow:none}
-.hgs.hxb .xm-in .xv{width:100%!important;max-width:420px!important;box-sizing:border-box;margin:0 auto 10px!important;padding:9px 12px 10px;text-align:center;border-radius:12px;background:#fff8e8;border:2px solid #8e1f24}
-.hgs.hxb .xm-in .xv:nth-of-type(2){border-color:#124830}
-.hgs.hxb .xm-in .xv small{font-size:19px;font-weight:800;letter-spacing:.05em;color:#000;text-shadow:none;margin:0 0 2px}
-.hgs.hxb .xm-in .xv b{font-size:18px;color:#8e1f24;text-shadow:none}
-.hgs.hxb .xm-in .xv:nth-of-type(2) b{color:#124830}
-.hgs.hxb .xm-in .xv span{font-size:13px;color:#33261c;text-shadow:none}
-.hgs.hxb .xm-in .xf{margin-top:2px}
-.hgs.hxb .xm-in .xe{color:#f0d999;text-shadow:none}
-.hgs.hxb .xm-in .xv[data-xv]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease}
-.hgs.hxb .xm-in .xv[data-xv]:active{transform:scale(.98)}
-.hgs.hxb .xm-in .xv[data-xv]:focus-visible{outline:3px solid #f4d57c;outline-offset:2px}
-@media (hover:hover){.hgs.hxb .xm-in .xv[data-xv]:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.35)}}
+/* Christmas banner, ivory design: phone = photo on top, tablet and computer = words left, photo right */
+.hgs.hxb.hxm{position:relative;isolation:isolate;overflow:hidden;display:block;height:auto;min-height:0;margin:6px 0 18px;padding:0;background:#fbf3e4;border:1px solid #e6d3a8;border-radius:16px;font-family:'Hanken Grotesk',system-ui,sans-serif}
+.hgs.hxb.hxm::after{content:none}
+.hgs.hxb.hxm::before{content:"";display:block;position:static;width:100%;aspect-ratio:7/5;background:var(--xbg,url(xmas-classic2.webp) 50% 50%)/cover no-repeat;filter:none;border:0}
+.hgs.hxb .xm-in{position:relative;inset:auto;display:block;width:auto;height:auto;min-height:0;box-sizing:border-box;padding:22px 22px 26px;text-align:center}
+.hgs.hxb .xm-in .xk{display:block;font:600 10.5px/1.2 'Hanken Grotesk',sans-serif;letter-spacing:.2em;color:#9a7326;text-shadow:none}
+.hgs.hxb .xm-in h2{margin:10px 0 6px;white-space:normal;font:700 28px/1.1 'Playfair Display',Georgia,serif;color:#4a0d16;text-shadow:none;letter-spacing:0}
+.hgs.hxb .xm-in .xs{margin:0 0 14px;font:400 14px/1.35 'Hanken Grotesk',sans-serif;color:#6b4a2b;text-shadow:none}
+.hgs.hxb .xm-in .xv,.hgs.hxb .xm-in .xv:nth-of-type(1),.hgs.hxb .xm-in .xv:nth-of-type(2){display:block;width:100%!important;max-width:none!important;box-sizing:border-box;margin:0!important;padding:12px 0;text-align:left;background:none;border:0;border-top:1px solid #e0cd9f;border-radius:0;box-shadow:none;grid-column:auto;justify-self:auto}
+.hgs.hxb .xm-in .xv small{display:block;margin:0;font:600 10.5px/1.2 'Hanken Grotesk',sans-serif;letter-spacing:.16em;color:#9a7326;text-shadow:none}
+.hgs.hxb .xm-in .xv b,.hgs.hxb .xm-in .xv:nth-of-type(2) b{display:block;margin:3px 0 2px;font:700 17px/1.25 'Playfair Display',Georgia,serif;color:#4a0d16;text-shadow:none}
+.hgs.hxb .xm-in .xv span{display:block;font:400 12.5px/1.4 'Hanken Grotesk',sans-serif;color:#6b4a2b;text-shadow:none}
+.hgs.hxb .xm-in .xf{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 0}
+.hgs.hxb .xm-in .xp{min-height:0;padding:13px 26px;font:600 12px/1 'Hanken Grotesk',sans-serif;letter-spacing:.16em;border-radius:999px;background:#4a0d16!important;color:#fbf3e4!important;border:0;box-shadow:none;text-shadow:none}
+.hgs.hxb .xm-in .xe{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font:600 10.5px/1.3 'Hanken Grotesk',sans-serif;letter-spacing:.14em;color:#9a7326;text-shadow:none;text-align:center}
+.hgs.hxb .xm-in .xe i{font-style:normal;white-space:nowrap}
+.hgs.hxb .xm-in .xe i::before{content:"";display:inline-block;width:4px;height:4px;margin-right:6px;border-radius:50%;background:#c9a24f;vertical-align:middle}
+.hgs.hxb .xm-in .xv[data-xv]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s ease}
+.hgs.hxb .xm-in .xv[data-xv]:active{background:rgba(154,115,38,.12)}
+.hgs.hxb .xm-in .xv[data-xv]:focus-visible{outline:3px solid #9a7326;outline-offset:2px}
+@media (hover:hover){.hgs.hxb .xm-in .xv[data-xv]:hover{background:rgba(154,115,38,.07)}}
 @media (min-width:700px){
- .hgs.hxb.hxm{--ph:320px;--pt:118px}
- .hgs.hxb .xm-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-content:start;padding:16px 56px 14px}
- .hgs.hxb .xm-in>.xk,.hgs.hxb .xm-in>h2,.hgs.hxb .xm-in>.xs,.hgs.hxb .xm-in>.xf{grid-column:1/-1}
- .hgs.hxb .xm-in h2{font-size:30px;line-height:40px}
- .hgs.hxb .xm-in .xs{font-size:17px;line-height:22px}
- .hgs.hxb .xm-in .xv,.hgs.hxb .xm-in .xv:nth-of-type(1),.hgs.hxb .xm-in .xv:nth-of-type(2){grid-column:auto;justify-self:stretch;max-width:none!important;width:auto!important;margin:0!important;text-align:center}
- .hgs.hxb .xm-in .xv small{font-size:18px}
- .hgs.hxb .xm-in .xf{margin-top:12px;flex-direction:row;justify-content:center;align-items:center;gap:16px}
+ .hgs.hxb.hxm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:460px}
+ .hgs.hxb.hxm::before{grid-column:2;grid-row:1;aspect-ratio:auto;height:100%;min-height:100%}
+ .hgs.hxb .xm-in{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;padding:32px 36px;text-align:left}
+ .hgs.hxb .xm-in h2{font-size:30px}
+ .hgs.hxb .xm-in .xs{font-size:15px}
+ .hgs.hxb .xm-in .xf{align-items:flex-start}
+ .hgs.hxb .xm-in .xe{text-align:left;justify-content:flex-start}
+ .hgs.hxb .xm-in .xk{font-size:10px;letter-spacing:.14em}
+}
+@media (min-width:900px) and (max-width:1099px){
+ .hgs.hxb.hxm{width:min(920px,calc(100vw - 48px));left:50%;transform:translateX(-50%);min-height:480px}
+ .hgs.hxb .xm-in{padding:36px 48px}
+ .hgs.hxb .xm-in h2{font-size:36px}
 }
 @media (min-width:1100px){
- .hgs.hxb.hxm{height:560px}
- .hgs.hxb.hxm::before{left:47%;top:0;height:100%;border:0;border-left:2px solid #c9a24f}
- .hgs.hxb.hxm::after{content:"";position:absolute;z-index:0;top:12px;bottom:12px;left:12px;width:calc(47% - 24px);border:1px solid rgba(201,162,79,.75);border-radius:14px;box-sizing:border-box}
- .hgs.hxb .xm-in{display:flex;flex-direction:column;justify-content:center;width:47%;height:100%;padding:28px 44px}
- .hgs.hxb .xm-in h2{white-space:normal;font-size:40px;line-height:1.12;margin:10px 0 4px}
- .hgs.hxb .xm-in .xs{font-size:19px;line-height:1.3;margin:0 0 20px}
- .hgs.hxb .xm-in .xv,.hgs.hxb .xm-in .xv:nth-of-type(1),.hgs.hxb .xm-in .xv:nth-of-type(2){width:100%!important;max-width:440px!important;margin:0 auto 10px!important}
- .hgs.hxb .xm-in .xv small{font-size:20px}
- .hgs.hxb .xm-in .xv b{font-size:20px}
- .hgs.hxb .xm-in .xf{margin-top:8px}
-}
-/* iPad / tablet upright (700-1099px): words on the left, photo on the right, so the banner is not a full screen tall */
-@media (min-width:700px) and (max-width:1099px){
- .hgs.hxb.hxm{height:520px}
- .hgs.hxb.hxm::before{left:50%;top:0;height:100%;border:0;border-left:2px solid #c9a24f}
- .hgs.hxb.hxm::after{content:"";position:absolute;z-index:0;top:10px;bottom:10px;left:10px;width:calc(50% - 20px);border:1px solid rgba(201,162,79,.75);border-radius:14px;box-sizing:border-box}
- .hgs.hxb .xm-in{display:flex;flex-direction:column;justify-content:center;width:50%;height:100%;padding:24px 28px}
- .hgs.hxb .xm-in h2{white-space:normal;font-size:28px;line-height:1.15;margin:8px 0 4px}
- .hgs.hxb .xm-in .xs{font-size:16px;line-height:1.3;margin:0 0 16px}
- .hgs.hxb .xm-in .xv,.hgs.hxb .xm-in .xv:nth-of-type(1),.hgs.hxb .xm-in .xv:nth-of-type(2){width:100%!important;max-width:none!important;margin:0 0 10px!important;justify-self:auto}
- .hgs.hxb .xm-in .xf{margin-top:6px;flex-wrap:wrap;gap:10px 14px}
+ .hgs.hxb.hxm{min-height:540px}
+ .hgs.hxb .xm-in{padding:44px 64px}
+ .hgs.hxb .xm-in h2{font-size:42px}
+ .hgs.hxb .xm-in .xs{font-size:16px}
+ .hgs.hxb .xm-in .xv b{font-size:19px}
+ .hgs.hxb .xm-in .xv span{font-size:13.5px}
 }
 </style>
 </head>
@@ -1408,7 +1400,7 @@ function siteLoad(){if(PV)return;if(API_URL.startsWith('__')||API_URL.includes('
 let HGAL=[];try{HGAL=JSON.parse(localStorage.getItem('cb_hgal')||'[]')||[]}catch(_){}
 function hgFallback(){return[{fb:1,cap:''}]}
 function hgPrice(g){const T=()=>{const cc=MENU.cakes.find(x=>x.custom);return cc?'from '+inr(cc.creams[0].prices[0])+'/kg':''};if(g.th)return T();const c=String(g.cap||'').trim().toLowerCase();if(!c)return '';const eq=d=>String(d.name||'').trim().toLowerCase()===c;let d=MENU.cakes.find(x=>!x.custom&&eq(x));if(d)return cakeFrom(d);d=MENU.cupcakes.find(eq);if(d)return 'from '+inr(Math.min(...pcVars(d).map(x=>x.box)));d=MENU.muffins.find(eq);if(d)return 'from '+inr(d.box);d=[...MENU.brownies,...(MENU.blondies||[])].find(eq);if(d)return 'from '+inr(d.box);d=MENU.cookies.find(eq);if(d)return 'from '+inr(d.rate);return /theme/.test(c)?T():''}
-const XMAS_SLIDE=`<div class="hgs hxm hxb" role="region" aria-label="Christmas Plum Cakes, pre-orders open"><div class="xm-in"><small class="xk">THE CHRISTMAS COLLECTION · 2026</small><h2>CHRISTMAS PLUM CAKES</h2><p class="xs">Two Varieties. One Festive Love.</p><div class="xv" data-xv="plumrum" role="button" tabindex="0" aria-label="See the Rum-Soaked Plum Cake, with alcohol"><small>WITH ALCOHOL</small><b>Rum-Soaked Plum Cake</b><span>Rich, matured and full of festive character</span></div><div class="xv" data-xv="plumorange" role="button" tabindex="0" aria-label="See the Classic Orange Plum Cake, alcohol-free"><small>ALCOHOL-FREE</small><b>Classic Orange Plum Cake</b><span>Fruits slow-soaked for a week, crafted with patience and love</span></div><div class="xf"><button type="button" class="xp" data-go="cakes" data-jump="plumorange">PRE-ORDER NOW</button><span class="xe">100% EGGLESS</span></div></div></div>`;
+const XMAS_SLIDE=`<div class="hgs hxm hxb" role="region" aria-label="Christmas Plum Cakes, pre-orders open"><div class="xm-in"><small class="xk">THE CHRISTMAS COLLECTION 2026</small><h2>Christmas Plum Cakes</h2><p class="xs">Two varieties. One festive love.</p><div class="xv" data-xv="plumrum" role="button" tabindex="0" aria-label="See the Rum-Soaked Plum Cake, with alcohol"><small>WITH ALCOHOL</small><b>Rum-Soaked Plum Cake</b><span>Rich, matured and full of festive character</span></div><div class="xv" data-xv="plumorange" role="button" tabindex="0" aria-label="See the Classic Orange Plum Cake, alcohol-free"><small>ALCOHOL-FREE</small><b>Classic Orange Plum Cake</b><span>Fruits slow-soaked for a week, crafted with patience and love</span></div><div class="xf"><button type="button" class="xp" data-go="cakes" data-jump="plumorange">PRE-ORDER NOW</button><span class="xe"><i>100% EGGLESS</i><i>NO PRESERVATIVES</i><i>NO PALM OIL</i><i>NO CARAMEL COLOUR</i></span></div></div></div>`;
 /* banner photo uploaded from admin (stored as "xmasbg"); the built-in photo shows if there is none */
 const xmasSlide=()=>{const u=phUrl('xmasbg');return u?XMAS_SLIDE.replace('<div class="hgs hxm hxb"',`<div class="hgs hxm hxb" style="--xbg:url('${u}') 50% 50%"`):XMAS_SLIDE};
 function hgHtml(){if(sx('gal').hban===false)return xmasSlide();const L=HGAL.length?HGAL:hgFallback();
