@@ -2263,6 +2263,11 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-signin]');
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 $('dInstall').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$('dInstall').style.display='none'}};
+/* Screen debug box: only shows at ?vpdebug=1 */
+if(/[?&]vpdebug=1/.test(location.search))addEventListener('load',()=>{const d=document.createElement('pre');d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99999;margin:0;max-width:94vw;background:#000c;color:#7CFC9A;font:12px/1.35 ui-monospace,Menlo,monospace;padding:8px;border-radius:8px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(d);
+const w=e=>{const x=document.querySelector(e);return x?Math.round(x.getBoundingClientRect().width):'-'};
+const f=()=>{const v=window.visualViewport,E=document.documentElement;const wide=[...document.body.querySelectorAll('*')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2}).slice(0,4).map(x=>x.tagName.toLowerCase()+(x.id?'#'+x.id:'')+(x.className&&x.className.baseVal===undefined?'.'+String(x.className).split(' ')[0]:'')+':'+Math.round(x.getBoundingClientRect().right));
+d.textContent=['inner '+innerWidth+'x'+innerHeight+'  client '+E.clientWidth+'  scrollW '+E.scrollWidth,'visual '+(v?Math.round(v.width)+' z'+v.scale:'-')+'  html '+w('html')+'  body '+w('body'),'hdr '+w('#hdr')+'  panel '+w('#panel')+'  banner '+w('.hxb'),'meta '+document.querySelector('meta[name=viewport]').content,'wider than screen: '+(wide.join(' | ')||'none')].join('\n')};f();setInterval(f,1000);addEventListener('resize',f);addEventListener('orientationchange',()=>setTimeout(f,400))});
 /* Photos that fail to download (slow/flaky network): quietly retry up to 3 times. */
 addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.closest||!i.closest('.hgs,.gs,.gcol'))return;const n=+(i.dataset.rt||0);if(n>=3||!/cravella-api/.test(i.src))return;i.dataset.rt=n+1;setTimeout(()=>{const u=new URL(i.src);u.searchParams.set('r',n+1);i.removeAttribute('crossorigin');i.src=u.href},900*(n+1))},true);
 /* iPad/Chrome-iOS: after rotating, page can stay at the old width. Re-apply the viewport tag to force a re-fit. */
