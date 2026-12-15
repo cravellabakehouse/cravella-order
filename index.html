@@ -2268,6 +2268,13 @@ if(/[?&]vpdebug=1/.test(location.search))addEventListener('load',()=>{const d=do
 const w=e=>{const x=document.querySelector(e);return x?Math.round(x.getBoundingClientRect().width):'-'};
 const f=()=>{const v=window.visualViewport,E=document.documentElement;const wide=[...document.body.querySelectorAll('*')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2}).slice(0,4).map(x=>x.tagName.toLowerCase()+(x.id?'#'+x.id:'')+(x.className&&x.className.baseVal===undefined?'.'+String(x.className).split(' ')[0]:'')+':'+Math.round(x.getBoundingClientRect().right));
 d.textContent=['inner '+innerWidth+'x'+innerHeight+'  client '+E.clientWidth+'  scrollW '+E.scrollWidth,'visual '+(v?Math.round(v.width)+' z'+v.scale:'-')+'  html '+w('html')+'  body '+w('body'),'hdr '+w('#hdr')+'  panel '+w('#panel')+'  banner '+w('.hxb'),'meta '+document.querySelector('meta[name=viewport]').content,'wider than screen: '+(wide.join(' | ')||'none')].join('\n')};f();setInterval(f,1000);addEventListener('resize',f);addEventListener('orientationchange',()=>setTimeout(f,400))});
+/* iPad version: Chrome on iPad keeps a stale layout width after rotating (innerWidth is right, layout width is not).
+   On iPads only, size the page to the real window width ourselves and keep doing so after every rotation. */
+(function(){const ipad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!ipad)return;
+const H=document.documentElement;H.classList.add('ipad');let t;
+function set(){const w=window.innerWidth;if(!w)return;H.style.setProperty('width',w+'px','important');H.style.setProperty('min-width',w+'px','important');H.style.setProperty('overflow-x','hidden','important');if(document.body){document.body.style.setProperty('width',w+'px','important');document.body.style.setProperty('overflow-x','hidden','important')}}
+function go(){clearTimeout(t);set();t=setTimeout(set,300)}
+set();addEventListener('DOMContentLoaded',set);addEventListener('load',set);addEventListener('resize',go);addEventListener('orientationchange',()=>{go();setTimeout(set,700);setTimeout(set,1500)});addEventListener('pageshow',set);setInterval(set,1500)})();
 /* Photos that fail to download (slow/flaky network): quietly retry up to 3 times. */
 addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.closest||!i.closest('.hgs,.gs,.gcol'))return;const n=+(i.dataset.rt||0);if(n>=3||!/cravella-api/.test(i.src))return;i.dataset.rt=n+1;setTimeout(()=>{const u=new URL(i.src);u.searchParams.set('r',n+1);i.removeAttribute('crossorigin');i.src=u.href},900*(n+1))},true);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
