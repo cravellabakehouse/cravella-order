@@ -622,7 +622,7 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
 .pnd-b .btn{margin-top:8px}
 @media (min-width:700px){.pnd{align-items:center}.pnd-b{border-radius:20px}}
 
-.pnd-bb{position:absolute;z-index:35;width:290px;box-sizing:border-box;background:rgba(255,205,64,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:3px solid #b98a00;border-radius:50%/46%;padding:22px 32px 20px;text-align:center;color:#3a2a00;transform:rotate(-2deg);box-shadow:3px 4px 0 #b98a00;animation:pndpop .28s cubic-bezier(.3,1.6,.5,1)}
+.pnd-bb{position:absolute;z-index:35;width:290px;box-sizing:border-box;background:none;border:0;padding:25px 35px 23px;text-align:center;color:#3a2a00;transform:rotate(-2deg);animation:pndpop .28s cubic-bezier(.3,1.6,.5,1)}.pnd-sh{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none;filter:drop-shadow(3px 4px 0 #b98a00)}
 .pnd-tl{position:absolute;left:calc(var(--tx,60%) - 20px);bottom:calc(-30px + var(--ti,0px));width:40px;height:34px;overflow:visible;pointer-events:none}
 .pnd-bb.dn .pnd-tl{bottom:auto;top:calc(-30px + var(--ti,0px));transform:scaleY(-1)}
 .pnd-bb h4{margin:0 0 3px;font-size:19px;font-weight:800;letter-spacing:.01em}
@@ -1564,6 +1564,14 @@ function pndClose(){$('pnd').classList.remove('on');pndHide();const g=pndGo;pndG
 function pndAnchor(id){if(String(id).startsWith('cake:')){const c=document.querySelector('[data-cake="'+id.slice(5)+'"]');return c?c.querySelector('[data-add]'):null}
   const p=[...MENU.cupcakes,...MENU.muffins,...MENU.brownies,...MENU.blondies].find(d=>pcVars(d).some(v=>v.id===id));
   const c=p?document.querySelector('[data-pc="'+p.id+'"]'):document.querySelector('[data-ck="'+id+'"]');return c?c.querySelector('.ctl'):null}
+/* One single outline for the bubble and its pointer (no separate arrow piece). */
+function pndShape(b,tx,dn){const sv=b.querySelector('.pnd-sh');if(!sv)return;const w=b.offsetWidth,h=b.offsetHeight,i=2,W=w-2*i,H=h-2*i,rx=W/2,ry=.46*H,cx=w/2,tw=15,tail=26;
+const yy=x=>i+H-ry+ry*Math.sqrt(Math.max(0,1-Math.pow((x-cx)/rx,2)));
+const x1=tx-tw,x2=tx+tw,y1=yy(x1),y2=yy(x2),yt=Math.max(y1,y2)+tail,f=n=>n.toFixed(1);
+const d=['M',cx,i,'A',rx,ry,0,0,1,w-i,i+ry,'L',w-i,i+H-ry,'A',rx,ry,0,0,1,f(x2),f(y2),
+'C',f(x2-3),f(y2+11),f(tx+3),f(yt-11),f(tx),f(yt),'C',f(tx-3),f(yt-11),f(x1+3),f(y1+11),f(x1),f(y1),
+'A',rx,ry,0,0,1,i,i+H-ry,'L',i,i+ry,'A',rx,ry,0,0,1,cx,i,'Z'].join(' ');
+sv.innerHTML='<path d="'+d+'" fill="rgba(255,205,64,.93)" stroke="#b98a00" stroke-width="3" stroke-linejoin="round"'+(dn?' transform="translate(0 '+h+') scale(1 -1)"':'')+'/>'}
 function pndHide(){const b=$('pndB');if(b)b.remove();document.querySelectorAll('.pnd-glow').forEach(x=>x.classList.remove('pnd-glow'))}
 function showPend(items,go){
   pndGo=go||null;pndHide();
@@ -1575,12 +1583,12 @@ function showPend(items,go){
     $('pnd').dataset.sig=sig;$('pnd').classList.add('on');return}
   const one=items.length===1,b=document.createElement('div');b.id='pndB';b.className='pnd-bb';b.dataset.sig=sig;
   b.setAttribute('role','dialog');b.setAttribute('aria-label','Add this to your order');
-  b.innerHTML=`<h4>${go?'Wait, one more thing!':'Almost there!'}</h4><p>${one?'Tap <b>Add</b> to put '+(items[0].cake?esc(items[0].name)+' ('+esc(items[0].qty)+')':esc(items[0].qty))+' in your order.':'You have '+items.length+' items not added yet.'}</p><button class="y" id="pndBY">${one?'Add now':'Add all'}</button><button class="n" id="pndBN">${go?'Continue anyway':'Not now'}</button><svg class="pnd-tl" viewBox="0 0 40 34" aria-hidden="true"><path d="M6 0C8 12 14 23 20 33C23 22 28 10 34 0Z" fill="rgba(255,205,64,.86)"/><path d="M6 0C8 12 14 23 20 33C23 22 28 10 34 0" fill="none" stroke="#b98a00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="-4" width="26" height="6" fill="rgba(255,205,64,.86)"/></svg>`;
+  b.innerHTML=`<h4>${go?'Wait, one more thing!':'Almost there!'}</h4><p>${one?'Tap <b>Add</b> to put '+(items[0].cake?esc(items[0].name)+' ('+esc(items[0].qty)+')':esc(items[0].qty))+' in your order.':'You have '+items.length+' items not added yet.'}</p><button class="y" id="pndBY">${one?'Add now':'Add all'}</button><button class="n" id="pndBN">${go?'Continue anyway':'Not now'}</button><svg class="pnd-sh" aria-hidden="true"></svg>`;
   document.body.appendChild(b);anchor.classList.add('pnd-glow');
   const place=()=>{const r=anchor.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,sx=scrollX,sy=scrollY;
     let left=r.right-w+sx;left=Math.max(8+sx,Math.min(left,innerWidth-w-8+sx));
     let top=r.top+sy-h-24,dn=false;if(r.top<h+40){top=r.bottom+sy+24;dn=true}
-    b.classList.toggle('dn',dn);b.style.left=left+'px';b.style.top=top+'px';{const tx=Math.max(w*.2,Math.min(w*.8,r.left+r.width/2+sx-left)),u=(tx-w/2)/(w/2);b.style.setProperty('--tx',tx+'px');b.style.setProperty('--ti',(.46*h*(1-Math.sqrt(Math.max(0,1-u*u))))+'px')}};
+    b.classList.toggle('dn',dn);b.style.left=left+'px';b.style.top=top+'px';pndShape(b,Math.max(w*.18,Math.min(w*.82,r.left+r.width/2+sx-left)),dn)};
   place();
   const r0=anchor.getBoundingClientRect();if(r0.top<150||r0.bottom>innerHeight-60){anchor.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(place,450)}
   window._pndAt=Date.now();
@@ -1592,12 +1600,12 @@ $('pnd').addEventListener('click',e=>{if(e.target===$('pnd'))$('pndN').onclick()
 let pndTipSeen={};
 function showTip(anchor,title,text,key){if(!anchor)return false;pndHide();
   const b=document.createElement('div');b.id='pndB';b.className='pnd-bb pnd-tip';b.dataset.sig='tip:'+key;b.setAttribute('role','status');
-  b.innerHTML='<h4>'+title+'</h4><p>'+text+'</p><svg class="pnd-tl" viewBox="0 0 40 34" aria-hidden="true"><path d="M6 0C8 12 14 23 20 33C23 22 28 10 34 0Z" fill="rgba(255,205,64,.86)"/><path d="M6 0C8 12 14 23 20 33C23 22 28 10 34 0" fill="none" stroke="#b98a00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="-4" width="26" height="6" fill="rgba(255,205,64,.86)"/></svg>';
+  b.innerHTML='<h4>'+title+'</h4><p>'+text+'</p><svg class="pnd-sh" aria-hidden="true"></svg>';
   document.body.appendChild(b);anchor.classList.add('pnd-glow');
   const place=()=>{const r=anchor.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,sx=scrollX,sy=scrollY;
     let left=r.left+r.width/2-w/2+sx;left=Math.max(8+sx,Math.min(left,innerWidth-w-8+sx));
     let top=r.top+sy-h-24,dn=false;if(r.top<h+40){top=r.bottom+sy+24;dn=true}
-    b.classList.toggle('dn',dn);b.style.left=left+'px';b.style.top=top+'px';{const tx=Math.max(w*.2,Math.min(w*.8,r.left+r.width/2+sx-left)),u=(tx-w/2)/(w/2);b.style.setProperty('--tx',tx+'px');b.style.setProperty('--ti',(.46*h*(1-Math.sqrt(Math.max(0,1-u*u))))+'px')}};
+    b.classList.toggle('dn',dn);b.style.left=left+'px';b.style.top=top+'px';pndShape(b,Math.max(w*.18,Math.min(w*.82,r.left+r.width/2+sx-left)),dn)};
   place();const r0=anchor.getBoundingClientRect();if(r0.top<150||r0.bottom>innerHeight-60){anchor.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(place,450)}
   window._pndAt=Date.now();pndTipSeen[key]=1;clearTimeout(window._pndTipT);window._pndTipT=setTimeout(()=>{if($('pndB')===b)pndHide()},9000);return true}
 function tipFrosting(card){const a=card&&card.querySelector('.chips.fr');return showTip(a,'Pick a frosting first!','Tap one of the frostings below.','fr:'+(card.dataset.pc||card.dataset.cake))}
