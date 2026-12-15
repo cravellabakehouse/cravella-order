@@ -2272,8 +2272,11 @@ d.textContent=['inner '+innerWidth+'x'+innerHeight+'  client '+E.clientWidth+'  
    On iPads only, size the page to the real window width ourselves and keep doing so after every rotation. */
 (function(){const ipad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!ipad)return;
 const H=document.documentElement;H.classList.add('ipad');let t;
-function set(){const w=window.innerWidth;if(!w)return;H.style.setProperty('width',w+'px','important');H.style.setProperty('min-width',w+'px','important');H.style.setProperty('overflow-x','hidden','important');if(document.body)document.body.style.setProperty('width',w+'px','important')}
+let set=function(){const w=window.innerWidth;if(!w)return;H.style.setProperty('width',w+'px','important');H.style.setProperty('min-width',w+'px','important');H.style.setProperty('overflow-x','hidden','important');if(document.body)document.body.style.setProperty('width',w+'px','important')}
+function menu(){const n=document.getElementById('hmNav');if(!n)return;const iw=window.innerWidth;if(iw>=700){const r=iw>=1100?Math.max(32,(iw-1216)/2):Math.max(12,(iw-640)/2);n.style.setProperty('right','auto','important');n.style.setProperty('left',Math.max(8,iw-r-320)+'px','important')}else{n.style.removeProperty('left');n.style.removeProperty('right')}}
+const set0=set;set=function(){set0();menu()};
 function go(){clearTimeout(t);set();t=setTimeout(set,300)}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.hmb'))set()},true);
 set();addEventListener('DOMContentLoaded',set);addEventListener('load',set);addEventListener('resize',go);addEventListener('orientationchange',()=>{go();setTimeout(set,700);setTimeout(set,1500)});addEventListener('pageshow',set);setInterval(set,1500)})();
 /* Photos that fail to download (slow/flaky network): quietly retry up to 3 times. */
 addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.closest||!i.closest('.hgs,.gs,.gcol'))return;const n=+(i.dataset.rt||0);if(n>=3||!/cravella-api/.test(i.src))return;i.dataset.rt=n+1;setTimeout(()=>{const u=new URL(i.src);u.searchParams.set('r',n+1);i.removeAttribute('crossorigin');i.src=u.href},900*(n+1))},true);
