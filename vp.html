@@ -1,6 +1,0 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Screen test</title>
-<style>body{margin:0;font:18px/1.5 system-ui,sans-serif;background:#f3f7f1}.bar{background:#c0392b;color:#fff;padding:14px;font-weight:700}pre{margin:0;padding:14px;font:17px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap}</style></head><body>
-<div class="bar">RED BAR = full width of the page. Turn the iPad sideways and see if it reaches the right edge.</div><pre id="o"></pre>
-<script>const o=document.getElementById('o');let n=0;
-function f(){n++;const v=window.visualViewport;o.textContent=['updates: '+n,'page width (innerWidth): '+innerWidth,'layout width (clientWidth): '+document.documentElement.clientWidth,'visual width: '+(v?Math.round(v.width):'-')+'  zoom: '+(v?v.scale:'-'),'screen: '+screen.width+' x '+screen.height,'orientation: '+(innerWidth>innerHeight?'sideways':'upright'),'pixel ratio: '+devicePixelRatio,'browser: '+navigator.userAgent].join('\n')}
-f();addEventListener('resize',f);addEventListener('orientationchange',()=>{f();setTimeout(f,500)});setInterval(f,1000)</script></body></html>
