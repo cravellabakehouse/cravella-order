@@ -2270,10 +2270,11 @@ const f=()=>{const v=window.visualViewport,E=document.documentElement;const wide
 d.textContent=['inner '+innerWidth+'x'+innerHeight+'  client '+E.clientWidth+'  scrollW '+E.scrollWidth,'visual '+(v?Math.round(v.width)+' z'+v.scale:'-')+'  html '+w('html')+'  body '+w('body'),'hdr '+w('#hdr')+'  panel '+w('#panel')+'  banner '+w('.hxb'),'meta '+document.querySelector('meta[name=viewport]').content,'wider than screen: '+(wide.join(' | ')||'none')].join('\n')};f();setInterval(f,1000);addEventListener('resize',f);addEventListener('orientationchange',()=>setTimeout(f,400))});
 /* Photos that fail to download (slow/flaky network): quietly retry up to 3 times. */
 addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.closest||!i.closest('.hgs,.gs,.gcol'))return;const n=+(i.dataset.rt||0);if(n>=3||!/cravella-api/.test(i.src))return;i.dataset.rt=n+1;setTimeout(()=>{const u=new URL(i.src);u.searchParams.set('r',n+1);i.removeAttribute('crossorigin');i.src=u.href},900*(n+1))},true);
-/* iPad/Chrome-iOS: after rotating, page can stay at the old width. Re-apply the viewport tag to force a re-fit. */
-(function(){const m=document.querySelector('meta[name="viewport"]');if(!m)return;const c=m.getAttribute('content');let t;
-function fix(){clearTimeout(t);t=setTimeout(()=>{const cw=document.documentElement.clientWidth,iw=window.innerWidth;if(Math.abs(cw-iw)>2||(screen.width&&Math.abs(cw-Math.max(screen.width,screen.height))>2&&Math.abs(cw-Math.min(screen.width,screen.height))>2)){m.setAttribute('content','width=device-width,initial-scale=1.0001,viewport-fit=cover');setTimeout(()=>m.setAttribute('content',c),60)}},350)}
-addEventListener('orientationchange',fix);addEventListener('resize',fix)})();
+/* Chrome on iPad keeps the OLD layout width after you rotate (innerWidth is right, clientWidth is stale).
+   When they disagree, pin the viewport to the real width so the page re-fits. */
+(function(){const m=document.querySelector('meta[name="viewport"]');if(!m)return;let t;
+function fix(){clearTimeout(t);t=setTimeout(()=>{const cw=document.documentElement.clientWidth,iw=window.innerWidth;if(iw&&Math.abs(cw-iw)>2)m.setAttribute('content','width='+iw+',initial-scale=1,viewport-fit=cover')},200)}
+addEventListener('orientationchange',()=>{fix();setTimeout(fix,600)});addEventListener('resize',fix);addEventListener('pageshow',fix);fix()})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 try{const p=JSON.parse(sessionStorage.getItem('cb_contact')||'null');if(p){$('fName').value=p.n||'';$('fPhone').value=p.p||''}}catch(_){}
 ['fName','fPhone'].forEach(i=>$(i).addEventListener('change',()=>{try{sessionStorage.setItem('cb_contact',JSON.stringify({n:$('fName').value,p:$('fPhone').value}))}catch(_){}}));
