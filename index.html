@@ -1024,7 +1024,7 @@ function onlyHtml(){const o=S.only;if(!o)return '';if(o.tab!==S.tab){S.only=null
   if(!cards){S.only=null;return ''}
   const all=S.tab==='cakes'?'cakes':((TABS.find(t=>t[0]===S.tab)||[])[1]||'items').toLowerCase();
   return `<div class="sec">${esc(title)}</div>`+cards+(note?`<div class="note">${note}</div>`:'')+(o.bare?'':`<button class="fmbtn" data-showall="1">See all ${all} ›</button>`)}
-document.addEventListener('click',e=>{const x=e.target.closest('[data-tab],[data-fl],[data-go]');if(x&&!(['cakes','cupcakes','muffins','cookies','brownies'].includes(x.dataset.tab)&&matchMedia('(min-width:700px)').matches))S.only=null},true);
+document.addEventListener('click',e=>{const x=e.target.closest('[data-tab],[data-fl],[data-go]');if(x&&!(['cakes','cupcakes','muffins','cookies','brownies'].includes(x.dataset.tab)))S.only=null},true);
 document.addEventListener('click',e=>{if(!e.target.closest('[data-showall]'))return;S.only=null;renderPanel();scrollTo(0,0)});
 /* Christmas banner cards: show just the plum cakes, at the one tapped */
 function xmasPick(id){const d=MENU.cakes.find(c=>c.id===id);if(!d)return;exitFocus();S.q='';$('q').value='';setSearch(false);S.tab='cakes';S.only={tab:'cakes',group:d.group,bare:1};
@@ -2381,9 +2381,9 @@ setTimeout(q,600);q()})();
 @media (min-width:700px){body.hm-open #hmNav{right:max(12px,calc((100vw - 640px)/2));width:320px;border:1px solid rgba(255,255,255,.7);border-radius:0 0 22px 22px;bottom:auto;max-height:calc(100vh - var(--hmt,150px) - 12px)}}
 @media (min-width:700px) and (max-width:1099px){body.hm-open #hmNav{right:16px}}
   @media (min-width:1100px){body.hm-open #hmNav{right:max(32px,calc((100vw - 1216px)/2))}}
-/* iPad and desktop: the menu tabs open a drop-down of their sections or items */
+/* phone, iPad and desktop: the menu tabs open a drop-down of their sections or items */
 #tabDd{display:none}
-@media (min-width:700px){
+@media (min-width:0px){
   #tabs .tab:is([data-tab="cakes"],[data-tab="cupcakes"],[data-tab="muffins"],[data-tab="cookies"],[data-tab="brownies"])::after{content:"\25BE";margin-left:6px;font-size:20px;line-height:0;position:relative;top:2px}
   #tabs .tab[aria-expanded="true"]::after{content:"\25B4"}
   #tabDd.on{display:block;position:fixed;z-index:992;width:260px;box-sizing:border-box;padding:8px;overflow-y:auto;overscroll-behavior:contain;background:rgba(255,250,240,.76);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.75);border-radius:16px;box-shadow:0 16px 36px rgba(10,30,15,.25)}
@@ -2441,7 +2441,7 @@ setTimeout(q,600);q()})();
   function ddClose(){if(!dd.classList.contains('on'))return;dd.classList.remove('on');ddFor='';document.querySelectorAll('#tabs [aria-expanded]').forEach(t=>t.setAttribute('aria-expanded','false'))}
   function ddOpen(t){close();ddClose();const k=t.dataset.tab,name=(TABS.find(x=>x[0]===k)||[])[1]||'';const it=(a,label,g)=>'<button type="button" data-dd="'+a+'"'+(g?' data-g="'+esc(g)+'"':'')+'>'+esc(label)+'</button>';
     dd.innerHTML=it('all','All '+name.toLowerCase())+'<hr>'+(k==='cakes'?groups().filter(g=>!/^custom cakes?$/i.test(g)).map(g=>it('group',g,g)).join('')+it('custom','Custom cakes'):itemList(k).map(x=>it('item',x[1],x[0])).join(''));
-    const r=t.getBoundingClientRect(),top=r.bottom+8;ddFor=k;dd.classList.add('on');dd.scrollTop=0;dd.style.top=top+'px';dd.style.left=Math.max(8,Math.min(r.left,innerWidth-268))+'px';dd.style.maxHeight=(innerHeight-top-8)+'px';t.setAttribute('aria-expanded','true')}
+    const r=t.getBoundingClientRect(),top=r.bottom+8;ddFor=k;dd.classList.add('on');dd.scrollTop=0;dd.style.top=top+'px';dd.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.min(268,innerWidth-16)))+'px';dd.style.width=Math.min(260,innerWidth-16)+'px';dd.style.maxHeight=(innerHeight-top-8)+'px';t.setAttribute('aria-expanded','true')}
   /* mouse: hovering a tab previews its list and a click opens the whole section; touch and keyboard: tap or Enter opens the list */
   let ddPtr='',ddSkip='',ddT=0;const ddStay=()=>{clearTimeout(ddT);ddT=0};
   document.addEventListener('pointerdown',e=>{ddPtr=e.pointerType},true);
@@ -2452,7 +2452,7 @@ setTimeout(q,600);q()})();
   document.addEventListener('pointermove',e=>{if(!ddSkip)return;const t=ddPick(e);if(!t||t.dataset.tab!==ddSkip)ddSkip=''},{passive:true});
   document.documentElement.addEventListener('mouseleave',()=>{if(ddFor&&!ddT)ddT=setTimeout(()=>{ddT=0;ddClose()},250)});
   document.addEventListener('click',e=>{const t=ddPick(e);
-    if(t&&matchMedia('(min-width:700px)').matches){e.preventDefault();e.stopPropagation();ddStay();const k=t.dataset.tab;
+    if(t){e.preventDefault();e.stopPropagation();ddStay();const k=t.dataset.tab;
       if(ddPtr==='mouse'&&e.detail>0){ddSkip=k;ddClose();go(k)}else ddFor===k?ddClose():ddOpen(t);ddPtr='';return}
     if(!e.target.closest('#tabDd'))ddClose()},true);
   dd.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(!b)return;const k=ddFor,a=b.dataset.dd;ddClose();
