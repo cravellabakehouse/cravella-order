@@ -8,6 +8,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://order.cravellabakehouse.com'
 API = 'https://cravella-api.connect-679.workers.dev'
 items = json.load(open(os.path.join(ROOT, 'tools/share-items.json'), encoding='utf-8'))
+# photo versions from admin (tools/share-photos.json: id -> version). Re-copy after photos change, then re-run.
+PH = json.load(open(os.path.join(ROOT, 'tools/share-photos.json'), encoding='utf-8')) if os.path.exists(os.path.join(ROOT, 'tools/share-photos.json')) else {}
 SUF = {'muffin': 'Muffins', 'brownie': 'Brownies', 'blondie': 'Blondies', 'cookie': 'Cookies', 'cupcake': 'Cupcakes'}
 def title(it):
     n, s = it['name'], SUF.get(it['kind'])
@@ -16,7 +18,9 @@ os.makedirs(os.path.join(ROOT, 'p/img'), exist_ok=True)
 ids = []
 for it in items:
     i = it['id']; t = title(it); e = html.escape
-    if it.get('img'):
+    if PH.get(i):
+        pic = '%s/?mp=%s&v=%s' % (API, i, PH[i])
+    elif it.get('img'):
         im = Image.open(os.path.join(ROOT, it['img'])).convert('RGB'); im.thumbnail((800, 800))
         im.save(os.path.join(ROOT, 'p/img/%s.jpg' % i), 'JPEG', quality=85)
         pic = '%s/p/img/%s.jpg' % (SITE, i)
