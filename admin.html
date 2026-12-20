@@ -488,7 +488,7 @@ let tok=ST('cb_admin_tok')||'',me='',D={orders:[],statuses:[],settings:null,item
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 function sendGate(p){if(!p||p.noask||p.test)return true;if(p.action!=='admin_wa_send_pdf')return true;const o=(D.orders||[]).find(x=>x.id===p.id);if(!o)return true;const pd=o.paid&&o.paid.amt?Number(o.paid.amt):(o.paid&&o.paid.k==='full'?Number(o.total):0),due=Math.max(0,Math.round(Number(o.total||0)-pd)),full=o.paid&&o.paid.k==='full',kind=full?'TAX INVOICE (says PAID IN FULL)':(o.paid?'ORDER CONFIRMATION (advance received)':'ESTIMATE (nothing paid yet)');
   return confirm('Send this PDF to the customer on WhatsApp?\n\nTo: '+o.name+' ('+o.phone+')\nOrder: '+o.id+'\nOrder total: '+inr(o.total)+'\nReceived so far: '+inr(pd)+'\nBalance due: '+inr(due)+'\nPDF type: '+kind+(full&&due>0?'\n\nWARNING: this says paid in full but money is still due. Do not send. Use Correct payment first.':'')+'\n\nOK sends it. Cancel keeps it unsent.')}
-async function api(p){if(!sendGate(p))return {ok:false,error:'Cancelled, nothing was sent'};if(p&&p.noask){p=Object.assign({},p);delete p.noask}if(window.TFN&&tok&&!/^(admin_2fa|logout)/.test(String(p&&p.action)))return {ok:false,error:'2fa'};const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:tok},p))});const j=await res.json();if(j&&j.error==='2fa'&&tok&&!String(p&&p.action).startsWith('admin_2fa')&&typeof show2fa==='function'){window.TFN=1;show2fa()}return j}
+async function api(p){if(!sendGate(p))return {ok:false,error:'Cancelled, nothing was sent'};if(p&&p.noask){p=Object.assign({},p);delete p.noask}if(window.TFN&&tok&&!/^(admin_2fa|logout)/.test(String(p&&p.action)))return {ok:false,error:'2fa'};const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:tok},p))});const j=await res.json();try{wcWatch(p,j)}catch(_){}if(j&&j.error==='2fa'&&tok&&!String(p&&p.action).startsWith('admin_2fa')&&typeof show2fa==='function'){window.TFN=1;show2fa()}return j}
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayS=()=>ymd(new Date());
 const nowMs=()=>Date.now()+skew;
@@ -2419,6 +2419,32 @@ document.addEventListener('click',async e=>{
       wcSet({busy:'',list:null,msg:'Saved. The WhatsApp menu now matches the website ('+ok+' pictures).'});toast('WhatsApp menu cards saved')}
     catch(x){wcSet({busy:'',msg:((x&&x.message)||'Could not save')+(ok?' ('+ok+' saved before this).':'')+' Tap Save again to retry.'})}}
 });
+/* ---------- WhatsApp menu cards: redrawn and saved by themselves after a menu change ----------
+   Any admin change that alters what customers see on the menu (prices, photos, names, items added, removed or switched off)
+   starts a short countdown; when it ends the cards are drawn from the live website menu and saved, same as the buttons above. */
+let WC_T=0;
+const WC_ACTS=/^admin_(prices_save|menudel|menurename|item_add|photo_set|photo_del)$/;
+function wcWatch(p,j){if(!p||!j||!j.ok)return;const a=String(p.action||'');
+  if(a==='admin_settings_save'){if(!('unavailable' in p))return}
+  else if(!WC_ACTS.test(a))return;
+  if((a==='admin_photo_set'||a==='admin_photo_del')&&/^(card_|gift-|xmasbg|hero|gal)/.test(String(p.id||'')))return;
+  wcAutoSoon()}
+function wcAutoSoon(){clearTimeout(WC_T);WC_T=setTimeout(wcAutoRun,45000);wcSet({msg:'Menu changed. The WhatsApp cards will refresh by themselves in a moment.'})}
+async function wcAutoRun(){
+  if((D.wc||{}).busy){wcAutoSoon();return}
+  let f;wcSet({busy:'Updating the WhatsApp cards…',msg:'',list:null});
+  try{f=await wcSite();
+    try{const mm=await (await fetch(API_URL+'?mp=_map&c='+Date.now(),{cache:'no-store'})).json();if(mm&&typeof mm==='object')f.contentWindow.eval('PHM='+JSON.stringify(mm));const gl=await (await fetch(API_URL+'?gal=1&c='+Date.now(),{cache:'no-store'})).json();if(Array.isArray(gl))f.contentWindow.eval('GAL='+JSON.stringify(gl))}catch(_){throw new Error('Could not read the website photos.')}
+    const cards=JSON.parse(f.contentWindow.eval(WC_PULL)),list=[];
+    for(const cd of cards){if(!cd.tiles.length&&cd.id!=='card_theme')continue;
+      if(cd.tiles.some(t=>/NaN|undefined|null/.test(t.p+' '+t.s+' '+t.n+' '+(t.o||[]).map(o=>o.l+' '+o.p).join(' ')))||/NaN|undefined/.test(cd.head||''))throw new Error('A price on the menu looks wrong ('+cd.title+'), so the cards were left as they were.');
+      const j=wcJpeg(await wcDraw(cd));if(!j)throw new Error('Could not make '+cd.title+' small enough.');list.push({id:cd.id,title:cd.title,b64:j.b64})}
+    if(!list.length)throw new Error('No menu items found.');
+    for(const x of list){const r=await api({action:'admin_photo_set',id:x.id,data:x.b64});if(!r||!r.ok)throw new Error((r&&r.error)||'Could not save '+x.title);D.ph=r.photos}
+    const t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    wcSet({busy:'',list:null,msg:'WhatsApp cards updated automatically at '+t+' ('+list.length+' pictures).'});toast('WhatsApp cards updated')}
+  catch(x){wcSet({busy:'',list:null,msg:'The WhatsApp cards could not refresh by themselves ('+((x&&x.message)||'error')+'). Nothing was changed. You can tap Preview cards and Save to do it by hand.'})}
+  finally{if(f)f.remove()}}
 function xAddHtml(){const gs=['Chocolate cakes','Berry cakes','Fruit cakes','Tea time cakes','Healthy cakes'];((D.settings&&D.settings.xitems)||[]).forEach(q=>{if(gs.indexOf(q.group)<0)gs.push(q.group)});
   return `<div class="sec">Add a new cake</div><div class="card" style="padding:12px 14px"><div class="hint" style="margin:0 0 8px">Adds a cake to the website straight away, with no code change. Then add its photo in the list below. Orders of 3 kg and above are priced at the 2 kg price ÷ 2, per kg.</div><label class="f" for="xaG">Section</label><input class="i" id="xaG" list="xaGl" maxlength="40" placeholder="e.g. Tea time cakes" autocomplete="off"><datalist id="xaGl">${gs.map(g=>`<option value="${esc(g)}">`).join('')}</datalist><label class="f" for="xaN">Cake name</label><input class="i" id="xaN" maxlength="60" autocomplete="off"><label class="f" for="xaD">Short description</label><input class="i" id="xaD" maxlength="140" autocomplete="off"><label class="f">Prices (₹)</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${['500 g','1 kg','1.5 kg','2 kg'].map((l,i)=>`<div><span class="hint" style="margin:0">${l}</span><input class="i" id="xaP${i}" type="number" inputmode="numeric" min="1" style="margin:0"></div>`).join('')}</div><button class="btn" data-xadd style="margin-top:10px">Add cake</button></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-xadd]');if(!b)return;const v=id=>(document.getElementById(id)||{}).value||'';b.disabled=true;try{const r=await api({action:'admin_item_add',group:v('xaG').trim(),name:v('xaN').trim(),desc:v('xaD').trim(),prices:[0,1,2,3].map(i=>Number(v('xaP'+i)))});if(r.ok){D.items=sortItems(r.items,(D.settings&&D.settings.order)||[]);if(D.settings)D.settings.xitems=r.settings.xitems;render();toast('Cake added and live on the website. Add its photo below.')}else toast(r.error||'Could not add the cake')}catch(_){toast('No connection')}b.disabled=false});
