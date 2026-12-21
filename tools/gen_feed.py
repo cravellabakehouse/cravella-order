@@ -35,7 +35,7 @@ for it in items:
     size = re.search(r'\(([^)]*g)\)', it['price']) or re.search(r'(box of \d+)', it['price'], re.I)
     t = '%s (eggless%s)' % (title(it), ', ' + size.group(1) if size else '')
     d = (it['desc'].strip().rstrip('.') + '. ' if it['desc'].strip() else '') + \
-        '100% eggless, baked fresh to order in Yelahanka, Bengaluru. Delivery within Bengaluru. ' + incl(it['price'])[1] + '.'
+        '100% eggless, baked fresh to order in Yelahanka, Bengaluru. Delivery within Bengaluru, charged extra at the actual Porter fare based on distance. ' + incl(it['price'])[1] + '.'
     rows.append({'id': i, 'title': t, 'description': d, 'link': '%s/p/%s/' % (SITE, i), 'image_link': pic,
                  'availability': 'in_stock', 'price': '%s.00 INR' % incl(it['price'])[0], 'condition': 'new',
                  'brand': 'Cravella Bake House', 'identifier_exists': 'no', 'product_type': it['kind'], 'google_product_category': CAT[it['kind']]})

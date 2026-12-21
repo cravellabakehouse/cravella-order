@@ -65,7 +65,7 @@ img{{width:100%;max-width:420px;border-radius:16px;background:#fff}}h1{{font-siz
 <h1>{e(t)}</h1>
 <p class="pr">{e(gst_txt or it['price'])}</p>
 <p>{e(d0)}</p>
-<p>100% eggless, baked fresh to order in our private home bakery kitchen in Yelahanka, Bengaluru. Delivery within Bengaluru.</p>
+<p>100% eggless, baked fresh to order in our private home bakery kitchen in Yelahanka, Bengaluru. Delivery within Bengaluru, charged extra at the actual Porter fare based on distance.</p>
 <a class="b" href="{go}">Order this</a><a class="b o" href="/">See the full menu</a>
 <small>Cravella Bake House, DS Max Synergy, C-246, Agrahara Layout, Yelahanka, Bengaluru 560064 · <a href="/about/">About us</a> · <a href="/policy/">Our policy</a></small>
 </main></body></html>
