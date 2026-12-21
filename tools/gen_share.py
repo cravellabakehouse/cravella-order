@@ -30,13 +30,13 @@ for it in items:
         pic = '%s/?mp=%s' % (API, i)
     d0 = it['desc'].strip()
     if d0 and d0[-1] not in '.!?': d0 += '.'
-    desc = (it['price'] + '. ' + d0 + ' 100% eggless, baked fresh to order.').replace('..', '.')
+    gst_amt, gst_txt = with_gst(it['price'])
+    desc = (gst_txt + '. ' + d0 + ' 100% eggless, baked fresh to order.').replace('..', '.')
     go = '/?item=%s&src=share' % i
     # A real, readable product page (so Google can index each item). It no longer jumps straight to the app:
     # the customer sees the photo and details and taps "Order this".
     alt = '%s, 100%% eggless, baked fresh to order in Yelahanka, Bengaluru' % t
     m = re.search(r'\u20b9\s*([\d,]+)', it['price'])
-    gst_amt, gst_txt = with_gst(it['price'])
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': t, 'image': pic,
           'description': desc, 'brand': {'@type': 'Brand', 'name': 'Cravella Bake House'},
           'category': SUF.get(it['kind'], 'Cakes') if it['kind'] != 'cake' else 'Cakes'}
