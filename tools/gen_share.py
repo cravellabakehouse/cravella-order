@@ -30,19 +30,42 @@ for it in items:
     if d0 and d0[-1] not in '.!?': d0 += '.'
     desc = (it['price'] + '. ' + d0 + ' 100% eggless, baked fresh to order.').replace('..', '.')
     go = '/?item=%s&src=share' % i
+    # A real, readable product page (so Google can index each item). It no longer jumps straight to the app:
+    # the customer sees the photo and details and taps "Order this".
+    alt = '%s, 100%% eggless, baked fresh to order in Yelahanka, Bengaluru' % t
+    m = re.search(r'\u20b9\s*([\d,]+)', it['price'])
+    ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': t, 'image': pic,
+          'description': desc, 'brand': {'@type': 'Brand', 'name': 'Cravella Bake House'},
+          'category': SUF.get(it['kind'], 'Cakes') if it['kind'] != 'cake' else 'Cakes'}
+    if m:
+        ld['offers'] = {'@type': 'Offer', 'priceCurrency': 'INR', 'price': m.group(1).replace(',', ''),
+                        'url': '%s/p/%s/' % (SITE, i), 'availability': 'https://schema.org/InStock',
+                        'seller': {'@type': 'Organization', 'name': 'Cravella Bake House'}}
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(t)} | Cravella Bake House</title>
+<title>{e(t)} | Eggless, Yelahanka Bengaluru | Cravella Bake House</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/p/{i}/">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Cravella Bake House">
 <meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}/p/{i}/"><meta property="og:image" content="{e(pic)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0;url={go}">
-<script>location.replace("{go}"+location.hash)</script>
-</head><body style="font-family:sans-serif;background:#fff3dc;color:#3a1f12;text-align:center;padding:40px 16px">
-<p>Opening {e(t)}…</p><p><a href="{go}">Tap here if the page does not open</a></p></body></html>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')}</script>
+<style>body{{margin:0;font-family:system-ui,sans-serif;background:#fff3dc;color:#3a1f12}}main{{max-width:560px;margin:0 auto;padding:20px 16px 40px;text-align:center}}
+img{{width:100%;max-width:420px;border-radius:16px;background:#fff}}h1{{font-size:26px;margin:14px 0 6px}}.pr{{font-weight:700;font-size:18px}}
+.b{{display:inline-block;margin:18px 6px 6px;padding:13px 26px;border-radius:999px;background:#b4532a;color:#fff;font-weight:700;text-decoration:none}}
+.b.o{{background:none;color:#b4532a;border:1px solid #b4532a}}small{{display:block;margin-top:18px;color:#7d6a58}}a{{color:#b4532a}}</style>
+</head><body><main>
+<p><a href="/">Cravella Bake House</a></p>
+<img src="{e(pic)}" alt="{e(alt)}" width="420" height="420">
+<h1>{e(t)}</h1>
+<p class="pr">{e(it['price'])}</p>
+<p>{e(d0)}</p>
+<p>100% eggless, baked fresh to order in our private home bakery kitchen in Yelahanka, Bengaluru. Delivery within Bengaluru.</p>
+<a class="b" href="{go}">Order this</a><a class="b o" href="/">See the full menu</a>
+<small>Cravella Bake House, DS Max Synergy, C-246, Agrahara Layout, Yelahanka, Bengaluru 560064 · <a href="/about/">About us</a> · <a href="/policy/">Our policy</a></small>
+</main></body></html>
 '''
     d = os.path.join(ROOT, 'p', i); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page)
