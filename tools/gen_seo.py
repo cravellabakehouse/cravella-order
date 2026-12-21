@@ -40,7 +40,7 @@ def page(path, ttl, desc, h1, inner):
 <h1>{e(h1)}</h1>
 {inner}
 <p><a class="b" href="/">See the menu and order</a></p>
-<p style="font-size:13px;color:#7d6a58">Cravella Bake House, DS Max Synergy, C-246, Agrahara Layout, Yelahanka, Bengaluru 560064 · <a href="/about/">About us</a> · <a href="/policy/">Our policy</a></p>
+<p style="font-size:13px;color:#7d6a58">Cravella Bake House, DS Max Synergy, Agrahara Layout, Yelahanka, Bengaluru 560064 · <a href="/about/">About us</a> · <a href="/policy/">Our policy</a></p>
 </main></body></html>
 ''')
 about = POLICY[0]
