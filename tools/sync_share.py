@@ -28,4 +28,8 @@ with open(P, 'w', encoding='utf-8') as f:
 ph = {i['id']: photos[i['id']] for i in out if photos.get(i['id'])}
 with open(os.path.join(ROOT, 'tools/share-photos.json'), 'w', encoding='utf-8') as f:
     f.write(json.dumps(ph, separators=(',', ':')) + '\n')
+g = live.get('gst')
+if isinstance(g, (int, float)) and 0 <= g <= 28:      # live GST rate from admin (0 = GST off); kept if the dump lacks it
+    with open(os.path.join(ROOT, 'tools/share-gst.json'), 'w', encoding='utf-8') as f:
+        f.write(json.dumps({'rate': g}) + '\n')
 print('synced %d items, %d photos' % (len(out), len(ph)))

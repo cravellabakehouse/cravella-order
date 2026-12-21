@@ -26,8 +26,9 @@ jobs:
           python3 tools/sync_share.py < /tmp/live.json
           python3 tools/gen_share.py
           python3 tools/gen_seo.py
+          python3 tools/gen_feed.py
       - name: Save changes, if any
         run: |
           git config user.name "cravella-sync"; git config user.email "sync@users.noreply.github.com"
-          git add p about policy sitemap.xml robots.txt tools/share-items.json tools/share-photos.json index.html admin.html
+          git add p about policy sitemap.xml robots.txt google-feed.csv tools/share-items.json tools/share-photos.json tools/share-gst.json index.html admin.html
           if git diff --cached --quiet; then echo "No change."; else git commit -m "Auto: link previews updated from the live menu" && git push; fi

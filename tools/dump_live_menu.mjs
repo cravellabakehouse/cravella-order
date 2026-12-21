@@ -25,7 +25,8 @@ const out = await p.evaluate(async () => {
   MENU.cookies.filter(d => !del(d.id)).forEach(d => items.push({ id: d.id, kind: 'cookie', name: d.name, desc: d.desc || '',
     price: f(d.rate) + ' per 250 g + taxes' }));
   const photos = await (await fetch(API_URL + '?mp=_map&c=' + Date.now(), { cache: 'no-store' })).json();
-  return { items, photos };
+  let gst = null; try { gst = typeof GSTR === 'function' ? GSTR() : null; } catch (e) {}
+  return { items, photos, gst };
 });
 await b.close();
 console.log(JSON.stringify(out));

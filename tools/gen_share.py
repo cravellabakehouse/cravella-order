@@ -3,6 +3,8 @@
 (photo, name, starting price, description). Run again after prices, descriptions or photos change.
 Reads tools/share-items.json (a snapshot of the live menu) and updates the SHP list in index.html and admin.html."""
 import json, html, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gstutil import with_gst
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://order.cravellabakehouse.com'
@@ -34,11 +36,12 @@ for it in items:
     # the customer sees the photo and details and taps "Order this".
     alt = '%s, 100%% eggless, baked fresh to order in Yelahanka, Bengaluru' % t
     m = re.search(r'\u20b9\s*([\d,]+)', it['price'])
+    gst_amt, gst_txt = with_gst(it['price'])
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': t, 'image': pic,
           'description': desc, 'brand': {'@type': 'Brand', 'name': 'Cravella Bake House'},
           'category': SUF.get(it['kind'], 'Cakes') if it['kind'] != 'cake' else 'Cakes'}
-    if m:
-        ld['offers'] = {'@type': 'Offer', 'priceCurrency': 'INR', 'price': m.group(1).replace(',', ''),
+    if m and gst_amt is not None:
+        ld['offers'] = {'@type': 'Offer', 'priceCurrency': 'INR', 'price': str(gst_amt),
                         'url': '%s/p/%s/' % (SITE, i), 'availability': 'https://schema.org/InStock',
                         'seller': {'@type': 'Organization', 'name': 'Cravella Bake House'}}
     page = f'''<!doctype html>
@@ -60,7 +63,7 @@ img{{width:100%;max-width:420px;border-radius:16px;background:#fff}}h1{{font-siz
 <p><a href="/">Cravella Bake House</a></p>
 <img src="{e(pic)}" alt="{e(alt)}" width="420" height="420">
 <h1>{e(t)}</h1>
-<p class="pr">{e(it['price'])}</p>
+<p class="pr">{e(gst_txt or it['price'])}</p>
 <p>{e(d0)}</p>
 <p>100% eggless, baked fresh to order in our private home bakery kitchen in Yelahanka, Bengaluru. Delivery within Bengaluru.</p>
 <a class="b" href="{go}">Order this</a><a class="b o" href="/">See the full menu</a>
