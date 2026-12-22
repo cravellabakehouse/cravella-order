@@ -443,6 +443,7 @@ body{background:#c4e5f7}.ng{display:grid;grid-template-columns:repeat(3,minmax(0
 .wz-go{min-height:54px;border-radius:15px;background:var(--acc);color:#fff;font-size:17px;font-weight:700}.wz-go:disabled{opacity:.55;cursor:default}.wz-n{font-size:14px;color:var(--mut);text-align:center;min-height:20px}.wz-no{background:#fff6dc;color:#5c4400;border-radius:12px;padding:12px 14px;font-weight:600}
 .wz-l{gap:0;padding:6px 18px}.wz-l>b{padding:12px 0 4px}.wz-l>div,.wz-l>button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:62px;padding:8px 0;width:100%;text-align:left}.wz-l small{display:block;color:var(--mut);font-size:14px;font-weight:400}.wz-l>div+div,.wz-l>button+button,.wz-l>div+button{border-top:1px solid #f0e7d6}
 .wz-sw{flex:none;width:80px;min-height:42px;border-radius:99px;border:1px solid #a8977c;font-weight:700;background:var(--card)}.wz-sw.on{background:#1f6b3d;border-color:#1f6b3d;color:#fff}
+.wz-w{grid-column:1/-1;margin:0}.wlink.wz-w{min-height:44px;text-align:center}
 </style>
 </head>
 <body>
@@ -3140,17 +3141,19 @@ const WAU=[['all','Everyone who said yes'],['any','Ordered anything'],['cake','C
 const wTp=n=>((D.wTpl&&D.wTpl.list)||[]).find(t=>t.name===n);
 const wFill=(b,p)=>String(b||'').replace(/\{\{(\d+)\}\}/g,(_,i)=>p[i-1]===undefined?'…':p[i-1]);
 const wDay=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));return m?+m[3]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m[2]-1]:String(s||'')};
-const wFirst=n=>String(n||'').trim().split(/\s+/)[0]||'there';
+const wFirst=n=>{const w=String(n||'').trim().split(/\s+/);return (/^(dr|mr|mrs|ms|miss|prof)\.?$/i.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0])||'there'};
 const wFull=o=>!!(o.paid&&(o.paid.k==='full'||(o.paid.k==='adv'&&Number(o.paid.amt)>0&&Number(o.paid.amt)>=Math.round(Number(o.total)||0))));
 const wzKind=l=>/muffin/i.test(l)?'muffin':/cup\s?cake/i.test(l)?'cupcake':/brownie|blondie/i.test(l)?'brownie':/cookie|nankhatai/i.test(l)?'cookie':/gift|chocolate ·|assorted/i.test(l)?'':'cake';
 const wBk=t=>`<button class="wz-bk" data-wz="back">‹ Back</button><h2 class="wz-h">${esc(t)}</h2>`;
 const wBub=(t,img,btns)=>`<div class="wz-bub">${img?`<img src="${esc(img)}" alt="">`:''}<div>${esc(t)}</div>${(btns||[]).map(b=>`<span class="wz-bb">${esc(b)}</span>`).join('')}</div>`;
 /* one message to one customer */
-function wPick(){const q=(WS.mq||'').trim().toLowerCase(),d=q.replace(/\D/g,''),k=WS.m;
+/* digits typed in the search box, without +91 or a leading 0 */
+const wDgt=q=>{const d=/^[\d\s()+-]+$/.test(String(q||'').trim())?String(q).replace(/\D/g,''):'';return d.length===12&&d.startsWith('91')?d.slice(2):d.length===11&&d[0]==='0'?d.slice(1):d};
+function wPick(){const q=(WS.mq||'').trim().toLowerCase(),d=wDgt(q),k=WS.m;
   let L=(D.orders||[]).filter(o=>w10(o.phone).length===10&&(k==='cancel'?o.status==='Cancelled':o.status!=='Cancelled')).slice().sort((a,b)=>(b.placedMs||0)-(a.placedMs||0));
   if(q)L=L.filter(o=>(o.id+' '+o.name).toLowerCase().includes(q)||(d.length>2&&w10(o.phone).includes(d)));
   if(k==='follow'||k==='review'){const s={};L=L.filter(o=>{const p=w10(o.phone);if(s[p])return false;return s[p]=1})}
-  return L.slice(0,q?8:4)}
+  WS.mt=L.length;return L.slice(0,WS.mall?60:q?8:4)}
 function wTo(){if(WS.mo){const o=(D.orders||[]).find(x=>x.id===WS.mo);if(o)return {o,n:wFirst(o.name),ph:w10(o.phone)}}
   if(WS.mn){const ph=w10(WS.mn.ph);return {o:null,n:wFirst(WS.mn.n),ph:ph.length===10?ph:''}}return null}
 function wVals(m,c){const o=c.o;return m.f.map(k=>k==='n'?c.n:k==='id'?(o?o.id:'…'):k==='date'?(o?wDay(o.date):'…'):k==='trip'?(o&&o.mode==='Delivery'?'delivery':'pickup'):k==='tot'?(o?String(Math.round(o.total)):'…'):k==='due'?(o?String(Math.max(0,Math.round(o.total)-(o.paid&&o.paid.amt?Math.round(Number(o.paid.amt)):0))):'…'):k==='url'?((D.rv2&&D.rv2.url)||'https://g.page/r/CYJhQcrY1ilqEBM/review'):k==='why'?(WS.why||'…'):'')}
@@ -3161,10 +3164,13 @@ function wStop(m,c){const t=wTp(m.tpl);if(!D.wTpl)return 'Loading…';if(!t)retu
   if(m.k==='due'&&o.toConfirm)return 'The price of order '+o.id+' is not confirmed yet.';if(m.k==='cancel'&&!(WS.why||'').trim())return 'Write the reason first.';return ''}
 function wPrevHtml(m){const c=wTo();if(!c)return '';const t=wTp(m.tpl),st=wStop(m,c),key=m.k+c.ph+(c.o?c.o.id:''),done=WS.sent===key;
   return `<div class="wz-c"><b>${esc(c.n)} will get this</b>${t?wBub(wFill(t.body,wVals(m,c)),'',t.btn):''}${st?`<div class="wz-no">${esc(st)}</div>`:`<button class="wz-go" data-wz="send" ${done?'disabled':''}>${done?'Sent ✓':'Send to '+esc(c.n)}</button><div class="wz-n" id="wzMsg">${done?'':'Only sends the message. The order itself does not change.'}</div>`}</div>`}
-const wPplHtml=()=>wPick().map(o=>`<button class="wz-p ${WS.mo===o.id?'on':''}" data-wzo="${esc(o.id)}"><b>${esc(o.name||'Customer')}</b><small>${WS.m==='follow'||WS.m==='review'?esc(w10(o.phone)):esc(o.id)+' · '+inr(o.total)}</small></button>`).join('')||'<div class="hint" style="margin:0">Nobody found.</div>';
+function wPplHtml(){const L=wPick(),m=WMS.find(x=>x.k===WS.m)||{f:[]},d=wDgt(WS.mq),own=!m.f.includes('id'),more=WS.mt-L.length;
+  return L.map(o=>`<button class="wz-p ${WS.mo===o.id?'on':''}" data-wzo="${esc(o.id)}"><b>${esc(o.name||'Customer')}</b><small>${own?esc(w10(o.phone)):esc(o.id)+' · '+inr(o.total)}</small></button>`).join('')
+  +(more>0?`<button class="wlink wz-w" data-wz="all">Show more customers (${more})</button>`:'')
+  +(L.length||(WS.mn&&w10(WS.mn.ph)===d&&d.length===10)?'':d.length===10?(own?`<button class="wz-go wz-w" data-wz="use">Use this number: ${esc(d)}</button>`:`<div class="hint wz-w">${m.k==='cancel'?'No cancelled order':'No order'} found for ${esc(d)}. This message needs an order.</div>`):`<div class="hint wz-w">${own&&d.length>5?'Keep typing. A new number needs 10 digits.':'Nobody found.'}</div>`)}
 function waMsgHtml(){const m=WMS.find(x=>x.k===WS.m);
   if(!m)return `<h2 class="wz-h">What do you want to send?</h2>${WS.sendTo?`<div class="hint" style="margin:0">To ${esc(wName(WS.sendTo))}</div>`:''}<div class="wz-g">${WMS.map(x=>`<button class="wz-t" data-wzm="${x.k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${x.ic}"/></svg>${x.name}</button>`).join('')}</div>`;
-  return wBk(m.name)+`<div class="wz-c"><b>Send to</b><input class="i" id="wzQ" type="search" autocomplete="off" placeholder="Name, phone or order number" value="${esc(WS.mq||'')}"><div class="wz-ps" id="wzPs">${wPplHtml()}</div>
+  return wBk(m.name)+`<div class="wz-c"><b>Send to</b><input class="i" id="wzQ" enterkeyhint="search" type="search" autocomplete="off" placeholder="Name, phone or order number" value="${esc(WS.mq||'')}"><div class="hint" id="wzRc" style="margin:0">${(WS.mq||'').trim()?'Matching customers':'Recent customers'}</div><div class="wz-ps" id="wzPs">${wPplHtml()}</div>
   ${m.f.includes('id')?'':WS.mn?`<label class="f">Name</label><input class="i" id="wzN" maxlength="40" value="${esc(WS.mn.n)}"><label class="f">Phone number</label><input class="i" id="wzP" type="tel" inputmode="tel" maxlength="20" value="${esc(WS.mn.ph)}">`:'<button class="wlink" data-wz="new" style="align-self:flex-start">＋ Someone who has not ordered</button>'}
   ${m.k==='cancel'?`<label class="f">Reason (the customer sees this)</label><input class="i" id="wzY" maxlength="180" placeholder="We could not take this order for your date." value="${esc(WS.why||'')}">`:''}</div><div id="wzPv">${wPrevHtml(m)}</div>`}
 const wName=p=>{const o=wOrdFor(p)[0]||(D.orders||[]).find(x=>w10(x.phone)===w10(p));return o&&o.name||w10(p)};
@@ -3208,11 +3214,11 @@ function waSetHtml(){const p=WS.pg,w=D.wa;
   return wBk(WAD[p]||'')+(p==='login'?waLoginHtml():p==='card'?waCardHtml():p==='rev'?rvCardHtml():p==='tmpl'?plCardHtml()+bkCardHtml()+balCardHtml():p==='tech'?waTechHtml().replace('<details ','<details open '):waSendHtml())}
 function wzBack(){if(WS.sub==='msg'){WS.m='';WS.mo='';WS.mn=null;WS.mq='';WS.why='';WS.sent=''}else if(WS.sub==='ads'){WS.op='';WS.sure=0;WS.ad.msg='';WS.rm=''}else WS.pg=WAD[WS.pg]?'adv':''}
 document.addEventListener('input',e=>{const i=e.target.id;if(tab!=='wa'||!/^wz/.test(i||''))return;const m=WMS.find(x=>x.k===WS.m),pv=()=>{const p=$('wzPv');if(p&&m)p.innerHTML=wPrevHtml(m)};
-  if(i==='wzQ'){WS.mq=e.target.value;$('wzPs').innerHTML=wPplHtml()}else if(i==='wzN'){WS.mn.n=e.target.value;WS.mo='';pv()}else if(i==='wzP'){WS.mn.ph=e.target.value;WS.mo='';pv()}else if(i==='wzY'){WS.why=e.target.value;pv()}
+  if(i==='wzQ'){WS.mq=e.target.value;WS.mall=0;$('wzPs').innerHTML=wPplHtml();$('wzRc').textContent=WS.mq.trim()?'Matching customers':'Recent customers'}else if(i==='wzN'){WS.mn.n=e.target.value;WS.mo='';pv()}else if(i==='wzP'){WS.mn.ph=e.target.value;WS.mo='';pv()}else if(i==='wzY'){WS.why=e.target.value;pv()}
   else if(i==='wzOT'){WS.ot=e.target.value;$('wzOP').innerHTML=wBub(wOfTxt('Asha'))}else if(i==='wzON')WS.on=e.target.value;else if(i==='wzMe')WS.me=e.target.value});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-wz],[data-wzm],[data-wzo],[data-wzp],[data-wza],[data-wzg],[data-wzrq],[data-wzrm]');if(!t||tab!=='wa')return;e.preventDefault();e.stopPropagation();if(t.disabled)return;
   const d=t.dataset,go=()=>{render();scrollTo(0,0)},re=()=>{const y=scrollY;render();scrollTo(0,y)},say=x=>{const m=$('wzMsg');if(m)m.textContent=x;else toast(x)};
-  if(d.wzm){WS.m=d.wzm;WS.sent='';WS.why='';WS.mn=null;WS.mo='';WS.mq='';if(WS.sendTo){const L=wOrdFor(WS.sendTo),m=WMS.find(x=>x.k===d.wzm);if(d.wzm==='cancel'){const o=(D.orders||[]).find(x=>w10(x.phone)===w10(WS.sendTo)&&x.status==='Cancelled');if(o)WS.mo=o.id}else if(L[0])WS.mo=L[0].id;else if(!m.f.includes('id'))WS.mn={n:'',ph:w10(WS.sendTo)};WS.mq=w10(WS.sendTo)}go();waTabLoad();return}
+  if(d.wzm){WS.mall=0;WS.m=d.wzm;WS.sent='';WS.why='';WS.mn=null;WS.mo='';WS.mq='';if(WS.sendTo){const L=wOrdFor(WS.sendTo),m=WMS.find(x=>x.k===d.wzm);if(d.wzm==='cancel'){const o=(D.orders||[]).find(x=>w10(x.phone)===w10(WS.sendTo)&&x.status==='Cancelled');if(o)WS.mo=o.id}else if(L[0])WS.mo=L[0].id;else if(!m.f.includes('id'))WS.mn={n:'',ph:w10(WS.sendTo)};WS.mq=w10(WS.sendTo)}go();waTabLoad();return}
   if(d.wzo){WS.mo=d.wzo;WS.mn=null;re();return}
   if(d.wzp){WS.op=d.wzp;WS.au='all';WS.sure=0;WS.ad.msg='';if(WS.me===undefined&&!ST('cb_wa_me')&&D.wStf&&D.wStf.list&&D.wStf.list[0])WS.me=D.wStf.list[0].phone;go();if(WPR.some(p=>p.tpl===d.wzp))wPhotos().then(()=>{if(tab==='wa'&&WS.sub==='ads'&&WS.op===d.wzp&&!WS.ad.busy)re()}).catch(()=>{});return}
   if(d.wza){if(WS.ad.busy)return;WS.au=d.wza;WS.sure=0;re();return}
@@ -3222,6 +3228,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-wz],
   const z=d.wz;
   if(z==='back'){if(WS.ad.busy)return;wzBack();go();return}
   if(z==='new'){WS.mn={n:'',ph:''};WS.mo='';re();const x=$('wzN');if(x)x.focus();return}
+  if(z==='all'){WS.mall=1;re();return}
+  if(z==='use'){WS.mn={n:'',ph:wDgt(WS.mq)};WS.mo='';re();const x=$('wzN');if(x)x.focus();return}
   if(z==='norm'){WS.rm='';re();return}
   if(z==='sure'){WS.sure=1;re();return}if(z==='nosure'){WS.sure=0;re();return}
   if(z==='send'){const m=WMS.find(x=>x.k===WS.m),c=wTo();if(!m||!c||wStop(m,c))return;t.disabled=true;t.textContent='Sending…';const key=m.k+c.ph+(c.o?c.o.id:''),tp=wTp(m.tpl);
