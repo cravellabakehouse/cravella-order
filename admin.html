@@ -1006,7 +1006,7 @@ function payInfo(o){
   const advRec=o.paid&&o.paid.k==='adv',advPaid=full||advRec||(ix>=2&&!cx&&o.status==='Delivered');
   const adv=advRec&&o.paid.amt?Number(o.paid.amt):advAmt(o);
   const paidAmt=full?o.total:advPaid?adv:0,due=Math.max(0,o.total-paidAmt);
-  const balT=waSentAt(o,'cravella_balance_due'),rvT=waSentAt(o,'cravella_review_request');
+  const balT=Math.max(waSentAt(o,'cravella_payment_due'),waSentAt(o,'cravella_balance_due')),rvT=waSentAt(o,'cravella_review_request');
   const cut=balT||(advRec?o.paid.at:0),P=o.pays||[];
   const advShots=cut?P.filter(p=>p.t<=cut):P,balShots=cut?P.filter(p=>p.t>cut):[];
   const once=full&&!balT&&!balShots.length; // paid in full in one go
