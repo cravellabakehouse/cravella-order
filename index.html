@@ -771,7 +771,8 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
   <input class="i" id="fName" placeholder="Your name" autocomplete="name" maxlength="80">
   <input class="i" id="fPhone" placeholder="WhatsApp / mobile number" inputmode="numeric" autocomplete="tel" maxlength="16" style="margin-top:8px">
   <input class="i" id="fEmail" type="email" inputmode="email" placeholder="Email for your receipt (optional)" autocomplete="email" maxlength="120" style="margin-top:8px">
-  <div class="hint" id="revSign"></div>
+  <label id="offBox" for="fOff" style="display:flex;gap:8px;align-items:center;min-height:36px;margin-top:4px;font-size:13px;color:var(--mut);cursor:pointer"><input type="checkbox" id="fOff" style="width:16px;height:16px;flex:none;margin:0;accent-color:#1f43ae">Send me offers on WhatsApp (optional)</label>
+  <div class="hint" id="revSign" style="margin-top:0"></div>
   <div id="budgetBox" style="display:none"><label class="f">Your budget for the custom cake (optional)</label><input class="i" id="fBudget" placeholder="e.g. ₹3,500" maxlength="30"></div>
   <label class="f">Message on cake / notes</label>
   <textarea class="i" id="fNotes" placeholder="e.g. “Happy Birthday Aarav”, allergies, theme, colours" maxlength="500"></textarea>
@@ -1848,7 +1849,7 @@ $('submit').onclick=async()=>{
   function fail(m,id){err.textContent=m;const el=$(id);document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));el.classList.add('bad');if(el.tagName==='INPUT'&&el.type!=='date'||el.tagName==='TEXTAREA')el.focus({preventScroll:true});err.scrollIntoView({block:'center',behavior:'smooth'})}
   {const em=$('fEmail').value.trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return fail('Please check your email address, or leave it empty.','fEmail')}
   const payload={token:A.tok||'',hp:$('fHp').value,name,phone,email:$('fEmail').value.trim().slice(0,120),date,time,mode:S.mode,address:needDel?(sv?savedAddr().text:buildAddr()):'',notes:(hasCustom()&&$('fBudget').value.trim()?'Budget: '+$('fBudget').value.trim().slice(0,30)+'. ':'')+notes,photos:S.cakes.length?S.photos:[],
-    items:itemsPayload(),split:sp,coupon:S.coupon?S.coupon.code:'',clientTotal:Math.round(t.tot)};
+    items:itemsPayload(),split:sp,coupon:S.coupon?S.coupon.code:'',clientTotal:Math.round(t.tot),offers:!!$('fOff').checked};
   const btn=$('submit');btn.disabled=true;btn.textContent='Sending…';
   const trip=S.mode==='Delivery'?'Delivery: ':'Pickup: ',trip2=sp&&sp.mode==='Delivery'?'Delivery: ':'Pickup: ';
   const when=sp?'Cakes – '+trip+fmtDate(date)+', '+time+'\nOther bakes – '+trip2+fmtDate(sp.date)+', '+sp.time:trip+fmtDate(date)+', '+time;
@@ -1857,7 +1858,7 @@ $('submit').onclick=async()=>{
     if(API_URL.startsWith('__')||API_URL.includes('PASTE')){await new Promise(x=>setTimeout(x,700));r={ok:true,id:'DEMO-0001',total:t.tot,subtotal:t.sub,discount:t.disc,discNote:t.dnote}}
     else{payload.ts=await tsToken(6000);const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});tsUsed();r=await res.json()}
     if(!r.ok){if(r.error==='signup'||r.error==='auth'){setTok('');A.profile=null;accBtn();err.textContent='Please sign up (or sign in) to place your order. Your cart is saved.';openAcct();return}const e=new Error(r.error||'failed');e.server=!!r.error;throw e}
-    if(A.tok){A.orders=null;loadMe()}
+    $('fOff').checked=false;if(A.tok){A.orders=null;loadMe()}
     showDone(r.id,t,when,name,r.total,r.discount,r.discNote,r.subtotal,r.coupon);
     cardSend(r,t,when,name,r.total);
   }catch(ex){
