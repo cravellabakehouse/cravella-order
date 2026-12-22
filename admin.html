@@ -3133,7 +3133,9 @@ const WMS=[
   ['follow','Follow up','cravella_followup',['n'],'M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z'],
   ['cancel','Order cancelled','cravella_order_cancelled',['n','id','why'],'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0M9 9l6 6M15 9l-6 6']
 ].map(([k,name,tpl,f,ic])=>({k,name,tpl,f,ic}));
-const WPR=[['plum','Christmas plum cakes','offer-plum.jpg'],['muffins','Muffins',''],['cupcakes','Cupcakes',''],['brownies','Brownies',''],['cookies','Cookies','']].map(([k,name,img])=>({k,name,img,tpl:'cravella_offer_'+k}));
+/* re = which menu photos belong to this offer; the newest one saved in admin is always used */
+const WPR=[['plum','Christmas plum cakes',/^plumorange$/,'offer-plum.jpg'],['muffins','Muffins',/^muf\d/],['cupcakes','Cupcakes',/^cup\d/],['brownies','Brownies',/^(brn|bld)\d/],['cookies','Cookies',/^cok\d/]].map(([k,name,re,img])=>({k,name,re,img,tpl:'cravella_offer_'+k}));
+async function wPhotos(){const m=await fetch(API_URL+'?mp=_map',{cache:'no-store'}).then(r=>r.json());if(m&&typeof m==='object')D.ph=m;return D.ph}
 const WAU=[['all','Everyone who said yes'],['any','Ordered anything'],['cake','Cakes'],['muffin','Muffins'],['cupcake','Cupcakes'],['brownie','Brownies'],['cookie','Cookies']];
 const wTp=n=>((D.wTpl&&D.wTpl.list)||[]).find(t=>t.name===n);
 const wFill=(b,p)=>String(b||'').replace(/\{\{(\d+)\}\}/g,(_,i)=>p[i-1]===undefined?'…':p[i-1]);
@@ -3190,7 +3192,7 @@ function waOffHtml(){const pg=WS.op;
   <div class="wz-c wz-l"><button data-wzp="people"><span><b>People who get offers</b><small>${D.wOpt?D.wOpt.yes+' said yes':'…'}</small></span><span>›</span></button></div>
   ${D.wAds&&D.wAds.list.length?`<div class="wz-c wz-l"><b>Sent before</b>${D.wAds.list.slice(0,5).map(c=>`<div><span>${esc(wNice(c.tpl))}<small>${esc(tAgo(c.t))}</small></span><b>${c.sent} sent${c.failed?', '+c.failed+' failed':''}</b></div>`).join('')}</div>`:''}`}
 const wOfTxt=n=>'Hi '+n+', '+((WS.ot||'').trim()||'…')+' Reply STOP to opt out.';
-const wOfImg=p=>'https://order.cravellabakehouse.com/'+(p&&p.img||'og-image.png');
+const wOfImg=p=>{const m=D.ph||{},k=p?Object.keys(m).filter(x=>p.re.test(x)&&Number(m[x])).sort((a,b)=>m[b]-m[a])[0]:'';return k?String(API_URL).replace(/\/?$/,'/')+'?mp='+k+'&v='+m[k]:'https://order.cravellabakehouse.com/'+(p&&p.img||'og-image.png')};
 const wMe=()=>WS.me!==undefined?WS.me:(ST('cb_wa_me')||'');
 /* settings */
 const WPG={auto:['Automatic messages','Turn each one on or off'],staff:['Order alerts','Who hears about new orders'],bal:['Balance',''],adv:['Advanced','Things you rarely need']};
@@ -3212,7 +3214,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-wz],
   const d=t.dataset,go=()=>{render();scrollTo(0,0)},re=()=>{const y=scrollY;render();scrollTo(0,y)},say=x=>{const m=$('wzMsg');if(m)m.textContent=x;else toast(x)};
   if(d.wzm){WS.m=d.wzm;WS.sent='';WS.why='';WS.mn=null;WS.mo='';WS.mq='';if(WS.sendTo){const L=wOrdFor(WS.sendTo),m=WMS.find(x=>x.k===d.wzm);if(d.wzm==='cancel'){const o=(D.orders||[]).find(x=>w10(x.phone)===w10(WS.sendTo)&&x.status==='Cancelled');if(o)WS.mo=o.id}else if(L[0])WS.mo=L[0].id;else if(!m.f.includes('id'))WS.mn={n:'',ph:w10(WS.sendTo)};WS.mq=w10(WS.sendTo)}go();waTabLoad();return}
   if(d.wzo){WS.mo=d.wzo;WS.mn=null;re();return}
-  if(d.wzp){WS.op=d.wzp;WS.au='all';WS.sure=0;WS.ad.msg='';if(WS.me===undefined&&!ST('cb_wa_me')&&D.wStf&&D.wStf.list&&D.wStf.list[0])WS.me=D.wStf.list[0].phone;go();return}
+  if(d.wzp){WS.op=d.wzp;WS.au='all';WS.sure=0;WS.ad.msg='';if(WS.me===undefined&&!ST('cb_wa_me')&&D.wStf&&D.wStf.list&&D.wStf.list[0])WS.me=D.wStf.list[0].phone;go();if(WPR.some(p=>p.tpl===d.wzp))wPhotos().then(()=>{if(tab==='wa'&&WS.sub==='ads'&&WS.op===d.wzp&&!WS.ad.busy)re()}).catch(()=>{});return}
   if(d.wza){if(WS.ad.busy)return;WS.au=d.wza;WS.sure=0;re();return}
   if(d.wzg){WS.pg=d.wzg;go();waTabLoad();return}
   if(d.wzrq){WS.rm=d.wzrq;re();return}
@@ -3228,7 +3230,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-wz],
     try{const r=await api({action:'admin_wa_optin_add',text:(n.replace(/[,;\n\t]/g,' ')||'Customer')+', '+p,consent:true});if(r.ok&&r.added){D.wOpt=null;D.wOptF=0;toast('Added');re();waTabLoad();return}say(r.error||'Could not add that number')}catch(_){say('No connection')}t.disabled=false;return}
   if(z==='save'){const o=(WS.ot||'').trim(),nm=(WS.on||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40);if(nm.length<3){say('Give it a short name first.');return}if(o.length<10){say('Write your offer first.');return}if(/\{\{/.test(o)){say('Please remove the {{ }} signs.');return}t.disabled=true;
     try{const r=await api({action:'admin_wa_tpl_create',name:(/^[a-z]/.test(nm)?'':'offer_')+nm+'_'+new Date(Date.now()+198e5).toISOString().slice(2,10).replace(/-/g,''),body:wOfTxt('{{1}}'),cat:'MARKETING'});if(r.ok){WS.ot='';WS.on='';WS.op='';D.wTpl=null;D.wTplF=0;toast('Saved. WhatsApp is checking it');go();waTabLoad();return}say(r.error||'Could not save')}catch(_){say('No connection')}t.disabled=false;return}
-  const tp=wTp(WS.op),P=WPR.find(x=>x.tpl===WS.op);if(!tp||tp.status!=='APPROVED')return;const nb=Math.min(1,waNb(tp.body)),img=tp.head==='IMAGE'?wOfImg(P):'';
+  const tp=wTp(WS.op),P=WPR.find(x=>x.tpl===WS.op);if(!tp||tp.status!=='APPROVED')return;const nb=Math.min(1,waNb(tp.body)),shown=tp.head==='IMAGE'?wOfImg(P):'';let img=shown;
+  if(img&&(z==='test'||z==='offer')){t.disabled=true;try{await wPhotos()}catch(_){t.disabled=false;say('Could not check for the latest photo. Please try again.');return}t.disabled=false;img=wOfImg(P);if(img!==shown){WS.sure=0;WS.ad.msg='The photo was just updated. Check it above, then send.';re();return}}
   if(z==='test'){const p=w10($('wzMe').value);if(p.length!==10){say('Enter your 10-digit number.');return}SS('cb_wa_me',p);WS.me=p;t.disabled=true;try{const r=await api({action:'admin_wa_send_tpl',to:p,tpl:tp.name,lang:tp.lang,params:nb?['Test']:[],img});say(r.ok?'Test sent to you ✓':(r.error||'Could not send'))}catch(_){say('No connection')}t.disabled=false;return}
   if(z==='offer'){const a=WS.ad,to=wAud(WS.au||'all').to;if(a.busy||!to.length)return;a.busy=1;a.msg='Sending…';WS.sure=0;re();let cid='';
     try{for(let i=0;i<40;i++){const r=await api({action:'admin_wa_broadcast',tpl:tp.name,lang:tp.lang,nparams:nb,params:[],cid,phones:to,img});if(!r.ok){a.msg=r.error||'Stopped';break}cid=r.cid;a.msg=r.sent+' sent'+(r.failed?', '+r.failed+' failed':'')+(r.remaining?', '+r.remaining+' left…':' ✓ Done');say(a.msg);if(!r.remaining)break}}catch(_){a.msg='Connection lost. Check "Sent before" on the Offers page before sending again.'}
