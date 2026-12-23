@@ -397,6 +397,7 @@ body{background:#fff}
 .tabs{background:#fffbbe}
 
 /* ---------- festive theme (Diwali) ---------- */
+body.fest .banner:empty{display:none!important}
 body.fest{--bg:#fff6e0;--card:#fffdf6;--ink:#3b0d0d;--mut:#8a5a3a;--line:#f0d9a8;--acc:#c1272d;background:#fff6e0}
 body.fest .banner{display:block!important;background:linear-gradient(90deg,#f5b83d,#ffe08a,#f5b83d)!important;color:#3b0d0d!important;font-weight:800;text-align:center;padding:8px;border-bottom:0!important;letter-spacing:.3px}
 body.fest .tabs{background:#2a0f4f!important;border-bottom:2px solid #f5b83d!important}
@@ -1238,7 +1239,7 @@ function applyOrder(){const ord=(CFG&&CFG.order)||[],rk={};ord.forEach((id,i)=>r
     MENU[k].length=0;MENU[k].push(...a)})}
 
 /* ---------- festive theme ---------- */
-const FEST=true,FEST_MSG='🎆 Shubh Deepavali! Spend ₹1,000+ and get 5% off your next order 🪔';
+const FEST=true,FEST_MSG=''/* Diwali line removed 23 Dec 2026; the strip stays hidden unless a message is set in admin */;
 function festBurst(cx,cy,r,col){let o='<g stroke="'+col+'" stroke-width="2" stroke-linecap="round">';for(let k=0;k<16;k++){const a=k*Math.PI/8,c=Math.cos(a),s=Math.sin(a);o+='<line x1="'+(cx+r*.35*c).toFixed(1)+'" y1="'+(cy+r*.35*s).toFixed(1)+'" x2="'+(cx+r*c).toFixed(1)+'" y2="'+(cy+r*s).toFixed(1)+'"/><circle cx="'+(cx+r*1.18*c).toFixed(1)+'" cy="'+(cy+r*1.18*s).toFixed(1)+'" r="1.8" fill="'+col+'" stroke="none"/>'}return o+'<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="#fff" stroke="none"/></g>'}
 const TH={
  diwali:{msg:FEST_MSG,L:["#ff4d4d","#ffd23f","#3ddc97","#4da3ff","#ff7ad9","#ffa94d"],wire:'#7a5a2a',fall:['✨','🪔','✦'],fw:1,P:['🪔','🎇','✨']},
