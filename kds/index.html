@@ -152,7 +152,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const ST=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
 const SS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const KDSV='5';
+const KDSV='6';
 let tok=ST('cb_admin_tok')||'',orders=[],baking=new Set(),skew=0,range='today',mcol='tobake',known=null,busy=0,pollT=0,soundOn=ST('cb_kds_sound')!=='0',actx=null,localBake=false,errMsg='';
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
 async function api(p){const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:tok},p))});return res.json()}
@@ -206,7 +206,7 @@ async function load(first){
   render();
  }catch(_){errMsg='No connection. Retrying…';render()}finally{busy=0}
 }
-async function start(){$('login').classList.add('hide');$('app').classList.remove('hide');setSound();await load(true);clearInterval(pollT);pollT=setInterval(()=>load(),5000)}
+async function start(){$('login').classList.add('hide');$('app').classList.remove('hide');setSound();await load(true);clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)load()},20000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tok)load()});
 $('ref').onclick=()=>load();
 
