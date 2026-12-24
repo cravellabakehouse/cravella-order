@@ -38,5 +38,6 @@
 {"id":"cok2","kind":"cookie","name":"Checker Board","desc":"Classic two-tone vanilla and chocolate checkerboard cookies.","price":"₹400 per 250 g + taxes"},
 {"id":"cok5","kind":"cookie","name":"Butter","desc":"Classic melt-in-the-mouth butter cookies.","price":"₹350 per 250 g + taxes"},
 {"id":"cok3","kind":"cookie","name":"Digestive (Atta & Jaggery)","desc":"Wholesome digestive-style cookies made with atta and jaggery.","price":"₹350 per 250 g + taxes"},
-{"id":"cok0","kind":"cookie","name":"Coffee Bean","desc":"Crisp-edged cookies with a bold coffee flavour.","price":"₹350 per 250 g + taxes"}
+{"id":"cok0","kind":"cookie","name":"Coffee Bean","desc":"Crisp-edged cookies with a bold coffee flavour.","price":"₹350 per 250 g + taxes"},
+{"id":"tuttifrutti","kind":"cake","name":"Tutti Frutti Cake","desc":"Soft tea time cake loaded with colourful tutti frutti","price":"From ₹300 + taxes (250 g)"}
 ]
