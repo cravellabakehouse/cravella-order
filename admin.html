@@ -2374,6 +2374,7 @@ const WC_PULL=`(function(){
  const bro=[...MENU.brownies,...(MENU.blondies||[])].filter(d=>!del(d.id));
  const cc=MENU.cakes.find(x=>x.custom);
  const th=GAL.filter(g=>g&&(g.u||g.id)).slice(0,6).map(g=>({n:g.cap||'Theme cake',s:'',p:'',off:false,i:{u:g.u?new URL(g.u,location.href).href:galUrl(g),m:'c'},e:'\ud83c\udf82'}));
+ const gst=typeof taxTag==='function'?taxTag():'';
  return JSON.stringify([
   {id:'card_choc',title:'Chocolate cakes',note:note(choc),tiles:choc.map(ct)},
   {id:'card_fruit',title:'Berry, fruit & festive cakes',note:note(rest),tiles:rest.map(ct)},
@@ -2382,7 +2383,7 @@ const WC_PULL=`(function(){
   {id:'card_brownies',title:'Brownies & blondies',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:bro.map(d=>T(d,'from '+inr(inc(d.box)),'Box of '+d.size))},
   {id:'card_cookies',title:'Cookies',note:"Eggless \\u00b7 per 250 g \\u00b7 1 day's notice",tiles:MENU.cookies.filter(d=>!del(d.id)).map(d=>T(d,'from '+inr(inc(d.rate)),'per 250 g'))},
   {id:'card_theme',title:'Custom & theme cakes',note:"Eggless \\u00b7 2 days' notice \\u00b7 minimum 1 kg",head:cc?'From '+inr(inc(cc.creams[0].prices[0]))+' per kg':'',tiles:th}
- ])})()`;
+ ].map(c=>Object.assign(c,{gst})))})()`;
 function wcSite(){return new Promise((ok,no)=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-9999px;top:0;width:420px;height:800px;border:0;visibility:hidden';let n=0;const t=setInterval(()=>{n++;let r=false;try{r=!!f.contentWindow.CB_CFG_READY}catch(_){}if(r){clearInterval(t);ok(f)}else if(n>80){clearInterval(t);f.remove();no(new Error('The website menu did not load. Please try again.'))}},250);f.src='index.html?sp=1&wc='+Date.now();document.body.appendChild(f)})}
 function wcImg(u){return new Promise(ok=>{if(!u)return ok(null);const i=new Image();if(!/^data:/.test(u))i.crossOrigin='anonymous';const t=setTimeout(()=>ok(null),15000);i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u})}
 function wcRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -2391,7 +2392,7 @@ function wcFit(c,t,w,sz,wt){let s=sz;for(;s>20;s-=1){c.font=wt+' '+s+'px "Hanken
 async function wcDraw(cd){
   const W=900,M=30,G=24,TW=(W-2*M-G)/2,IH=270,F='"Hanken Grotesk",system-ui,Arial,sans-serif';
   const ims=await Promise.all(cd.tiles.map(t=>wcImg(t.i&&t.i.u)));const m0=document.createElement('canvas').getContext('2d');m0.font='500 22px '+F;const SL=Math.max(1,...cd.tiles.map(t=>wcWrap(m0,t.s,TW-36,2).length)),NP=cd.tiles.every(t=>!t.p&&!t.s),OP=Math.max(0,...cd.tiles.map(t=>(t.o||[]).length)),BS=IH+80+(SL-1)*28,TH=NP?IH+72:(OP?BS+10+34+OP*48+14:BS+66);
-  const HD=150,top=HD+(cd.head?170:130),rows=Math.ceil(cd.tiles.length/2),H=top+rows*(TH+G)+60+90;
+  const HD=150,top=HD+(cd.head?180:130)+(cd.gst?(cd.head?42:40):0),rows=Math.ceil(cd.tiles.length/2),H=top+rows*(TH+G)+60+90;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   c.fillStyle='#fffaf0';c.fillRect(0,0,W,H);
   c.fillStyle='#fff6b8';c.fillRect(0,0,W,HD);
@@ -2400,6 +2401,7 @@ async function wcDraw(cd){
   c.fillStyle='#b5532b';c.font='800 58px '+F;c.fillText(wcFit(c,cd.title,W-2*M,58,'800'),M,HD+66);
   c.fillStyle='#6b5a4b';c.font='500 24px '+F;c.fillText(wcFit(c,cd.note,W-2*M,24,'500'),M,HD+104);
   if(cd.head){c.fillStyle='#b5532b';c.font='800 40px '+F;c.fillText(wcFit(c,cd.head,W-2*M,40,'800'),M,HD+156)}
+  if(cd.gst){c.fillStyle='#3b2416';c.font='700 25px '+F;c.fillText((cd.head?'':'All prices ')+(cd.head?cd.gst:cd.gst.replace(/^I/,'i')),M,HD+(cd.head?194:142))}
   cd.tiles.forEach((t,k)=>{const x=M+(k%2)*(TW+G),y=top+Math.floor(k/2)*(TH+G);
     c.save();c.shadowColor='rgba(59,36,22,.16)';c.shadowBlur=14;c.shadowOffsetY=3;c.fillStyle='#fff';wcRR(c,x,y,TW,TH,22);c.fill();c.restore();
     c.save();wcRR(c,x,y,TW,IH,22);c.clip();c.fillRect(x,y,TW,IH);
