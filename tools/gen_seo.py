@@ -3,6 +3,7 @@
 Makes: about/index.html and policy/index.html (from the same text the app shows), sitemap.xml, robots.txt,
 and the plain-text menu list inside index.html (between the SEOMENU markers; the app replaces it as soon as it loads)."""
 import html, json, os, re, subprocess, sys
+from gstutil import with_gst
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://order.cravellabakehouse.com'
 e = html.escape
@@ -62,7 +63,7 @@ for k, label in groups:
     if not li: continue
     parts.append('<h3>%s</h3><ul>' % label)
     for it in li:
-        parts.append('<li><a href="/p/%s/">%s</a>: %s</li>' % (it['id'], e(title(it)), e(it['price'])))
+        parts.append('<li><a href="/p/%s/">%s</a>: %s</li>' % (it['id'], e(title(it)), e(re.sub(r'including [\d.]+% GST', 'incl. GST', with_gst(it['price'])[1]))))
     parts.append('</ul>')
 parts.append('<p><a href="/about/">About us</a> · <a href="/policy/">Our policy</a></p></section>')
 block = '<!--SEOMENU-->' + ''.join(parts) + '<!--/SEOMENU-->'

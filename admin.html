@@ -2370,18 +2370,18 @@ const WC_PULL=`(function(){
  const cakes=MENU.cakes.filter(c=>!c.custom&&!del(c.id));
  const note=a=>"Eggless \\u00b7 min 500 g"+(()=>{const o={};a.forEach(c=>{const w=(c.weights||MENU.weights)[0];if(w<0.5)o[/plum/i.test(c.name)?'plum':c.name.replace(/ Cake$/,'')]=kgLabel(w)});return Object.keys(o).map(k=>', '+k+' '+o[k]).join('')})()+" \\u00b7 1 day's notice"+a.filter(c=>c.lead>24).map(c=>' \\u00b7 '+c.name+': '+Math.round(c.lead/24)+' days').join('');
  const choc=cakes.filter(c=>/^chocolate/i.test(c.group)),rest=cakes.filter(c=>!/^chocolate/i.test(c.group));
- const ct=c=>{const t=T(c,cakeFrom(c),c.desc||'');if(c.weights&&c.creams.length<2){t.p='';t.c='Sizes';t.o=c.weights.map((w,i)=>({l:kgLabel(w),p:isOff(c.id)?'':inr(c.creams[0].prices[i])+' + taxes'}))}else if(c.creams.length>1){t.p='';t.c='Frosting choice \\u00b7 '+kgLabel((c.weights||MENU.weights)[0]);t.o=c.creams.map(x=>({l:x.label,p:isOff(c.id)?'':inr(x.prices[0])+' + taxes'}))}return t};
+ const ct=c=>{const t=T(c,cakeFrom(c),c.desc||'');if(c.weights&&c.creams.length<2){t.p='';t.c='Sizes';t.o=c.weights.map((w,i)=>({l:kgLabel(w),p:isOff(c.id)?'':inr(inc(c.creams[0].prices[i]))}))}else if(c.creams.length>1){t.p='';t.c='Frosting choice \\u00b7 '+kgLabel((c.weights||MENU.weights)[0]);t.o=c.creams.map(x=>({l:x.label,p:isOff(c.id)?'':inr(inc(x.prices[0]))}))}return t};
  const bro=[...MENU.brownies,...(MENU.blondies||[])].filter(d=>!del(d.id));
  const cc=MENU.cakes.find(x=>x.custom);
  const th=GAL.filter(g=>g&&(g.u||g.id)).slice(0,6).map(g=>({n:g.cap||'Theme cake',s:'',p:'',off:false,i:{u:g.u?new URL(g.u,location.href).href:galUrl(g),m:'c'},e:'\ud83c\udf82'}));
  return JSON.stringify([
   {id:'card_choc',title:'Chocolate cakes',note:note(choc),tiles:choc.map(ct)},
   {id:'card_fruit',title:'Berry, fruit & festive cakes',note:note(rest),tiles:rest.map(ct)},
-  {id:'card_cupcakes',title:'Cupcakes',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:pcTop(MENU.cupcakes).filter(d=>!del(d.id)).map(d=>{const vs=pcVars(d),t=T(d,'from '+inr(Math.min(...vs.map(x=>x.box)))+' + taxes','Box of '+d.size);if(vs.length>1){t.p='';t.c='Frosting choice';t.o=vs.map(x=>({l:x.fl||x.name,p:isOff(x.id)?'':inr(x.box)+' + taxes'}))}return t})},
-  {id:'card_muffins',title:'Muffins',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:MENU.muffins.filter(d=>!del(d.id)).map(d=>T(d,'from '+inr(d.box)+' + taxes',inr(d.rate)+' each'))},
-  {id:'card_brownies',title:'Brownies & blondies',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:bro.map(d=>T(d,'from '+inr(d.box)+' + taxes','Box of '+d.size))},
-  {id:'card_cookies',title:'Cookies',note:"Eggless \\u00b7 per 250 g \\u00b7 1 day's notice",tiles:MENU.cookies.filter(d=>!del(d.id)).map(d=>T(d,'from '+inr(d.rate)+' + taxes','per 250 g'))},
-  {id:'card_theme',title:'Custom & theme cakes',note:"Eggless \\u00b7 2 days' notice \\u00b7 minimum 1 kg",head:cc?'From '+inr(cc.creams[0].prices[0])+' per kg + taxes':'',tiles:th}
+  {id:'card_cupcakes',title:'Cupcakes',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:pcTop(MENU.cupcakes).filter(d=>!del(d.id)).map(d=>{const vs=pcVars(d),t=T(d,'from '+inr(inc(Math.min(...vs.map(x=>x.box)))),'Box of '+d.size);if(vs.length>1){t.p='';t.c='Frosting choice';t.o=vs.map(x=>({l:x.fl||x.name,p:isOff(x.id)?'':inr(inc(x.box))}))}return t})},
+  {id:'card_muffins',title:'Muffins',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:MENU.muffins.filter(d=>!del(d.id)).map(d=>T(d,'from '+inr(inc(d.box)),inr(inc(d.rate))+' each'))},
+  {id:'card_brownies',title:'Brownies & blondies',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:bro.map(d=>T(d,'from '+inr(inc(d.box)),'Box of '+d.size))},
+  {id:'card_cookies',title:'Cookies',note:"Eggless \\u00b7 per 250 g \\u00b7 1 day's notice",tiles:MENU.cookies.filter(d=>!del(d.id)).map(d=>T(d,'from '+inr(inc(d.rate)),'per 250 g'))},
+  {id:'card_theme',title:'Custom & theme cakes',note:"Eggless \\u00b7 2 days' notice \\u00b7 minimum 1 kg",head:cc?'From '+inr(inc(cc.creams[0].prices[0]))+' per kg':'',tiles:th}
  ])})()`;
 function wcSite(){return new Promise((ok,no)=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-9999px;top:0;width:420px;height:800px;border:0;visibility:hidden';let n=0;const t=setInterval(()=>{n++;let r=false;try{r=!!f.contentWindow.CB_CFG_READY}catch(_){}if(r){clearInterval(t);ok(f)}else if(n>80){clearInterval(t);f.remove();no(new Error('The website menu did not load. Please try again.'))}},250);f.src='index.html?sp=1&wc='+Date.now();document.body.appendChild(f)})}
 function wcImg(u){return new Promise(ok=>{if(!u)return ok(null);const i=new Image();if(!/^data:/.test(u))i.crossOrigin='anonymous';const t=setTimeout(()=>ok(null),15000);i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u})}

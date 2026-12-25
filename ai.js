@@ -16,16 +16,16 @@
     try { var T = (typeof TIERS === 'function' ? TIERS() : (M.discount && M.discount.tiers) || []); if (T.length) L.push('DISCOUNTS: ' + T.map(function(t){ return t[1] + '% off orders above ' + rs(t[0]-1); }).join('; ') + '.'); } catch(_){}
     L.push('CAKE SIZES AND PRICES (price for 0.5 kg / 1 kg / 1.5 kg / 2 kg; bigger than 2 kg is possible, priced on request):');
     M.cakes.filter(function(c){ return !c.custom; }).forEach(function(c){
-      var ws = c.weights || M.weights, cr = c.creams.map(function(x){ return (x.label ? x.label + ': ' : '') + ws.map(function(w,i){ return kl(w) + ' ' + rs(x.prices[i]); }).join(', '); });
+      var ws = c.weights || M.weights, cr = c.creams.map(function(x){ return (x.label ? x.label + ': ' : '') + ws.map(function(w,i){ return kl(w) + ' ' + rs(inc(x.prices[i])); }).join(', '); });
       L.push('- ' + c.name + ' (' + c.group + ', ' + c.desc + ')' + (off(c.id) ? ' SOLD OUT' : '') + ' — ' + cr.join(' | '));
     });
     var cu = M.cakes.filter(function(c){ return c.custom; })[0];
-    if (cu) L.push('CUSTOM / THEME CAKES: from ' + rs(cu.creams[0].prices[0]) + ' per kg (1 kg ' + rs(cu.creams[0].prices[0]) + ', 1.5 kg ' + rs(cu.creams[0].prices[1]) + ', 2 kg ' + rs(cu.creams[0].prices[2]) + '). Customer uploads a reference photo and budget at checkout; we confirm the design and final price on WhatsApp. 2 days notice.');
+    if (cu) L.push('CUSTOM / THEME CAKES: from ' + rs(inc(cu.creams[0].prices[0])) + ' per kg (1 kg ' + rs(inc(cu.creams[0].prices[0])) + ', 1.5 kg ' + rs(inc(cu.creams[0].prices[1])) + ', 2 kg ' + rs(inc(cu.creams[0].prices[2])) + '). Customer uploads a reference photo and budget at checkout; we confirm the design and final price on WhatsApp. 2 days notice.');
     [['Cupcakes', M.cupcakes], ['Muffins', M.muffins], ['Brownies', M.brownies], ['Blondies', M.blondies]].forEach(function(g){
       if (!g[1] || !g[1].length) return;
-      L.push(g[0].toUpperCase() + ' (sold in boxes): ' + g[1].map(function(d){ return d.name + (off(d.id) ? ' SOLD OUT' : '') + ' — box of ' + d.size + ' ' + rs(d.box); }).join('; '));
+      L.push(g[0].toUpperCase() + ' (sold in boxes): ' + g[1].map(function(d){ return d.name + (off(d.id) ? ' SOLD OUT' : '') + ' — box of ' + d.size + ' ' + rs(inc(d.box)); }).join('; '));
     });
-    if (M.cookies && M.cookies.length) L.push('COOKIES (by weight, price per 250 g): ' + M.cookies.map(function(d){ return d.name + (off(d.id) ? ' SOLD OUT' : '') + ' ' + rs(d.rate); }).join('; '));
+    if (M.cookies && M.cookies.length) L.push('COOKIES (by weight, price per 250 g): ' + M.cookies.map(function(d){ return d.name + (off(d.id) ? ' SOLD OUT' : '') + ' ' + rs(inc(d.rate)); }).join('; '));
     try { if (typeof POLICY !== 'undefined') POLICY.slice(1).forEach(function(p){ L.push(p[0].toUpperCase() + ': ' + p[2].join(' ')); }); } catch(_){}
     try { if (typeof CFG !== 'undefined' && CFG.closed && CFG.closed.length) L.push('CLOSED ON: ' + CFG.closed.join(', ') + '.'); } catch(_){}
     try { if (document.body.classList.contains('brk')) L.push('IMPORTANT: the bakery is on a break right now and is not taking orders.'); } catch(_){}
