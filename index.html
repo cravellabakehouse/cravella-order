@@ -749,7 +749,7 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
   <div class="line dsc" id="revDiscRow" style="display:none"><span id="revDiscL"></span><b id="revDisc"></b></div>
   <div class="line" id="revDelRow" style="color:var(--mut)"><span>Delivery</span><b class="dlvh">Booked via Porter · you pay the courier</b></div>
   <div class="line"><span class="tot" id="revTotL">Estimated total</span><span class="tot" id="revTot"></span></div>
-  <div class="hint" id="revHint" style="display:none;color:var(--ok);font-weight:600"></div>
+  <div class="hint" id="revHint" style="display:none;color:var(--ok);font-weight:800"></div>
   <div class="hint" id="revFest" style="display:none;font-weight:600;color:var(--ok)"></div>
   <div class="hint" id="revAdv" style="display:none;font-weight:600"></div>
   <div id="cpnBox" style="display:none"><div class="cpn"><input class="i" id="cpnIn" placeholder="Coupon code" maxlength="30" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="add sm" id="cpnGo" type="button">Apply</button></div><div class="cmsg" id="cpnMsg"></div></div>
@@ -1715,7 +1715,7 @@ function renderReview(){saveCart();
   const ad=advText(t);$('revAdv').style.display=ad?'block':'none';$('revAdv').textContent=ad;
   if(!hasCustom()&&S.photos.length){S.photos=[];renderThumbs()}$('photoBox').style.display=hasCustom()?'block':'none';
   $('budgetBox').style.display=hasCustom()?'block':'none';$('photoLbl').textContent='Reference photo (required for theme cake)';
-  const nx=t.sub-t.gf>0?nextTier(t.sub-t.gf):null,hn=$('revHint');hn.style.display=nx?'block':'none';if(nx)hn.textContent='Add '+inr(inc(nx.from)-inc(t.sub-t.gf))+' more to get a '+nx.pct+'% discount.';
+  const nx=t.sub-t.gf>0?nextTier(t.sub-t.gf):null,hn=$('revHint');hn.style.display=nx?'block':'none';if(nx)hn.textContent='Add '+inr(inc(nx.from)-inc(t.sub-t.gf))+' more to get '+(/^(8|11|18)/.test(nx.pct)?'an ':'a ')+nx.pct+'% discount on the total.';
   $('cpnBox').style.display=(DC.coupons||FESTO())?'block':'none';
   const fe=FESTO(),fh=$('revFest');fh.style.display=fe&&fe.live&&t.sub>=fe.min?'block':'none';if(fe)fh.textContent='🎁 This order earns you a '+fe.pct+'% coupon for your next order. You will get the code after you place it.';
   if(S.coupon&&!t.dused&&t.disc)setCpn('Coupon '+S.coupon.code+' is saved, but your automatic discount is better.','ok');
