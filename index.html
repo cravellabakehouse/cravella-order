@@ -891,7 +891,8 @@ const totals=()=>{const L=lines(),sub=L.reduce((a,l)=>a+l.amount,0),gf=L.reduce(
 function GSTR(){try{const g=CFG&&CFG.gst;return g?(g.on?(+g.rate||5):0):5}catch(_){return 5}}
 /* Every price a customer sees goes through inc(): menu price + GST, whole rupees, same rounding as the server. MENU keeps the menu (before-GST) prices. */
 const inc=n=>{const r=GSTR();n=+n||0;return r?n+Math.round(n*r/100):n};
-const taxTag=()=>GSTR()?'incl. GST':'';
+const taxTag=()=>GSTR()?'Incl. of '+GSTR()+'% GST':'';
+const taxLine=()=>GSTR()?`<div class="d" style="font-size:12px">${taxTag()}</div>`:'';
 /* Cart lines including GST. Rounded on the running total, so the lines always add up to the amount the server charges. */
 function incLines(L){let a=0,p=0;L.forEach(l=>{a+=l.amount;const q=inc(a);l.show=q-p;p=q});return L}
 const hasCustom=()=>S.cakes.some(l=>{const c=findCake(l.id);return c&&c.custom});
@@ -989,7 +990,7 @@ function cakeCard(c){
   ${c.noguide?'':`<button type="button" class="sgb" data-sg aria-label="Cake Serving Guide"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16.5c2 1.4 3 1.4 5 0s3-1.4 5 0 3 1.2 4 .3M12 12V9M12 5.2c.7.9.7 1.9 0 2.6-.7-.7-.7-1.7 0-2.6z"/></svg>Cake Serving Guide</button>`}
   ${other?`<div class="kg"><span>Weight</span><div class="step"><button data-kgm>−</button><span>${kgLabel(s.kg)}</span><button class="p" data-kgp>+</button></div></div>`:''}
   ${inCart(c)}
-  <div class="row"><div class="pr">${ready?inr(inc(p.amount)):'Choose '+miss}<small>${ready?(taxTag()?taxTag()+' · ':'')+(p.amount?per100(inc(p.amount),kg)+' · ':'')+(p.exact?'as per menu':(c.custom?'starting price · final after design':'estimate · we\'ll confirm')):'to see the price'}</small></div><button class="add${ready?'':' off'}" data-add>Add</button></div></div>`;
+  <div class="row"><div class="pr">${ready?inr(inc(p.amount)):'Choose '+miss}<small>${ready?(taxTag()?taxTag()+'<br>':'')+(p.amount?per100(inc(p.amount),kg)+' · ':'')+(p.exact?'as per menu':(c.custom?'starting price · final after design':'estimate · we\'ll confirm')):'to see the price'}</small></div><button class="add${ready?'':' off'}" data-add>Add</button></div></div>`;
 }
 function ctlHtml(id,pn,q,lab){
   return `<div class="ctl"><div class="step pend"><button data-pm aria-label="Less">−</button><span>${lab}</span><button class="p" data-pp aria-label="More">+</button></div><button class="add" data-padd>Add</button></div>`;
@@ -1004,7 +1005,7 @@ function pcCard(d,unit){
   const min=Math.min(...vs.map(x=>x.box));
   const price=ready?inr(inc(v.box)):(multi?'from '+inr(inc(min)):inr(inc(d.box)));
   const off=ready?isOff(v.id):isOff(d.id);
-  return `<div class="card pcx" data-pc="${d.id}"><div class="pcx-in"><div class="pcx-top">${thumbHtml(d,0,1)}<div class="pcx-tx"><div class="t">${esc(d.name)}</div><div class="d">Box of ${d.size} · <b class="pxp">${price}</b></div>${pxd(d)}</div></div>${unit==='muffins'&&window.flvHtml?flvHtml(d.id):''}
+  return `<div class="card pcx" data-pc="${d.id}"><div class="pcx-in"><div class="pcx-top">${thumbHtml(d,0,1)}<div class="pcx-tx"><div class="t">${esc(d.name)}</div><div class="d">Box of ${d.size} · <b class="pxp">${price}</b></div>${taxLine()}${pxd(d)}</div></div>${unit==='muffins'&&window.flvHtml?flvHtml(d.id):''}
   ${multi?`<div class="d" style="font-weight:700;margin:10px 0 4px;width:100%">Choice of Frosting</div><div class="chips fr fx" style="width:100%">${vs.map(x=>`<button class="chip cr ${x.id===sid?'on':''}${isOff(x.id)?' dis':''}" data-fr="${x.id}">${esc(x.fl)}<b>${inr(inc(x.box))}</b></button>`).join('')}</div>`:''}
   ${inord}
   ${off?'<span class="soldout">Sold out</span>':(multi&&!ready?'<div class="row" style="width:100%;align-items:center;justify-content:space-between;gap:10px"><div class="pr" style="color:#b3302e">Choose a frosting<small>to see the price</small></div><div class="ctl"><div class="step pend"><button data-pm aria-label="Less">−</button><span>0</span><button class="p" data-pp aria-label="More">+</button></div><button class="add off" data-padd>Add</button></div></div>':ctlHtml(v?v.id:d.id,'pc',pe,pe))}</div>
@@ -1012,7 +1013,7 @@ function pcCard(d,unit){
 }
 function cookieCard(d){
   const g=S.cookie[d.id]||0,pe=S.pend[d.id]!==undefined?S.pend[d.id]:g;
-  return `<div class="card pcx" data-ck="${d.id}"><div class="pcx-in"><div class="pcx-top">${thumbHtml(d,0,1)}<div class="pcx-tx"><div class="t">${esc(d.name)}</div><div class="d"><b class="pxp">${inr(inc(d.rate))}</b> per 250 g</div>${pxd(d)}${g?`<div class="inord">✓ In your order: ${gLabel(g)} · ${inr(inc(cookieAmount(d,g)))}</div>`:''}</div></div>
+  return `<div class="card pcx" data-ck="${d.id}"><div class="pcx-in"><div class="pcx-top">${thumbHtml(d,0,1)}<div class="pcx-tx"><div class="t">${esc(d.name)}</div><div class="d"><b class="pxp">${inr(inc(d.rate))}</b> per 250 g</div>${taxLine()}${pxd(d)}${g?`<div class="inord">✓ In your order: ${gLabel(g)} · ${inr(inc(cookieAmount(d,g)))}</div>`:''}</div></div>
   ${isOff(d.id)?'<span class="soldout">Sold out</span>':ctlHtml(d.id,'ck',pe,pe?gLabel(pe):'0')}</div>
   ${pe&&pe!==g?`<div class="row" style="margin-top:6px"><span class="d">${gLabel(pe)}</span><span class="pr" style="font-size:15px">${inr(inc(cookieAmount(d,pe)))}</span></div>`:''}</div>`;
 }
@@ -1074,7 +1075,7 @@ function renderPanel(){
     h+=`<div class="note">Cakes need 1 day's notice. Custom and theme cakes need 2 days. See the Custom cake tab.</div>`;
   }else if(S.tab==='custom'){
     const c=MENU.cakes.find(x=>x.custom);
-    h+=galHtml('Custom theme cakes')+`<div class="sec">Custom / theme cake</div><div class="card"><div class="t">Designed just for you</div><div class="d">Starts from ${inr(inc(c.creams[0].prices[0]))} per kg. Share a reference of your choice and we'll check if it's possible within your budget.</div>
+    h+=galHtml('Custom theme cakes')+`<div class="sec">Custom / theme cake</div><div class="card"><div class="t">Designed just for you</div><div class="d">Starts from ${inr(inc(c.creams[0].prices[0]))} per kg${GSTR()?' ('+taxTag().toLowerCase().replace('gst','GST')+')':''}. Share a reference of your choice and we'll check if it's possible within your budget.</div>
     <ol class="how"><li>Choose a size and tap Add.</li><li>At checkout, upload a sample reference photo of the cake you like and tell us your budget.</li><li>We'll check if it's possible within your budget and discuss the design with you on WhatsApp.</li><li>No whipped cream, no palm oil, no preservatives.</li><li>We use premium quality fondant for decoration.</li></ol>
     <div class="d"><b>2 days' notice</b> needed for custom cakes.</div></div>`+cakeCard(c);
   }else if(S.tab==='cupcakes'){h+=`<div class="sec">Cupcakes</div>`+pcTop(MENU.cupcakes).map(d=>pcCard(d,'cupcakes')).join('')+`<div class="note">Sold by the box of 6. Each + adds one box (6 pieces). Bakes need 1 day's notice.</div>`}
@@ -1709,7 +1710,7 @@ function renderReview(){saveCart();
   $('revLines').innerHTML=t.L.map((l,i)=>`<div class="line" data-i="${i}"><div class="l"><b>${esc(l.name)}</b><small>${esc(l.sub)}</small>${l.p100?`<small>${l.p100}</small>`:''}</div>
    <div style="text-align:right"><b>${inr(l.show)}</b><div class="step" style="margin-top:4px;justify-content:flex-end"><button data-rm>−</button><button class="p" data-ad>+</button></div></div></div>`).join('');
   if(S.coupon&&t.sub<S.coupon.min){setCpn('Coupon '+S.coupon.code+' needs an order of at least '+inr(S.coupon.min)+'.','bad');S.coupon=null;const t2=totals();Object.assign(t,t2)}
-  $('revSubRow').style.display=t.disc?'flex':'none';$('revSub').textContent=inr(t.subI);$('revTotL').textContent=t.gst?'Total (incl. GST)':'Estimated total';$('revTot').textContent=inr(t.tot);
+  $('revSubRow').style.display=t.disc?'flex':'none';$('revSub').textContent=inr(t.subI);$('revTotL').textContent=t.gst?'Total (incl. of '+t.gr+'% GST)':'Estimated total';$('revTot').textContent=inr(t.tot);
   $('revDiscRow').style.display=t.disc?'flex':'none';$('revDiscL').textContent='Discount · '+t.dnote;$('revDisc').textContent='−'+inr(t.discI);
   const ad=advText(t);$('revAdv').style.display=ad?'block':'none';$('revAdv').textContent=ad;
   if(!hasCustom()&&S.photos.length){S.photos=[];renderThumbs()}$('photoBox').style.display=hasCustom()?'block':'none';
@@ -1836,7 +1837,7 @@ $('cpnIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault()
 /* ---------- submit ---------- */
 function cleanPhone(v){let d=String(v).replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);if(d.length===11&&d.startsWith('0'))d=d.slice(1);return d}
 function summaryText(id,t,when,name){
-  return `Hi CRAVELLA BAKE HOUSE, I placed an order request${id?' ('+id+')':''}.\n\n`+t.L.map(l=>`• ${l.name} – ${l.sub} – ${inr(l.show)}`).join('\n')+(t.disc?`\n\nSubtotal: ${inr(t.subI)}\nDiscount (${t.dnote}): −${inr(t.discI)}`:'')+`\n\nEstimated total${t.gst?' (incl. GST)':''}: ${inr(t.tot)}\n${when}\nName: ${name}`;
+  return `Hi CRAVELLA BAKE HOUSE, I placed an order request${id?' ('+id+')':''}.\n\n`+t.L.map(l=>`• ${l.name} – ${l.sub} – ${inr(l.show)}`).join('\n')+(t.disc?`\n\nSubtotal: ${inr(t.subI)}\nDiscount (${t.dnote}): −${inr(t.discI)}`:'')+`\n\nEstimated total${t.gst?' (incl. of '+t.gr+'% GST)':''}: ${inr(t.tot)}\n${when}\nName: ${name}`;
 }
 $('submit').onclick=async()=>{
   const t=totals(),err=$('err');err.textContent='';
@@ -1952,7 +1953,7 @@ function showDone(id,t,when,name,total,disc,dnote,subt,cp){
   $('dLines').innerHTML=t.L.map(l=>`<div class="line"><div class="l">${esc(l.name)}<small>${esc(l.sub)}</small></div><b>${inr(l.show)}</b></div>`).join('');
   disc=disc!=null?disc:t.disc;dnote=dnote||t.dnote;subt=subt!=null?subt:t.sub;
   $('dDiscRow').style.display=disc?'flex':'none';$('dDiscL').textContent='Discount · '+dnote;$('dDisc').textContent='−'+inr(inc(subt)-(total!=null?total:t.tot));
-  $('dWhen').textContent=when;$('dWhen').style.whiteSpace='pre-line';$('dTot').textContent=inr(total!=null?total:t.tot);$('dTotL').textContent=t.gst?'Total including GST':'Estimated total';$('dSubRow').style.display=disc?'flex':'none';$('dSub').textContent=inr(inc(subt));
+  $('dWhen').textContent=when;$('dWhen').style.whiteSpace='pre-line';$('dTot').textContent=inr(total!=null?total:t.tot);$('dTotL').textContent=t.gst?'Total (incl. of '+t.gr+'% GST)':'Estimated total';$('dSubRow').style.display=disc?'flex':'none';$('dSub').textContent=inr(inc(subt));
   $('dWa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(summaryText(id,t,when,name));
   const dc=$('dCpn');if(cp){const q=x=>{const a=x.split('-');return +a[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][a[1]-1]};dc.style.display='block';dc.innerHTML='<div class="gift">🎁 Festive gift for your next order</div><div class="gcode">'+esc(cp.code)+'</div><div>'+cp.pct+'% extra off on your next order of '+inr(cp.min)+' or more. Valid '+q(cp.from)+' to '+q(cp.till)+', with this mobile number. Please screenshot or note this code.</div>'}else dc.style.display='none';
   const adv=advText(t);$('dAdv').style.display=adv?'block':'none';$('dAdv').textContent=adv;
@@ -2023,7 +2024,7 @@ function orderImage(o){
   y+=20;x.fillStyle='#3b2416';x.font='700 32px '+F;whenL.forEach(t=>{x.fillText(t,P,y);y+=42});
   if(o.disc){y+=24;x.font='28px '+F;x.fillStyle='#7a5a44';x.fillText('Subtotal',P,y);x.textAlign='right';x.fillText(inr(inc(o.subt)),W-P,y);x.textAlign='left';
     y+=48;x.fillStyle='#1f7a4d';x.font='700 30px '+F;x.fillText('Discount · '+o.dnote,P,y);x.textAlign='right';x.fillText('−'+inr(inc(o.subt)-o.total),W-P,y);x.textAlign='left';x.fillStyle='#3b2416'}
-  y+=(o.disc?72:30);x.font='700 46px '+F;x.fillText(o.t.gst?'Total (incl. GST)':'Estimated total',P,y);x.textAlign='right';x.fillText(inr(o.total),W-P,y);x.textAlign='center';
+  y+=(o.disc?72:30);x.font='700 46px '+F;x.fillText(o.t.gst?'Total (incl. of '+o.t.gr+'% GST)':'Estimated total',P,y);x.textAlign='right';x.fillText(inr(o.total),W-P,y);x.textAlign='center';
   y+=70;x.fillStyle='#7a5a44';x.font='26px '+F;x.fillText('Eggless · Baked to order · WhatsApp 81477 33224',W/2,y);
   y+=40;x.fillText('FSSAI Lic. No. 21225177003525',W/2,y);
   y+=36;x.fillText('GSTIN: 29AAXFC2412M1ZY',W/2,y);
