@@ -1046,7 +1046,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-fullmenu]'))re
 /* menu pick: show only the cake section or the single item chosen in the phone menu */
 function onlyHtml(){const o=S.only;if(!o)return '';if(o.tab!==S.tab){S.only=null;return ''}
   let title='',cards='',note='';
-  if(o.group){const l=MENU.cakes.filter(c=>!c.custom&&c.group===o.group);title=o.group;if(/plum/i.test(o.group))l.sort((x,y)=>(y.id==='plumrum')-(x.id==='plumrum'));cards=l.map(cakeCard).join('');
+  if(o.group){const l=MENU.cakes.filter(c=>!c.custom&&c.group===o.group);title=gName(o.group);if(/plum/i.test(o.group))l.sort((x,y)=>(y.id==='plumrum')-(x.id==='plumrum'));cards=l.map(cakeCard).join('');
     if(!/plum/i.test(o.group))note="Cakes need 1 day's notice. Custom and theme cakes need 2 days."}
   else{const f=findItem(o.id);if(f){title=f.kind==='ck'?'Cookies · per 250 g':f.unit==='blondies'?'Blondies':(TABS.find(t=>t[0]===S.tab)||[])[1]||'';
     cards=f.kind==='ck'?cookieCard(f.d):pcCard(f.d,f.unit);
@@ -1071,7 +1071,7 @@ function renderPanel(){
   const oh=onlyHtml();if(oh){$('panel').innerHTML=oh;return}
   if(S.tab==='home'){$('panel').innerHTML=homeHtml();return}
   if(S.tab==='cakes'){
-    let g='';MENU.cakes.filter(c=>!c.custom).forEach(c=>{if(c.group!==g){g=c.group;h+=`<div class="sec">${g}</div>`}h+=cakeCard(c)});
+    let g='';MENU.cakes.filter(c=>!c.custom).forEach(c=>{if(c.group!==g){g=c.group;h+=`<div class="sec">${gName(g)}</div>`}h+=cakeCard(c)});
     h+=`<div class="note">Cakes need 1 day's notice. Custom and theme cakes need 2 days. See the Custom cake tab.</div>`;
   }else if(S.tab==='custom'){
     const c=MENU.cakes.find(x=>x.custom);
@@ -1430,7 +1430,9 @@ function siteLoad(){if(PV)return;if(API_URL.startsWith('__')||API_URL.includes('
 let HGAL=[];try{HGAL=JSON.parse(localStorage.getItem('cb_hgal')||'[]')||[]}catch(_){}
 function hgFallback(){return[{fb:1,cap:''}]}
 function hgPrice(g){const T=()=>{const cc=MENU.cakes.find(x=>x.custom);return cc?'from '+inr(inc(cc.creams[0].prices[0]))+'/kg':''};if(g.th)return T();const c=String(g.cap||'').trim().toLowerCase();if(!c)return '';const eq=d=>String(d.name||'').trim().toLowerCase()===c;let d=MENU.cakes.find(x=>!x.custom&&eq(x));if(d)return cakeFrom(d);d=MENU.cupcakes.find(eq);if(d)return 'from '+inr(inc(Math.min(...pcVars(d).map(x=>x.box))));d=MENU.muffins.find(eq);if(d)return 'from '+inr(inc(d.box));d=[...MENU.brownies,...(MENU.blondies||[])].find(eq);if(d)return 'from '+inr(inc(d.box));d=MENU.cookies.find(eq);if(d)return 'from '+inr(inc(d.rate));return /theme/.test(c)?T():''}
-const XMAS_SLIDE=`<div class="hgs hxm hxb" role="region" aria-label="Christmas Plum Cakes, pre-orders open"><div class="xm-in"><small class="xk">THE CHRISTMAS COLLECTION 2026</small><h2>Christmas Plum Cakes</h2><p class="xs"><!--XPRICE--></p><!--XREV--><p class="xn">Available till 14th January 2027</p><div class="xv" data-xv="plumrum" role="button" tabindex="0" aria-label="See the Rum-Soaked Plum Cake"><b>Rum-Soaked Plum Cake</b><span>Rich, matured and full of festive character</span></div><div class="xv" data-xv="plumorange" role="button" tabindex="0" aria-label="See the Classic Orange Plum Cake, alcohol-free"><small>ALCOHOL-FREE</small><b>Classic Orange Plum Cake</b><span>Fruits slow-soaked for a week, crafted with patience and love</span></div><div class="xf"><button type="button" class="xp" data-go="cakes" data-jump="plumorange">PRE-ORDER NOW</button><span class="xe"><i>100% EGGLESS</i><i>NO PRESERVATIVES</i><i>NO PALM OIL</i><i>NO MOLASSES</i></span></div></div></div>`;
+/* section name as customers see it; the stored group name stays the same for the admin and Worker */
+function gName(g){return g==='Christmas plum cakes'?'Plum cakes':g}
+const XMAS_SLIDE=`<div class="hgs hxm hxb" role="region" aria-label="Rich Plum Cakes, pre-orders open"><div class="xm-in"><h2>Rich Plum Cakes</h2><p class="xs"><!--XPRICE--></p><!--XREV--><p class="xn">Available till 14th January 2027</p><div class="xv" data-xv="plumrum" role="button" tabindex="0" aria-label="See the Rum-Soaked Plum Cake"><b>Rum-Soaked Plum Cake</b><span>Rich, matured and full of festive character</span></div><div class="xv" data-xv="plumorange" role="button" tabindex="0" aria-label="See the Classic Orange Plum Cake, alcohol-free"><small>ALCOHOL-FREE</small><b>Classic Orange Plum Cake</b><span>Fruits slow-soaked for a week, crafted with patience and love</span></div><div class="xf"><button type="button" class="xp" data-go="cakes" data-jump="plumorange">PRE-ORDER NOW</button><span class="xe"><i>100% EGGLESS</i><i>NO PRESERVATIVES</i><i>NO PALM OIL</i><i>NO MOLASSES</i></span></div></div></div>`;
 /* banner photo uploaded from admin (stored as "xmasbg"); the built-in photo shows if there is none */
 /* The uploaded banner photo may carry flat padding bands (top/bottom) from the admin crop tool; trim them off so only the picture shows. */
 const XT={u:'',b:''};
@@ -2443,7 +2445,7 @@ setTimeout(q,600);q()})();
   const head=t=>'<button type="button" class="bk" data-hm="main" aria-label="Back to menu">'+ic('back')+'<span>'+esc(t)+'</span></button><hr>';
   function cakes(){const list=groups().filter(g=>!/^custom cakes?$/i.test(g));
     nav.innerHTML=head('Cakes')+row('tab:cakes','All cakes',null,{more:1})
-      +list.map(g=>row('group',g,null,{g:g,more:1})).join('')+row('tab:custom','Custom cakes',null,{more:1});nav.scrollTop=0}
+      +list.map(g=>row('group',gName(g),null,{g:g,more:1})).join('')+row('tab:custom','Custom cakes',null,{more:1});nav.scrollTop=0}
   const itemList=tab=>tab==='cupcakes'?pcTop(MENU.cupcakes).map(d=>[d.id,d.name]):tab==='brownies'?MENU.brownies.map(d=>[d.id,d.name]).concat((MENU.blondies||[]).map(d=>[d.id,d.name+' (blondie)'])):(MENU[tab]||[]).map(d=>[d.id,d.name]);
   function items(tab){const name=(TABS.find(t=>t[0]===tab)||[])[1]||'';
     const list=itemList(tab);
@@ -2472,7 +2474,7 @@ setTimeout(q,600);q()})();
   const ddPick=e=>{const t=e.target.closest('#tabs [data-tab]');return t&&ddKeys.includes(t.dataset.tab)?t:null};
   function ddClose(){if(!dd.classList.contains('on'))return;dd.classList.remove('on');ddFor='';document.querySelectorAll('#tabs [aria-expanded]').forEach(t=>t.setAttribute('aria-expanded','false'))}
   function ddOpen(t){close();ddClose();const k=t.dataset.tab,name=(TABS.find(x=>x[0]===k)||[])[1]||'';const it=(a,label,g)=>'<button type="button" data-dd="'+a+'"'+(g?' data-g="'+esc(g)+'"':'')+'>'+esc(label)+'</button>';
-    dd.innerHTML=it('all','All '+name.toLowerCase())+'<hr>'+(k==='cakes'?groups().filter(g=>!/^custom cakes?$/i.test(g)).map(g=>it('group',g,g)).join('')+it('custom','Custom cakes'):itemList(k).map(x=>it('item',x[1],x[0])).join(''));
+    dd.innerHTML=it('all','All '+name.toLowerCase())+'<hr>'+(k==='cakes'?groups().filter(g=>!/^custom cakes?$/i.test(g)).map(g=>it('group',gName(g),g)).join('')+it('custom','Custom cakes'):itemList(k).map(x=>it('item',x[1],x[0])).join(''));
     const r=t.getBoundingClientRect(),top=r.bottom+8;ddFor=k;dd.classList.add('on');dd.scrollTop=0;dd.style.top=top+'px';dd.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.min(268,innerWidth-16)))+'px';dd.style.width=Math.min(260,innerWidth-16)+'px';dd.style.maxHeight=(innerHeight-top-8)+'px';t.setAttribute('aria-expanded','true')}
   /* mouse: hovering a tab previews its list and a click opens the whole section; touch and keyboard: tap or Enter opens the list */
   let ddPtr='',ddSkip='',ddT=0;const ddStay=()=>{clearTimeout(ddT);ddT=0};
