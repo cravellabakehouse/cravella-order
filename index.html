@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <script>document.documentElement.classList.add('bt')</script><style>/* hide the plain-text Google menu list until the real menu is drawn; no JS = list stays visible */.bt #panel,.bt .foot{visibility:hidden}</style>
-<script>try{var _s=JSON.parse(localStorage.getItem('cb_site')||'null'),_f=_s&&_s.fx&&typeof _s.fx==='object'?_s.fx:{};var _w=!_f.theme||_f.theme==='winter'||(_f.theme==='christmas'&&Date.now()<new Date('2027-11-01T00:00:00+05:30').getTime());if((_w||Date.now()<new Date('2027-01-01T00:00:00+05:30').getTime())&&_f.theme!=='none'&&!/[?&]sp=1/.test(location.search)){document.documentElement.classList.add('xn');if(_w)document.documentElement.classList.add('wn')}}catch(e){}</script>
+<script>try{var _s=JSON.parse(localStorage.getItem('cb_site')||'null'),_f=_s&&_s.fx&&typeof _s.fx==='object'?_s.fx:{};var _w=!_f.theme||_f.theme==='winter'||(_f.theme==='christmas'&&Date.now()<new Date('2027-11-01T00:00:00+05:30').getTime());if((_w||Date.now()<new Date('2027-01-01T00:00:00+05:30').getTime())&&_f.theme!=='none'&&!/[?&]sp=1/.test(location.search)){document.documentElement.classList.add('xn');if(_w)document.documentElement.classList.add('wn')}}catch(e){}
+/* winter sky follows Bengaluru time: dawn 6:00, day 6:45, dusk 17:45, night 18:30. ?sky=night (or day, dawn, dusk) on the address shows that look for checking */
+function skyNow(){var q=/[?&]sky=(day|dawn|dusk|night)\b/.exec(location.search);if(q)return q[1];var m=Math.floor(Date.now()/6e4+330)%1440;return m<360||m>=1110?'night':m<405?'dawn':m<1065?'day':'dusk'}
+function skySet(){var c=document.documentElement.classList,k=skyNow(),was=c.contains('sk-'+k);['day','dawn','dusk','night'].forEach(function(x){c.toggle('sk-'+x,x===k)});return !was}
+skySet();</script>
 <meta charset="utf-8">
 <meta name="facebook-domain-verification" content="89d2gxf97izpfqfu5q7tsiah39w85b" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -749,6 +753,13 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
 .wn #hdr #eggBtn::before,.wn #hdr #eggBtn::after{width:15px}
 }
 body.wn{background:linear-gradient(#e9f4fb,#fffaf0 900px)!important}
+.wn.sk-dawn #hdr{background:#3d64ae}.wn.sk-dawn #hdr .band{background:linear-gradient(180deg,#3d64ae,#b9708c)!important}
+.wn.sk-dusk #hdr{background:#35357f}.wn.sk-dusk #hdr .band{background:linear-gradient(180deg,#35357f,#b9536a)!important}
+.wn.sk-night #hdr{background:#070f2b}.wn.sk-night #hdr .band{background:linear-gradient(180deg,#070f2b,#1c2f66)!important}
+.wn.sk-dusk body.fest .tabs,.wn.sk-dusk body.fest #tabs{background:#3a2a63!important}
+.wn.sk-night body.fest .tabs,.wn.sk-night body.fest #tabs{background:#0b1638!important}
+.wn.sk-dusk body.fest #tabs .tab:not(.on){background:#56407f!important}
+.wn.sk-night body.fest #tabs .tab:not(.on){background:#1d2f66!important}
 .wn body.fest .tabs,.wn body.fest #tabs{border-bottom:3px solid #ffc93c!important}
 .wn .hgs.hxb.hxm{background:#fffaf0;border-color:#f0dcae}
 .wn .hgs.hxb .xm-in h2,.wn .hgs.hxb .xm-in .xs .xpr,.wn .hgs.hxb .xm-in .xv b,.wn .hgs.hxb .xm-in .xrv,.wn .hgs.hxb .xm-in .xrv b,.wn .hgt h1{color:#17324d!important}
@@ -1366,13 +1377,16 @@ function xdScene(hp){const w=Math.round(hp*8);const st=(x,y,c)=>'<use href="#xsp
 function winSky(H,B){const w=Math.max(320,Math.round(B.clientWidth||innerWidth)),h=Math.max(60,Math.round(B.clientHeight||90)),bx=B.getBoundingClientRect(),X=q=>{const e=H.querySelector(q),c=e&&e.offsetWidth?e.getBoundingClientRect():null;return c&&[c.left-bx.left,c.right-bx.left,c.top-bx.top,c.bottom-bx.top]};
   const lg=X('.lgp img'),eg=X('#eggBtn'),r2=X('.hr2');if(!lg||!r2)return;const f=n=>n.toFixed(1);
   const hill=(b,a,k,c)=>{let p='M0 '+h;for(let x=0;x<=w+20;x+=20)p+=' L'+x+' '+f(h-b-a*Math.sin(x/k+c)-a*.5*Math.sin(x/k*2.3+c*2));return p+' L'+(w+20)+' '+h+'z'};
-  const cl=(x,y,k,o)=>'<g transform="translate('+f(x)+' '+y+') scale('+k+')" fill="#fff" opacity="'+o+'"><ellipse rx="26" ry="7"/><circle cx="-8" cy="-5" r="8"/><circle cx="6" cy="-7" r="10"/></g>';
+  const cl=(x,y,k,o)=>'<g transform="translate('+f(x)+' '+y+') scale('+k+')" fill="'+(N?'#8fa3d6':LO?'#ffd9cf':'#fff')+'" opacity="'+(N?o*.35:o)+'"><ellipse rx="26" ry="7"/><circle cx="-8" cy="-5" r="8"/><circle cx="6" cy="-7" r="10"/></g>';
   const sun=(x,y,r)=>{let s='';for(let i=0;i<12;i++){const q=i*Math.PI/6,l=r+(i%2?r*.42:r*.58);s+='M'+f(x+Math.cos(q)*r*1.22)+' '+f(y+Math.sin(q)*r*1.22)+'L'+f(x+Math.cos(q)*l)+' '+f(y+Math.sin(q)*l)}return '<circle cx="'+f(x)+'" cy="'+y+'" r="'+r*3+'" fill="url(#wnh)"/><path d="'+s+'" stroke="#ffd45c" stroke-width="2.3" stroke-linecap="round"/><circle cx="'+f(x)+'" cy="'+y+'" r="'+r+'" fill="url(#wns)"/>'};
-  const cy=Math.round((lg[2]+lg[3])/2)-4;let o='';
-  if(innerWidth>=1100&&eg){const g=eg[0]-lg[1];o=sun(lg[1]+g*.32,cy,19)+cl(lg[1]+g*.62,cy-8,1,.85)+cl(w-60,16,.8,.5)}
-  else if(innerWidth>=700){const m=w-r2[1];if(m>=52)o=sun(r2[1]+m/2,cy,Math.min(17,Math.floor(m/4.4)));if(lg[0]>=70)o+=cl(lg[0]/2,30,.8,.7)}
-  else{/* phones: beside the logo, on the same line as the ribbon */const e0=(eg?eg[0]:r2[0])-10,g=e0-lg[1],ey=eg?Math.round((eg[2]+eg[3])/2):cy,r=Math.min(innerWidth>=540?13:11,Math.floor(g/3.6));if(r>=7)o=sun(lg[1]+Math.min(g/2,34),Math.max(ey,Math.ceil(r*1.58)+2),r)}
-  B.insertAdjacentHTML('afterbegin','<svg class="xsky" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="wnh"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".9"/><stop offset=".45" stop-color="#ffd76a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient><radialGradient id="wns" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe48a"/><stop offset="1" stop-color="#ffc02e"/></radialGradient></defs><path d="'+hill(9,4,95,1)+'" fill="#2f7cc0"/><path d="'+hill(3,2.5,70,3)+'" fill="#174a80"/>'+o+'</svg>')}
+  const cy=Math.round((lg[2]+lg[3])/2)-4,K=skyNow(),N=K==='night',LO=K==='dusk'||K==='dawn';let o='',mb=null;
+  const moon=(x,y,r)=>{mb=[x-r*2,x+r*2,y-r*2,y+r*2];return '<circle cx="'+f(x)+'" cy="'+y+'" r="'+f(r*2.6)+'" fill="url(#wnm)"/><path transform="translate('+f(x)+' '+y+') rotate(-28) scale('+f(r*1.25)+')" d="M.4 -.917A1 1 0 1 0 .4 .917A1 1 0 0 1 .4 -.917Z" fill="#fff4cf"/>'},orb=N?moon:sun;
+  const stars=()=>{let s='',q=7;const rnd=()=>(q=(q*16807)%2147483647)/2147483647,hit=(x,y)=>[lg,eg&&[eg[0]-12,eg[1]+12,eg[2]-3,eg[3]+4],r2,mb].some(b=>b&&x>b[0]-4&&x<b[1]+4&&y>b[2]-4&&y<b[3]+4);for(let i=0,k=0,n=Math.max(26,Math.round(w/16));k<n&&i<400;i++){const x=rnd()*w,y=4+rnd()*(h-26),z=rnd(),u=rnd();if(hit(x,y))continue;k++;s+=z>.86?'<path class="tw" style="animation-delay:-'+f(u*3)+'s" transform="translate('+f(x)+' '+f(y)+') scale('+f(2.6+u*1.6)+')" d="M0-1L.22-.22L1 0L.22 .22L0 1L-.22 .22L-1 0L-.22-.22Z" fill="#fff3c0"/>':'<circle'+(z>.5?' class="tw" style="animation-delay:-'+f(u*3)+'s"':'')+' cx="'+f(x)+'" cy="'+f(y)+'" r="'+(.7+u*.8).toFixed(2)+'" fill="#fff" opacity="'+(.55+u*.4).toFixed(2)+'"/>'}return s};
+  if(innerWidth>=1100&&eg){const g=eg[0]-lg[1];o=orb(lg[1]+g*.32,cy,19)+cl(lg[1]+g*.62,cy-8,1,.85)+cl(w-60,16,.8,.5)}
+  else if(innerWidth>=700){const m=w-r2[1];if(m>=52)o=orb(r2[1]+m/2,cy,Math.min(17,Math.floor(m/4.4)));if(lg[0]>=70)o+=cl(lg[0]/2,30,.8,.7)}
+  else{/* phones: beside the logo, on the same line as the ribbon */const e0=(eg?eg[0]:r2[0])-10,g=e0-lg[1],ey=eg?Math.round((eg[2]+eg[3])/2):cy,r=Math.min(innerWidth>=540?13:11,Math.floor(g/3.6));if(r>=7)o=orb(lg[1]+Math.min(g/2,34),Math.max(ey,Math.ceil(r*1.58)+2),r)}
+  if(N)o=stars()+o;
+  B.insertAdjacentHTML('afterbegin','<svg class="xsky" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="wnh"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".9"/><stop offset=".45" stop-color="#ffd76a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient><radialGradient id="wns" cx=".4" cy=".35"><stop offset="0" stop-color="'+(LO?'#ffd08a':'#ffe48a')+'"/><stop offset="1" stop-color="'+(LO?'#ff8f3c':'#ffc02e')+'"/></radialGradient><radialGradient id="wnm"><stop offset="0" stop-color="#cfdcff" stop-opacity=".5"/><stop offset="1" stop-color="#cfdcff" stop-opacity="0"/></radialGradient></defs><path d="'+hill(9,4,95,1)+'" fill="'+({night:'#15255a',dusk:'#7a3f73',dawn:'#7a6aa6'}[K]||'#2f7cc0')+'"/><path d="'+hill(3,2.5,70,3)+'" fill="'+({night:'#0b1638',dusk:'#3a2a63'}[K]||'#174a80')+'"/>'+o+'</svg>')}
 function drawSky(){const H=$('hdr'),B=H&&H.querySelector('.band');if(!B)return;B.querySelectorAll('.xsky').forEach(n=>n.remove());if(!document.body.classList.contains('xn'))return;if(winOn())return winSky(H,B);
   const w=Math.max(320,Math.round(B.clientWidth||innerWidth)),h=Math.max(60,Math.round(B.clientHeight||90));let sd=7,r=()=>(sd=(sd*9301+49297)%233280)/233280,o='';
   const n=Math.round(w/8);for(let i=0;i<n;i++){const x=(r()*w).toFixed(1),y=(r()*h).toFixed(1),rr=(.5+r()*1.1).toFixed(2),op=(.45+r()*.55).toFixed(2),tw=r()<.35;o+='<circle cx="'+x+'" cy="'+y+'" r="'+rr+'" fill="#fff" opacity="'+op+'"'+(tw?' class="tw" style="animation-delay:-'+(r()*4).toFixed(1)+'s"':'')+'/>'}
@@ -1400,6 +1414,8 @@ function drawLights(){const T=FXT,L=document.querySelector('#hdr .lights');if(!L
   let o='<svg width="'+w+'" height="34" viewBox="0 0 '+w+' 34" aria-hidden="true"><path d="'+d+'" fill="none" stroke="'+T.wire+'" stroke-width="1.5"/>';
   for(let i=0;i<n;i++){const x=i*30+15,c=cols[i%nc];if(x>w)break;o+='<g><circle cx="'+x+'" cy="19" r="7.5" fill="'+c+'" opacity=".28"/><rect x="'+(x-2.2)+'" y="8.5" width="4.4" height="3.8" rx="1" fill="#3b3b3b"/><rect x="'+(x-2.6)+'" y="10.2" width="5.2" height="0.8" fill="#6b6b6b"/><circle cx="'+x+'" cy="19" r="5" fill="'+c+'"/><circle cx="'+x+'" cy="19" r="5" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".8"/><ellipse cx="'+(x-1.7)+'" cy="17" rx="1.5" ry="1" fill="#fff" opacity=".75" transform="rotate(-30 '+(x-1.7)+' 17)"/></g>'}
   L.innerHTML=o+'</svg>';drawDeco()}
+/* keep the sky right while the page stays open, or when the customer comes back to it */
+const skyTick=()=>{if(skySet()&&winOn())drawSky()};setInterval(skyTick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)skyTick()});
 let lrt;addEventListener('resize',()=>{clearTimeout(lrt);lrt=setTimeout(()=>{drawLights();if(winOn())drawSky()},120)});
 /* redraw the header decorations once fonts and layout have settled, so they are placed from the final button/badge positions */
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(()=>{try{drawDeco()}catch(_){}},80));addEventListener('load',()=>setTimeout(()=>{try{drawDeco()}catch(_){}},250));
