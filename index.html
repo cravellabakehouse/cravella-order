@@ -719,7 +719,7 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
 .wn #hdr .band{background:linear-gradient(180deg,#1a5ca3,#4f9fda)!important;padding-top:calc(11px + env(safe-area-inset-top))!important;padding-bottom:15px!important}
 .wn #hdr .hrow{position:relative;min-height:68px}
 .wn #hdr .lgp img{height:68px;filter:drop-shadow(0 2px 3px rgba(8,38,74,.45))}
-.wn #hdr #eggBtn{position:relative;display:flex!important;align-items:center;justify-content:center;gap:.28em;flex:none;width:auto;height:35px;margin:0 auto;padding:0 9px;translate:none;transform:none;animation:none;border:0;border-radius:4px;background:#12713f;box-shadow:0 0 0 2px #fff,0 4px 9px 2px rgba(8,38,74,.3);color:#fff;font:800 17.5px/1 'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;white-space:nowrap}
+.wn #hdr #eggBtn{position:relative;display:flex!important;align-items:center;justify-content:center;gap:.28em;flex:none;width:auto;height:35px;margin:0 auto;padding:0 9px;translate:none;transform:none;animation:none;border:0;border-radius:4px;background:#12713f;box-shadow:0 0 0 2px #12713f,0 4px 9px 2px rgba(8,38,74,.3);color:#fff;font:800 17.5px/1 'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;white-space:nowrap}
 .wn #hdr #eggBtn b,.wn #hdr #eggBtn span{display:inline;margin:0;font:inherit;letter-spacing:0}
 .wn #hdr #eggBtn span{text-transform:lowercase}.wn #hdr #eggBtn span::first-letter{text-transform:uppercase}
 .wn #hdr #eggBtn span{display:inline-block}
@@ -732,8 +732,14 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
 @media (max-width:699px){
 .wn #hdr .lgp img{height:62px}
 .wn #hdr .hr2{position:relative;top:13px}
-.wn #hdr #eggBtn{position:absolute;right:15px;top:-5px;height:23px;padding:0 8px;font-size:15.5px;margin:0}
+.wn #hdr #eggBtn{position:absolute;right:15px;top:-4px;height:23px;padding:0 8px;font-size:15.5px;margin:0}
 .wn #hdr #eggBtn::before,.wn #hdr #eggBtn::after{width:8px;top:3px}
+}
+/* wide phones: logo, sun, ribbon and buttons all on one line */
+@media (min-width:540px) and (max-width:699px){
+.wn #hdr .hrow .brand{margin-right:0}
+.wn #hdr .hr2{top:0}
+.wn #hdr #eggBtn{position:relative;right:auto;top:auto;height:30px;font-size:17px;margin:0 auto 0 62px}
 }
 @media (max-width:380px){.wn #hdr .lgp img{height:52px}}
 @media (min-width:1100px){
@@ -1365,7 +1371,7 @@ function winSky(H,B){const w=Math.max(320,Math.round(B.clientWidth||innerWidth))
   const cy=Math.round((lg[2]+lg[3])/2)-4;let o='';
   if(innerWidth>=1100&&eg){const g=eg[0]-lg[1];o=sun(lg[1]+g*.32,cy,19)+cl(lg[1]+g*.62,cy-8,1,.85)+cl(w-60,16,.8,.5)}
   else if(innerWidth>=700){const m=w-r2[1];if(m>=52)o=sun(r2[1]+m/2,cy,Math.min(17,Math.floor(m/4.4)));if(lg[0]>=70)o+=cl(lg[0]/2,30,.8,.7)}
-  else{const g=r2[0]-lg[1];if(g>=36)o=sun((lg[1]+r2[0])/2,Math.round((r2[2]+r2[3])/2)-6,Math.min(12,Math.floor(g/3.8)))}
+  else{/* phones: beside the logo, on the same line as the ribbon */const e0=(eg?eg[0]:r2[0])-10,g=e0-lg[1],ey=eg?Math.round((eg[2]+eg[3])/2):cy,r=Math.min(innerWidth>=540?13:11,Math.floor(g/3.6));if(r>=7)o=sun(lg[1]+Math.min(g/2,34),Math.max(ey,Math.ceil(r*1.58)+2),r)}
   B.insertAdjacentHTML('afterbegin','<svg class="xsky" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="wnh"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".9"/><stop offset=".45" stop-color="#ffd76a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient><radialGradient id="wns" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe48a"/><stop offset="1" stop-color="#ffc02e"/></radialGradient></defs><path d="'+hill(9,4,95,1)+'" fill="#2f7cc0"/><path d="'+hill(3,2.5,70,3)+'" fill="#174a80"/>'+o+'</svg>')}
 function drawSky(){const H=$('hdr'),B=H&&H.querySelector('.band');if(!B)return;B.querySelectorAll('.xsky').forEach(n=>n.remove());if(!document.body.classList.contains('xn'))return;if(winOn())return winSky(H,B);
   const w=Math.max(320,Math.round(B.clientWidth||innerWidth)),h=Math.max(60,Math.round(B.clientHeight||90));let sd=7,r=()=>(sd=(sd*9301+49297)%233280)/233280,o='';
