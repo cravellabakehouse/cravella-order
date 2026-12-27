@@ -979,6 +979,7 @@ function visible(){
     if(filt==='active')return ACTIVE.includes(o.status);
     if(filt==='today')return o.status!=='Cancelled'&&(o.date===t||(o.split&&o.split.date===t)||(o.placedMs&&ymd(new Date(o.placedMs))===t));
     if(filt==='new')return o.status==='New';
+    if(filt==='cancelled')return o.status==='Cancelled';
     if(filt==='unpaid')return unpaidMs(o)>0;
     if(filt==='due')return moneyDue(o)>0;
     return true;
@@ -987,7 +988,7 @@ function visible(){
 function ordersHtml(){
   const t=todayS(),act=D.orders.filter(o=>ACTIVE.includes(o.status)),tod=D.orders.filter(o=>o.status!=='Cancelled'&&(o.date===t||(o.split&&o.split.date===t)));
   const adv=act.filter(o=>o.status==='Confirmed').length;
-  let h=`  <div class="chips">${[['active','Active'],['new','New'],['today','Today'],['unpaid','Unpaid'+(D.orders.filter(o=>unpaidMs(o)>0).length?' ('+D.orders.filter(o=>unpaidMs(o)>0).length+')':'')],['due','Money due'+(D.orders.filter(o=>moneyDue(o)>0).length?' ('+D.orders.filter(o=>moneyDue(o)>0).length+')':'')],['all','All']].map(([k,n])=>`<button class="chip ${filt===k?'on':''}" data-f="${k}">${n}</button>`).join('')}<button class="chip" id="refresh">↻ Refresh</button><button class="chip" data-po-open="1">➕ New manual order</button></div>
+  let h=`  <div class="chips">${[['active','Active'],['new','New'],['today','Today'],['unpaid','Unpaid'+(D.orders.filter(o=>unpaidMs(o)>0).length?' ('+D.orders.filter(o=>unpaidMs(o)>0).length+')':'')],['due','Money due'+(D.orders.filter(o=>moneyDue(o)>0).length?' ('+D.orders.filter(o=>moneyDue(o)>0).length+')':'')],['cancelled','Cancelled'+(D.orders.filter(o=>o.status==='Cancelled').length?' ('+D.orders.filter(o=>o.status==='Cancelled').length+')':'')],['all','All']].map(([k,n])=>`<button class="chip ${filt===k?'on':''}" data-f="${k}">${n}</button>`).join('')}<button class="chip" id="refresh">↻ Refresh</button><button class="chip" data-po-open="1">➕ New manual order</button></div>
   <input class="i" id="search" placeholder="Search name, phone or order number" value="${esc(q)}">`;
   const L=visible();
   h+=L.length?'<div class="otiles">'+L.map(orderCard).join('')+'</div>':`<div class="card"><div class="hint">No orders here.</div></div>`;
@@ -1190,7 +1191,7 @@ function xtraBox(o){const L=o.xpay||[];if(!L.length)return '';const tot=L.reduce
 function ambBox(o){if(o.status==='Cancelled'||o.status==='Delivered')return '';const A=(o.pays||[]).filter(p=>Array.isArray(p.amb)&&p.amb.length>1);if(!A.length)return '';const ids=[...new Set(A[0].amb.map(x=>String(x).toUpperCase()))],tm=tShort(A[A.length-1].t);
   return `<div style="margin:10px 0;background:#FCEBEB;border:1.5px solid #E24B4A;border-radius:12px;padding:10px 12px"><div style="font-size:14.5px;font-weight:700;color:#791F1F">Screenshot received. Which order is it for?</div><div style="font-size:13.5px;color:#A32D2D;margin-top:2px">This customer has ${ids.length} open orders. The photo came in at ${esc(tm)}. Check your UPI app and the amount before you record it.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${ids.map(i=>`<button class="btn ol sm" data-shotpick="${esc(i)}">It is for ${esc(i)}</button>`).join('')}</div></div>`}
 function tlItems(o){const L=(o.lines||[]).filter(Boolean),r=L.slice(0,2).map(l=>{const x=lineRow(l);return `<span class="tl-it"><b>${esc(x.n)}</b>${x.q?' · '+esc(x.q):''}</span>`}).join('');return r+(L.length>2?`<span class="tl-more">+${L.length-2} more item${L.length-2>1?'s':''}</span>`:'')}
-function tlDue(o){if(o.status==='Cancelled')return '';const pd=o.paid&&o.paid.amt?Number(o.paid.amt):0,due=Math.max(0,Number(o.total||0)-pd);return due>0?`<span class="tl-due">Due ${inr(due)}</span>`:'<span class="tl-paid">Paid in full</span>'}
+function tlDue(o){if(o.status==='Cancelled'){const p=rfPaid(o),c=o.cxn;return !p?'':rfPend(o)?`<span class="tl-due">Refund pending ${inr(c.refund)}</span>`:!c?`<span class="tl-due">${inr(p)} paid, no refund saved</span>`:c.rf&&c.rf.how==='No refund'?'<span class="tl-paid">Closed, no refund</span>':Number(c.refund)>0?`<span class="tl-paid">Refunded ${inr(c.refund)}</span>`:'<span class="tl-paid">Moved to new order</span>'}const pd=o.paid&&o.paid.amt?Number(o.paid.amt):0,due=Math.max(0,Number(o.total||0)-pd);return due>0?`<span class="tl-due">Due ${inr(due)}</span>`:'<span class="tl-paid">Paid in full</span>'}
 function orderCard(o){
   if(!D.wa&&!D.waBusy&&nf('wa'))setTimeout(loadWa,0);
   const sc=o.status==='Advance received'?'Advance':o.status,cx=o.status==='Cancelled',pk=o.mode==='Pickup',f=payInfo(o);
@@ -1204,9 +1205,9 @@ function orderCard(o){
   <summary class="oc-sum"><span class="tl-h"><small>${esc(o.id)}</small><b>${esc(o.name)}</b></span><span class="tl-b"><span class="tl-st"><span class="pill ${esc(sc)}">${esc(o.status==='Delivered'&&pk?'Collected':stShow(o.status))}</span>${pill}</span><span class="tl-mode ${pk?'pk':'dv'}">${pk?'Pickup':'Delivery'}</span><span class="tl-when">${fmtD(o.date)}, ${esc(o.time)}</span>${o.split?`<span class="tl-when">Other bakes: ${fmtD(o.split.date)}, ${esc(o.split.time)}</span>`:''}<span class="tl-its">${tlItems(o)}</span><span class="ocmw" data-id="${esc(o.id)}">${ocmHtml(o)}</span><span class="tl-ft"><span class="tl-tot">Total <b>${inr(o.total)}</b></span>${tlDue(o)}</span></span></summary>
   <div class="oc-body">${cbarHtml(o)}<div class="oc-pl">Placed ${esc(o.placed)}${repBadge(o)}</div>${xtraBox(o)}${ambBox(o)}
   <div class="ofacts"><div style="font-size:15px;line-height:1.45"><b>${esc(prod)}</b><br><span style="color:var(--mut)">${pk?'Pickup':'Delivery'} · ${when}</span></div><div class="orow"><button class="btn ol" data-wchat="91${esc(ph)}">Chat on WhatsApp</button><a class="btn ol" href="tel:${esc(o.phone)}">Call ${esc(o.phone)}</a>${cx||o.status==='Delivered'?'':`<button class="btn ol" data-odt="${esc(o.id)}">📅 Change date &amp; time</button>`}${cx?'':`<button class="btn ol" data-ofx="${esc(o.id)}">✏️ Edit details</button>`}</div></div>
-  ${miniSteps(o,f)}
-  ${o.from?`<div class="hint" style="margin:8px 0">↪ Replaces cancelled order <b>${esc(o.from)}</b>. The payment was moved from it.</div>`:''}${rfBox(o)}
-  <div class="nsbox"><div class="nshd">NEXT STEP</div>
+  ${cx?cxView(o):miniSteps(o,f)}
+  ${o.from?`<div class="hint" style="margin:8px 0">↪ Replaces cancelled order <b>${esc(o.from)}</b>. The payment was moved from it.</div>`:''}${cx?rfBox(o):''}
+  <div class="nsbox"${cx?' hidden':''}><div class="nshd">NEXT STEP</div>
   ${o.status==='Confirmed'&&!cx&&!o.later?qrBlock(o):''}
   ${nextHtml(o,f)}
   ${plkPanel(o)}
@@ -1214,13 +1215,13 @@ function orderCard(o){
   </div>
   ${(()=>{const tp=termsPick(o,f,pk);return tp?`<details class="opp" data-k="pp|${esc(o.id)}"${D.oopen&&D.oopen['pp|'+o.id]?' open':''}><summary>Payment plan: ${o.later?'pay later':'pay first'}</summary>${tp}</details>`:''})()}
   ${cx||o.status==='Delivered'?'':`<div class="ocds" data-id="${esc(o.id)}">${ocdHtml(o)}</div>`}
-  <details class="opp" data-k="pay|${esc(o.id)}"${D.oopen&&D.oopen['pay|'+o.id]?' open':''}><summary>Payment · Paid ${inr(f.paidAmt)} · Due ${inr(f.due)}</summary>${moneyHtml(o,f)}</details>
+  <details class="opp" data-k="pay|${esc(o.id)}"${cx?' hidden':''}${D.oopen&&D.oopen['pay|'+o.id]?' open':''}><summary>Payment · Paid ${inr(f.paidAmt)} · Due ${inr(f.due)}</summary>${moneyHtml(o,f)}</details>
   ${msSec(o)}
   ${o.address?`<div class="oc-grid"><div class="oi wide"><small>📍 Address</small><b>${esc(o.address)}</b></div></div>`:''}
   <details class="opp" data-k="bd|${esc(o.id)}"${D.oopen&&D.oopen['bd|'+o.id]?' open':''}><summary>Order details and bill · ${inr(o.total)}</summary><div class="oc-grid">
     <div class="oi"><small>${pk?'🛍 Pickup':'🚚 Delivery'}</small><b>${when}</b></div>
     <div class="oi"><small>📞 Customer</small><b><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></b><button class="oi-wa" data-wchat="91${esc(ph)}">💬 Chat on WhatsApp</button></div>
-    <div class="oi wide"><small>💳 Payment terms</small><b>${o.later?'Pay later, no advance':o.noGst?'Full payment of '+inr(o.total)+', personal account (no GST)':'Full payment of '+inr(o.total)+' before baking'}</b>${o.paid&&o.paid.k==='full'&&!cx?`<button class="btn ol sm" style="margin-top:6px" data-advfix="${esc(o.id)}">Correct payment</button>`:''}</div>
+    <div class="oi wide"><small>💳 Payment terms</small><b>${cx?'Order cancelled':o.later?'Pay later, no advance':o.noGst?'Full payment of '+inr(o.total)+', personal account (no GST)':'Full payment of '+inr(o.total)+' before baking'}</b>${o.paid&&o.paid.k==='full'&&!cx?`<button class="btn ol sm" style="margin-top:6px" data-advfix="${esc(o.id)}">Correct payment</button>`:''}</div>
     ${o.email&&!/@mobile\.cravella$/.test(o.email)?`<div class="oi"><small>✉ Email</small><b>${esc(o.email)}</b></div>`:''}
   </div>
   <table class="otb"><thead><tr><th>Item</th><th class="q">Qty</th><th class="p">Price</th></tr></thead><tbody>${o.lines.filter(Boolean).map(l=>{const r=lineRow(l);return `<tr><td>${esc(r.n)}</td><td class="q">${esc(r.q)}</td><td class="p">${r.a!=null?inr(r.a):''}</td></tr>`}).join('')}</tbody>
@@ -1489,7 +1490,7 @@ function calHtml(){
   <div class="cl-sum"><div><b>${ml.length}</b><span>Orders</span></div><div><b>${inr(mt)}</b><span>Value</span></div><div class="cl-gst" title="${gNo?'GST is not charged yet. This shows what '+GST.rate+'% GST on top of the order value would be.':'GST charged to customers on these orders (included in Value)'}"><b>${inr(gNo?gstAmt(mt):gt)}</b><span>GST ${GST.rate}%${gNo?' <em>not charged yet</em>':''}</span></div><div><b>${md}</b><span>Delivered</span></div><div><b>${mo.length-ml.length}</b><span>Cancelled</span></div></div>
   <div class="cl-g">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<div class="cl-w">${w}</div>`).join('')}${cells}</div>
   <div class="cl-key"><span><i class="cl-dot s-New"></i>Pending</span><span><i class="cl-dot s-Delivered"></i>Delivered</span><span><i class="cl-dot s-Cancelled"></i>Cancelled</span><span><i class="cl-fk"></i>Festival</span><span><i class="cl-pg"></i>Before GST</span><span><i class="cl-gk"></i>GST starts</span></div></div>
-  ${sl?`<div class="sc"><span>${esc(sd)}</span><span>${sl.length}</span></div>${CAL.by==='due'?calBake(CAL.sel):''}${sl.length?sl.map(orderCard).join(''):'<div class="hint" style="margin:6px 0 14px">No orders on this day.</div>'}`:`<div class="hint" style="margin:6px 0 14px">${mo.length?'Tap a day to see its orders.':'No orders in this month yet.'}</div>`}`}
+  ${sl?`<div class="sc"><span>${esc(sd)}</span><span>${live(sl).length}</span></div>${CAL.by==='due'?calBake(CAL.sel):''}${sl.length?live(sl).map(orderCard).join('')+calCx(sl):'<div class="hint" style="margin:6px 0 14px">No orders on this day.</div>'}`:`<div class="hint" style="margin:6px 0 14px">${mo.length?'Tap a day to see its orders.':'No orders in this month yet.'}</div>`}`}
 const GST={get rate(){const g=D.settings&&D.settings.gst;return g&&+g.rate||5},get on(){return !!(D.settings&&D.settings.gst&&D.settings.gst.on)}};/* turned on from Settings > GST; amount is added on top of the order value */
 const gstAmt=v=>Math.round((+v||0)*GST.rate)/100;
 function calRows(list){return list.map(o=>{const items=o.lines.filter(Boolean).map(l=>{const r=lineRow(l);return r.n+(r.q?' ('+r.q+')':'')}).join('; ');const adv=Math.round(o.total/2),paid=['Advance received','Ready','Delivered'].includes(o.status);
@@ -1498,6 +1499,8 @@ function calLoadXlsx(){return window.XLSX?Promise.resolve(window.XLSX):new Promi
 /* ---------- bake list for the selected day (was the Bake tab) ---------- */
 async function calBakeLoad(d){D.cbkBusy=d;try{const r=await api({action:'admin_bake',date:d});D.cbk={d,r:r.ok?r:{rows:[],orders:[],error:r.error||'Could not load'}}}catch(_){D.cbk={d,r:{rows:[],orders:[],error:'No connection'}}}D.cbkBusy=0;if(tab==='cal'&&CAL.sel===d){const y=scrollY;render();scrollTo(0,y)}}
 const bkQty=q=>Number.isInteger(q)?q:(+q).toFixed(1);
+/* cancelled orders of a day are folded away, so the list shows only real work */
+function calCx(a){const x=a.filter(o=>o.status==='Cancelled');return x.length?`<details class="opp" data-k="cx|${esc(CAL.sel)}"${D.oopen&&D.oopen['cx|'+CAL.sel]?' open':''}><summary>Cancelled · ${x.length}</summary>${x.map(orderCard).join('')}</details>`:''}
 function calBake(d){if(!D.cbk||D.cbk.d!==d){if(D.cbkBusy!==d)calBakeLoad(d);return `<div class="card cl-bk"><div class="cl-bkh"><b>🍰 To make</b></div><div class="hint">Loading…</div></div>`}
   const r=D.cbk.r;if(r.error)return `<div class="card cl-bk"><div class="err">${esc(r.error)}</div></div>`;if(!r.rows.length)return '';
   return `<div class="card cl-bk"><div class="cl-bkh"><b>🍰 To make</b><small>${r.rows.length} item${r.rows.length==1?'':'s'} · excludes cancelled and delivered</small><button class="btn ol sm" data-calpr="1">🖨 Print</button></div><table>${r.rows.map(x=>`<tr><td>${esc(x.name)}</td><td class="p">× ${bkQty(x.qty)}</td></tr>`).join('')}</table></div>`}
@@ -1640,6 +1643,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-icx]
   try{await loadOrders()}catch(_){}const o2=D.orders.find(x=>x.id===o.id);if(o2&&o2.status!=='Cancelled'){o2.status='Cancelled'}
   D.gst=null;ICX.res=r;ICX.step=3;ICX.busy=0;icxDraw()},true);
 /* refund reminder on a cancelled order: stays until the reference is saved */
+/* what an opened cancelled order shows instead of steps and payment: where the money went */
+function cxView(o){const p=rfPaid(o),c=o.cxn,rw=(a,b,s)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);${s||''}"><span>${a}</span><b style="white-space:nowrap">${b}</b></div>`,nr=c&&c.rf&&c.rf.how==='No refund',left=!c?p:c.rf||!(Number(c.refund)>0)?(nr?Number(c.refund):0):Number(c.refund);
+  return `<div style="border:1.5px solid #efc0c0;border-radius:14px;overflow:hidden;margin:10px 0"><div style="background:#fbe4e1;color:#8c1d18;padding:10px 14px;font-weight:800">✖ This order is cancelled<div style="font-weight:500;font-size:13.5px">${c&&c.drop&&c.drop.length&&c.to?'Cancelled: '+esc(icxList(c.drop.map(icxName)))+'. The rest is in order '+esc(c.to)+'.':c&&c.to?'Replaced by order '+esc(c.to)+'.':'Nothing to bake or deliver.'}</div></div>
+  <div style="padding:2px 14px 8px">${p?rw('Customer paid',inr(p),'border:0')+(c&&c.to?rw('Moved to order '+esc(c.to),'− '+inr(c.moved)):'')+(c&&c.rf&&!nr?rw('Refunded','− '+inr(c.refund)):'')+rw(`<b>${nr?'Kept, no refund':'Left to settle'}</b>`,inr(left),'font-size:17px;color:'+(left&&!nr?'#b4532a':'#257c4a')):rw('Customer paid','₹0, nothing to refund','border:0')}</div>
+  ${c&&c.to?`<div style="padding:0 14px 12px"><button class="btn ol sm" data-open="${esc(c.to)}">Open order ${esc(c.to)} ›</button></div>`:!c?`<div style="padding:0 14px 12px"><button class="btn ol sm" data-s="New">Reopen, cancelled by mistake</button></div>`:''}</div>`}
 function rfBox(o,inModal){if(o.status!=='Cancelled'||!rfPaid(o))return '';const c=o.cxn,id=esc(o.id),F=D.rfF&&D.rfF.id===o.id?D.rfF:{how:'UPI',ref:'',date:todayS(),to:''},docs=!inModal&&cnHas(o)?`<button class="btn ol sm" data-cnget="${id}">📄 Credit note (draft)</button>`:'';
   const wrap=(bg,bd,h)=>`<div style="background:${bg};border:1.5px solid ${bd};border-radius:12px;padding:12px;margin:10px 0">${h}</div>`,mv=c&&c.to?`<div class="hint" style="margin-top:2px">${inr(c.moved)} moved to order <b>${esc(c.to)}</b></div>`:'';
   if(c&&c.rf)return wrap('#eef8f1','#b5dcc0',`<b style="color:#257c4a">✓ ${c.rf.how==='No refund'?'Closed without a refund':'Refunded '+inr(c.refund)}</b><div class="hint">${esc(rfWhen(c.rf.date))}${c.rf.how==='No refund'?'':' · '+esc(c.rf.how)}${c.rf.ref?' · Ref '+esc(c.rf.ref):''}</div>${mv}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${docs}<button class="btn ol sm" data-rfundo="${id}">Correct</button></div>`);
