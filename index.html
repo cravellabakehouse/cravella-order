@@ -1095,11 +1095,11 @@ function onlyHtml(){const o=S.only;if(!o)return '';if(o.tab!==S.tab){S.only=null
 document.addEventListener('click',e=>{const x=e.target.closest('[data-tab],[data-fl],[data-go]');if(x&&!(['cakes','cupcakes','muffins','cookies','brownies'].includes(x.dataset.tab)))S.only=null},true);
 document.addEventListener('click',e=>{if(!e.target.closest('[data-showall]'))return;S.only=null;renderPanel();scrollTo(0,0)});
 /* Christmas banner cards: show just the plum cakes, at the one tapped */
-function xmasPick(id){const d=MENU.cakes.find(c=>c.id===id);if(!d)return;exitFocus();S.q='';$('q').value='';setSearch(false);S.tab='cakes';S.only={tab:'cakes',group:d.group,bare:1};
+function xmasPick(id,all){const d=MENU.cakes.find(c=>c.id===id);if(!d)return;exitFocus();S.q='';$('q').value='';setSearch(false);S.tab='cakes';S.only={tab:'cakes',group:d.group,bare:all?0:1};
   try{vev('tab','cakes',d.group)}catch(_){}renderTabs();renderPanel();scrollTo(0,0);
   requestAnimationFrame(()=>{const card=document.querySelector(`#panel [data-cake="${id}"]`),sec=document.querySelector('#panel .sec');if(!card||!sec)return;
     const top=$('hdr').offsetHeight+$('tabs').offsetHeight+8,first=card===document.querySelector('#panel [data-cake]'),el=first?sec:card;
-    scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-top))})}
+    scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-top));if(all){card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),1300)}})}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-xv]');if(c)xmasPick(c.dataset.xv)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('[data-xv]');if(c){e.preventDefault();xmasPick(c.dataset.xv)}});
 function renderPanel(){
@@ -1445,7 +1445,7 @@ function galTick(){const G=sx('gal');document.documentElement.style.setProperty(
 setTimeout(galTick,3500);
 function hgTick(){document.documentElement.style.setProperty('--pd',(2*(+sx('gal').secs||5)-.6)+'s');setTimeout(hgTick,Math.max(2000,(+sx('gal').secs||5)*1000));if(sx('gal').auto===false||document.hidden||Date.now()<galHold||matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.hgx .gl-tr').forEach(tr=>{const n=tr.children.length;if(n<2)return;const r=tr.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(galPanWait(tr))return;galGo(tr,(galIdx(tr)+1)%n)})}
 setTimeout(hgTick,5000);
-document.addEventListener('click',e=>{if(e.target.closest('[data-hgo]')){const hs=[...document.querySelectorAll('#panel .hs')],t=hs.find(h=>/^cakes/i.test(h.textContent.trim()))||hs[0];if(t){const tb=$('tabs'),off=(parseFloat(getComputedStyle(tb).top)||0)+tb.offsetHeight+14;scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-off),behavior:'smooth'})}return}const z=e.target.closest('[data-gz]');if(!z)return;const g=GAL[+z.dataset.gz];if(!g)return;
+document.addEventListener('click',e=>{if(e.target.closest('[data-hgo]')){/* open the very cake whose price is on the button */const lc=cakeLow();if(lc){xmasPick(lc.id,1);return}const hs=[...document.querySelectorAll('#panel .hs')],t=hs.find(h=>/^cakes/i.test(h.textContent.trim()))||hs[0];if(t){const tb=$('tabs'),off=(parseFloat(getComputedStyle(tb).top)||0)+tb.offsetHeight+14;scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-off),behavior:'smooth'})}return}const z=e.target.closest('[data-gz]');if(!z)return;const g=GAL[+z.dataset.gz];if(!g)return;
   openZoom(galUrl(g),g.cap)});
 function openZoom(src,cap){if(document.getElementById('zoomBox'))return;const b=document.createElement('div');b.id='zoomBox';b.innerHTML=`<button class="zb" aria-label="Go back">‹ Back</button><img alt="" src="${esc(src)}">${cap?`<b>${esc(cap)}</b>`:''}`;const cl=()=>{b.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')cl()};b.onclick=cl;document.addEventListener('keydown',kd);document.body.appendChild(b)}
 /* home gallery viewer: swipe between photos, caption, Order this */
@@ -1485,7 +1485,10 @@ function hgPrice(g){const T=()=>{const cc=MENU.cakes.find(x=>x.custom);return cc
 /* plum cakes: last day 14 Jan 2027. After that the red strip hides and the cakes drop to the bottom of the list */
 function plumOn(){return Date.now()<new Date('2027-01-15T00:00:00+05:30').getTime()}
 /* lowest cake price on the menu (before GST), so "from" prices on the home page follow the menu by themselves */
-function cakeMin(){const p=MENU.cakes.filter(c=>!c.custom).flatMap(c=>(c.creams||[]).flatMap(k=>k.prices||[])).map(Number).filter(n=>n>0);return p.length?Math.min(...p):750}
+function cakeLowOf(c){const p=(c.creams||[]).flatMap(k=>k.prices||[]).map(Number).filter(n=>n>0);return p.length?Math.min(...p):Infinity}
+/* the cake that has that lowest price; sold-out cakes are skipped, so the advertised price is always one a customer can buy */
+function cakeLow(){const a=MENU.cakes.filter(c=>!c.custom&&cakeLowOf(c)<Infinity),b=a.filter(c=>!isOff(c.id));return (b.length?b:a).reduce((m,c)=>!m||cakeLowOf(c)<cakeLowOf(m)?c:m,null)}
+function cakeMin(){const c=cakeLow();return c?cakeLowOf(c):750}
 function gName(g){return g==='Christmas plum cakes'?'Plum cakes':g}
 const XMAS_SLIDE=`<div class="hgs hxm hxb" role="region" aria-label="Rich Plum Cakes, pre-orders open"><div class="xm-in"><h2>Rich Plum Cakes</h2><p class="xs"><!--XPRICE--></p><!--XREV--><p class="xn">Available till 14th January 2027</p><div class="xv" data-xv="plumrum" role="button" tabindex="0" aria-label="See the Rum-Soaked Plum Cake"><b>Rum-Soaked Plum Cake</b><span>Rich, matured and full of festive character</span></div><div class="xv" data-xv="plumorange" role="button" tabindex="0" aria-label="See the Classic Orange Plum Cake, alcohol-free"><small>ALCOHOL-FREE</small><b>Classic Orange Plum Cake</b><span>Fruits slow-soaked for a week, crafted with patience and love</span></div><div class="xf"><button type="button" class="xp" data-go="cakes" data-jump="plumorange">PRE-ORDER NOW</button><span class="xe"><i>100% EGGLESS</i><i>NO PRESERVATIVES</i><i>NO PALM OIL</i><i>NO MOLASSES</i></span></div></div></div>`;
 /* banner photo uploaded from admin (stored as "xmasbg"); the built-in photo shows if there is none */
