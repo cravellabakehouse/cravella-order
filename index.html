@@ -733,17 +733,16 @@ body .bn>*{align-items:center!important}.hrow .eggst{translate:-28px 0}
 .wn #hdr #eggBtn .wlf{flex:none;width:.85em;height:.85em;display:block;filter:brightness(0) invert(1)}
 .wn #hdr #eggBtn:focus-visible{outline:3px solid #fff;outline-offset:5px}
 #eggBtn .wlf{display:none}
+/* phones: logo, sun and buttons on one straight line; 100% Eggless is a slim line across the full width below */
 @media (max-width:699px){
-.wn #hdr .lgp img{height:62px}
-.wn #hdr .hr2{position:relative;top:13px}
-.wn #hdr #eggBtn{position:absolute;right:15px;top:-4px;height:23px;padding:0 8px;font-size:15.5px;margin:0}
-.wn #hdr #eggBtn::before,.wn #hdr #eggBtn::after{width:8px;top:3px}
-}
-/* wide phones: logo, sun, ribbon and buttons all on one line */
-@media (min-width:540px) and (max-width:699px){
-.wn #hdr .hrow .brand{margin-right:0}
-.wn #hdr .hr2{top:0}
-.wn #hdr #eggBtn{position:relative;right:auto;top:auto;height:30px;font-size:17px;margin:0 auto 0 62px}
+.wn #hdr .band{padding:calc(12px + env(safe-area-inset-top)) 16px 0!important}
+.wn #hdr .hrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px 0;min-height:0;max-width:none;padding:0}
+.wn #hdr .hrow .brand{grid-area:1/1;margin:0}
+.wn #hdr .hr2{grid-area:1/3;gap:8px}
+.wn #hdr .lgp img{height:60px}
+.wn #hdr #eggBtn{grid-area:2/1/3/4;justify-self:stretch;height:30px;margin:0 -16px;padding:0;border-radius:0;box-shadow:none;font-size:15px;letter-spacing:.02em}
+.wn #hdr #eggBtn::before,.wn #hdr #eggBtn::after{display:none}
+.wn #hdr #eggBtn:focus-visible{outline-offset:-3px}
 }
 @media (max-width:380px){.wn #hdr .lgp img{height:52px}}
 @media (min-width:1100px){
@@ -1375,7 +1374,7 @@ function xdScene(hp){const w=Math.round(hp*8);const st=(x,y,c)=>'<use href="#xsp
   +'</svg>'}
 /* sunny winter sky: placed from the real gaps, so the sun never sits behind the logo, the ribbon or a button */
 function winSky(H,B){const w=Math.max(320,Math.round(B.clientWidth||innerWidth)),h=Math.max(60,Math.round(B.clientHeight||90)),bx=B.getBoundingClientRect(),X=q=>{const e=H.querySelector(q),c=e&&e.offsetWidth?e.getBoundingClientRect():null;return c&&[c.left-bx.left,c.right-bx.left,c.top-bx.top,c.bottom-bx.top]};
-  const lg=X('.lgp img'),eg=X('#eggBtn'),r2=X('.hr2');if(!lg||!r2)return;const f=n=>n.toFixed(1);
+  const lg=X('.lgp img'),eg=X('#eggBtn'),r2=X('.hr2');if(!lg||!r2)return;const f=n=>n.toFixed(1),sb=innerWidth<700&&eg&&eg[1]-eg[0]>w*.9?eg[3]-eg[2]:0;/* height of the full-width eggless strip, so the hills stand on it */
   const hill=(b,a,k,c)=>{let p='M0 '+h;for(let x=0;x<=w+20;x+=20)p+=' L'+x+' '+f(h-b-a*Math.sin(x/k+c)-a*.5*Math.sin(x/k*2.3+c*2));return p+' L'+(w+20)+' '+h+'z'};
   const cl=(x,y,k,o)=>'<g transform="translate('+f(x)+' '+y+') scale('+k+')" fill="'+(N?'#8fa3d6':LO?'#ffd9cf':'#fff')+'" opacity="'+(N?o*.35:o)+'"><ellipse rx="26" ry="7"/><circle cx="-8" cy="-5" r="8"/><circle cx="6" cy="-7" r="10"/></g>';
   const sun=(x,y,r)=>{let s='';for(let i=0;i<12;i++){const q=i*Math.PI/6,l=r+(i%2?r*.42:r*.58);s+='M'+f(x+Math.cos(q)*r*1.22)+' '+f(y+Math.sin(q)*r*1.22)+'L'+f(x+Math.cos(q)*l)+' '+f(y+Math.sin(q)*l)}return '<circle cx="'+f(x)+'" cy="'+y+'" r="'+r*3+'" fill="url(#wnh)"/><path d="'+s+'" stroke="#ffd45c" stroke-width="2.3" stroke-linecap="round"/><circle cx="'+f(x)+'" cy="'+y+'" r="'+r+'" fill="url(#wns)"/>'};
@@ -1384,9 +1383,9 @@ function winSky(H,B){const w=Math.max(320,Math.round(B.clientWidth||innerWidth))
   const stars=()=>{let s='',q=7;const rnd=()=>(q=(q*16807)%2147483647)/2147483647,hit=(x,y)=>[lg,eg&&[eg[0]-12,eg[1]+12,eg[2]-3,eg[3]+4],r2,mb].some(b=>b&&x>b[0]-4&&x<b[1]+4&&y>b[2]-4&&y<b[3]+4);for(let i=0,k=0,n=Math.max(26,Math.round(w/16));k<n&&i<400;i++){const x=rnd()*w,y=4+rnd()*(h-26),z=rnd(),u=rnd();if(hit(x,y))continue;k++;s+=z>.86?'<path class="tw" style="animation-delay:-'+f(u*3)+'s" transform="translate('+f(x)+' '+f(y)+') scale('+f(2.6+u*1.6)+')" d="M0-1L.22-.22L1 0L.22 .22L0 1L-.22 .22L-1 0L-.22-.22Z" fill="#fff3c0"/>':'<circle'+(z>.5?' class="tw" style="animation-delay:-'+f(u*3)+'s"':'')+' cx="'+f(x)+'" cy="'+f(y)+'" r="'+(.7+u*.8).toFixed(2)+'" fill="#fff" opacity="'+(.55+u*.4).toFixed(2)+'"/>'}return s};
   if(innerWidth>=1100&&eg){const g=eg[0]-lg[1];o=orb(lg[1]+g*.32,cy,19)+cl(lg[1]+g*.62,cy-8,1,.85)+cl(w-60,16,.8,.5)}
   else if(innerWidth>=700){const m=w-r2[1];if(m>=52)o=orb(r2[1]+m/2,cy,Math.min(17,Math.floor(m/4.4)));if(lg[0]>=70)o+=cl(lg[0]/2,30,.8,.7)}
-  else{/* phones: beside the logo, on the same line as the ribbon */const e0=(eg?eg[0]:r2[0])-10,g=e0-lg[1],ey=eg?Math.round((eg[2]+eg[3])/2):cy,r=Math.min(innerWidth>=540?13:11,Math.floor(g/3.6));if(r>=7)o=orb(lg[1]+Math.min(g/2,34),Math.max(ey,Math.ceil(r*1.58)+2),r)}
+  else{/* phones: middle of the open space beside the logo, on the same line as the buttons */const mb0=X('.hmb')||r2,L=mb0[0]<lg[0],a=L?mb0[1]:lg[1],b=L?lg[0]:mb0[0],r=Math.min(14,Math.floor((b-a)/4.2));if(r>=9)o=orb((a+b)/2,Math.round((mb0[2]+mb0[3])/2),r)}
   if(N)o=stars()+o;
-  B.insertAdjacentHTML('afterbegin','<svg class="xsky" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="wnh"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".9"/><stop offset=".45" stop-color="#ffd76a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient><radialGradient id="wns" cx=".4" cy=".35"><stop offset="0" stop-color="'+(LO?'#ffd08a':'#ffe48a')+'"/><stop offset="1" stop-color="'+(LO?'#ff8f3c':'#ffc02e')+'"/></radialGradient><radialGradient id="wnm"><stop offset="0" stop-color="#cfdcff" stop-opacity=".5"/><stop offset="1" stop-color="#cfdcff" stop-opacity="0"/></radialGradient></defs><path d="'+hill(9,4,95,1)+'" fill="'+({night:'#15255a',dusk:'#7a3f73',dawn:'#7a6aa6'}[K]||'#2f7cc0')+'"/><path d="'+hill(3,2.5,70,3)+'" fill="'+({night:'#0b1638',dusk:'#3a2a63'}[K]||'#174a80')+'"/>'+o+'</svg>')}
+  B.insertAdjacentHTML('afterbegin','<svg class="xsky" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="wnh"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".9"/><stop offset=".45" stop-color="#ffd76a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient><radialGradient id="wns" cx=".4" cy=".35"><stop offset="0" stop-color="'+(LO?'#ffd08a':'#ffe48a')+'"/><stop offset="1" stop-color="'+(LO?'#ff8f3c':'#ffc02e')+'"/></radialGradient><radialGradient id="wnm"><stop offset="0" stop-color="#cfdcff" stop-opacity=".5"/><stop offset="1" stop-color="#cfdcff" stop-opacity="0"/></radialGradient></defs><path d="'+hill(9+sb,4,95,1)+'" fill="'+({night:'#15255a',dusk:'#7a3f73',dawn:'#7a6aa6'}[K]||'#2f7cc0')+'"/><path d="'+hill(3+sb,2.5,70,3)+'" fill="'+({night:'#0b1638',dusk:'#3a2a63'}[K]||'#174a80')+'"/>'+o+'</svg>')}
 function drawSky(){const H=$('hdr'),B=H&&H.querySelector('.band');if(!B)return;B.querySelectorAll('.xsky').forEach(n=>n.remove());if(!document.body.classList.contains('xn'))return;if(winOn())return winSky(H,B);
   const w=Math.max(320,Math.round(B.clientWidth||innerWidth)),h=Math.max(60,Math.round(B.clientHeight||90));let sd=7,r=()=>(sd=(sd*9301+49297)%233280)/233280,o='';
   const n=Math.round(w/8);for(let i=0;i<n;i++){const x=(r()*w).toFixed(1),y=(r()*h).toFixed(1),rr=(.5+r()*1.1).toFixed(2),op=(.45+r()*.55).toFixed(2),tw=r()<.35;o+='<circle cx="'+x+'" cy="'+y+'" r="'+rr+'" fill="#fff" opacity="'+op+'"'+(tw?' class="tw" style="animation-delay:-'+(r()*4).toFixed(1)+'s"':'')+'/>'}
