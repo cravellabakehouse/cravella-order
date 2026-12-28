@@ -769,8 +769,8 @@ body.wn{background:linear-gradient(#e9f4fb,#fffaf0 900px)!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&text=Helo%20207&display=swap" media="print" onload="this.media='all'">
 <style>/* New Year bento banner + NEW tag on the 350 g size */
-/* shop canopy under the menu bar: red and cream scallops, whole stripes at every width, scrolls away with the page */
-#awn{height:40px;margin:0 0 -8px;position:relative;z-index:4;background:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2060%2040%22%20width=%2260%22%20height=%2240%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23000%22%20stop-opacity=%22.22%22/%3E%3Cstop%20offset=%22.3%22%20stop-color=%22%23000%22%20stop-opacity=%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%22M0%200h30v23a15%2015%200%200%201-30%200z%22%20fill=%22%23a81c36%22/%3E%3Cpath%20d=%22M30%200h30v23a15%2015%200%200%201-30%200z%22%20fill=%22%23fff3d6%22/%3E%3Cpath%20d=%22M0%200h60v14h-60z%22%20fill=%22url%28%23g%29%22/%3E%3C/svg%3E") 0 0/60px 40px;background-repeat:round no-repeat;filter:drop-shadow(0 3px 3px rgba(20,30,60,.28));pointer-events:none}@media(max-width:699px){#awn{height:32px;background-size:48px 32px;margin-bottom:-6px}}@media print{#awn{display:none}}
+/* shop canopy under the menu bar: red and cream scallops, whole stripes at every width. Stays on screen while scrolling, tucked --tk up under the menu bar */
+#awn{--tk:10px;height:40px;margin:0 0 -8px;position:sticky;top:calc(var(--hh,0px) + var(--th,0px) - var(--tk));z-index:4;background:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2060%2040%22%20width=%2260%22%20height=%2240%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23000%22%20stop-opacity=%22.22%22/%3E%3Cstop%20offset=%22.3%22%20stop-color=%22%23000%22%20stop-opacity=%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%22M0%200h30v23a15%2015%200%200%201-30%200z%22%20fill=%22%23a81c36%22/%3E%3Cpath%20d=%22M30%200h30v23a15%2015%200%200%201-30%200z%22%20fill=%22%23fff3d6%22/%3E%3Cpath%20d=%22M0%200h60v14h-60z%22%20fill=%22url%28%23g%29%22/%3E%3C/svg%3E") 0 0/60px 40px;background-repeat:round no-repeat;filter:drop-shadow(0 3px 3px rgba(20,30,60,.28));pointer-events:none}@media(max-width:699px){#awn{--tk:7px;height:32px;background-size:48px 32px;margin-bottom:-6px}}@media print{#awn{display:none}}
 .hbn{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;margin:6px 0 18px;border-radius:16px;background:#0c3873;color:#fff;font-family:'Hanken Grotesk',system-ui,sans-serif}
 .hbn .bp{width:100%;aspect-ratio:7/5.1;background:url(bento-cut.webp) 50% 50%/cover no-repeat}
 .hbn .bt{padding:18px 20px 24px;text-align:center}
@@ -1151,7 +1151,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-showall]'))ret
 function xmasPick(id,all){const d=MENU.cakes.find(c=>c.id===id);if(!d)return;exitFocus();S.q='';$('q').value='';setSearch(false);S.tab='cakes';S.only={tab:'cakes',group:d.group,bare:all?0:1};
   try{vev('tab','cakes',d.group)}catch(_){}renderTabs();renderPanel();scrollTo(0,0);
   requestAnimationFrame(()=>{const card=document.querySelector(`#panel [data-cake="${id}"]`),sec=document.querySelector('#panel .sec');if(!card||!sec)return;
-    const top=$('hdr').offsetHeight+$('tabs').offsetHeight+8,first=card===document.querySelector('#panel [data-cake]'),el=first?sec:card;
+    const top=$('hdr').offsetHeight+$('tabs').offsetHeight+awnH()+8,first=card===document.querySelector('#panel [data-cake]'),el=first?sec:card;
     scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-top));if(all){card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),1300)}})}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-xv]');if(c)xmasPick(c.dataset.xv)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('[data-xv]');if(c){e.preventDefault();xmasPick(c.dataset.xv)}});
@@ -1503,7 +1503,7 @@ function galTick(){const G=sx('gal');document.documentElement.style.setProperty(
 setTimeout(galTick,3500);
 function hgTick(){document.documentElement.style.setProperty('--pd',(2*(+sx('gal').secs||5)-.6)+'s');setTimeout(hgTick,Math.max(2000,(+sx('gal').secs||5)*1000));if(sx('gal').auto===false||document.hidden||Date.now()<galHold||matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.hgx .gl-tr').forEach(tr=>{const n=tr.children.length;if(n<2)return;const r=tr.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(galPanWait(tr))return;galGo(tr,(galIdx(tr)+1)%n)})}
 setTimeout(hgTick,5000);
-document.addEventListener('click',e=>{if(e.target.closest('[data-hgo]')){/* open the very cake whose price is on the button */const lc=cakeLow();if(lc){xmasPick(lc.id,1);return}const hs=[...document.querySelectorAll('#panel .hs')],t=hs.find(h=>/^cakes/i.test(h.textContent.trim()))||hs[0];if(t){const tb=$('tabs'),off=(parseFloat(getComputedStyle(tb).top)||0)+tb.offsetHeight+14;scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-off),behavior:'smooth'})}return}const z=e.target.closest('[data-gz]');if(!z)return;const g=GAL[+z.dataset.gz];if(!g)return;
+document.addEventListener('click',e=>{if(e.target.closest('[data-hgo]')){/* open the very cake whose price is on the button */const lc=cakeLow();if(lc){xmasPick(lc.id,1);return}const hs=[...document.querySelectorAll('#panel .hs')],t=hs.find(h=>/^cakes/i.test(h.textContent.trim()))||hs[0];if(t){const tb=$('tabs'),off=(parseFloat(getComputedStyle(tb).top)||0)+tb.offsetHeight+awnH()+14;scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-off),behavior:'smooth'})}return}const z=e.target.closest('[data-gz]');if(!z)return;const g=GAL[+z.dataset.gz];if(!g)return;
   openZoom(galUrl(g),g.cap)});
 function openZoom(src,cap){if(document.getElementById('zoomBox'))return;const b=document.createElement('div');b.id='zoomBox';b.innerHTML=`<button class="zb" aria-label="Go back">‹ Back</button><img alt="" src="${esc(src)}">${cap?`<b>${esc(cap)}</b>`:''}`;const cl=()=>{b.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')cl()};b.onclick=cl;document.addEventListener('keydown',kd);document.body.appendChild(b)}
 /* home gallery viewer: swipe between photos, caption, Order this */
@@ -1524,7 +1524,7 @@ function openHeroZoom(start){
     if(t.closest('.hzo')){const cap=items[i].cap.trim().toLowerCase();cl();let el=null;
       if(cap){el=[...document.querySelectorAll('#panel *')].find(x=>!x.closest('.hgx')&&!x.children.length&&x.textContent.trim().toLowerCase()===cap)||null}
       if(!el){const hs=[...document.querySelectorAll('#panel .hs')];el=hs.find(h=>/^cakes/i.test(h.textContent.trim()))||hs[0]||null}
-      if(el){const cd=el.closest('.tl')||el,tb=$('tabs'),off=(parseFloat(getComputedStyle(tb).top)||0)+tb.offsetHeight+14;scrollTo({top:Math.max(0,cd.getBoundingClientRect().top+scrollY-off),behavior:'smooth'})}return}
+      if(el){const cd=el.closest('.tl')||el,tb=$('tabs'),off=(parseFloat(getComputedStyle(tb).top)||0)+tb.offsetHeight+awnH()+14;scrollTo({top:Math.max(0,cd.getBoundingClientRect().top+scrollY-off),behavior:'smooth'})}return}
     if(t===im||t.tagName==='B'||t.closest('.hzr'))return;cl()});
   let sx0=null;im.addEventListener('pointerdown',e=>{sx0=e.clientX});
   im.addEventListener('pointerup',e=>{if(sx0==null)return;const dx=e.clientX-sx0;sx0=null;if(many&&Math.abs(dx)>40)step(dx<0?1:-1)});
@@ -1705,8 +1705,10 @@ $('logoHome').onclick=()=>goHome();$('logoHome').onkeydown=e=>{if(e.key==='Enter
 $('q').addEventListener('input',()=>setTimeout(syncBack,0));
 function setSearch(o){$('sbox').hidden=!o;$('sBtn').setAttribute('aria-expanded',o?'true':'false');if(o)setTimeout(()=>$('q').focus(),30);hdrH()}
 $('sBtn').onclick=()=>setSearch($('sbox').hidden);
-function hdrH(){document.documentElement.style.setProperty('--hh',$('hdr').offsetHeight+'px')}
-addEventListener('resize',hdrH);if(window.ResizeObserver)new ResizeObserver(hdrH).observe($('hdr'));
+function hdrH(){const d=document.documentElement.style;d.setProperty('--hh',$('hdr').offsetHeight+'px');d.setProperty('--th',$('tabs').offsetHeight+'px')}
+/* how much of the canopy still shows below the menu bar while scrolling */
+function awnH(){const a=$('awn');return a&&a.offsetHeight?a.offsetHeight-(parseFloat(getComputedStyle(a).getPropertyValue('--tk'))||0):0}
+addEventListener('resize',hdrH);if(window.ResizeObserver){const ro=new ResizeObserver(hdrH);ro.observe($('hdr'));ro.observe($('tabs'))}
 brkApply();fxApply();festBanner();
 function goHome(){exitFocus();NAV.length=0;lastTab='home';S.tab='home';S.q='';$('q').value='';setSearch(false);renderTabs();renderPanel();scrollTo(0,0)}
 $('q').addEventListener('input',e=>{S.q=e.target.value;renderPanel();clearTimeout(window.__sq);const qv=e.target.value.trim();if(qv.length>=2)window.__sq=setTimeout(()=>sqLog(qv),900)});
@@ -2597,7 +2599,7 @@ setTimeout(q,600);q()})();
     S.only=group?{tab:tab,group:group}:id?{tab:tab,id:id}:null;
     try{vev('tab',tab,group||'menu')}catch(_){}renderTabs();renderPanel();scrollTo(0,0);
     if(S.only)requestAnimationFrame(()=>{const el=document.querySelector('#panel .sec');
-      if(el)scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-$('hdr').offsetHeight-$('tabs').offsetHeight-8))})}
+      if(el)scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-$('hdr').offsetHeight-$('tabs').offsetHeight-awnH()-8))})}
   bs.forEach(b=>b.addEventListener('click',()=>isOpen()?close():open()));
   scrim.addEventListener('click',close);
   nav.addEventListener('click',e=>{if(e.target.closest('a')){close();return}const r=e.target.closest('[data-hm]');if(!r)return;const a=r.dataset.hm;
