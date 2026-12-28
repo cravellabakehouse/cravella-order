@@ -2460,7 +2460,7 @@ document.addEventListener('click',async e=>{const pb=e.target.closest('[data-phg
 /* ---------- WhatsApp menu cards: drawn from the live website menu and prices ---------- */
 const WC_PULL=`(function(){
  const del=id=>(CFG.del||[]).includes(id);
- const img=d=>{const rp=phUrl(d.id);if(rp)return{u:rp,m:'c'};const ph=IMG[d.id];if(ph)return{u:ph,m:'p'};if(d.img)return{u:new URL(d.img,location.href).href,m:'c'};return{m:'n'}};
+ const img=d=>{const rp=phUrl(d.id)||(d.bento&&!d.img?phUrl(d.bento):'');if(rp)return{u:rp,m:'c'};const ph=IMG[d.id];if(ph)return{u:ph,m:'p'};if(d.img)return{u:new URL(d.img,location.href).href,m:'c'};return{m:'n'}};
  const T=(d,price,sub)=>({n:d.name,s:sub||'',p:isOff(d.id)?'':price,off:isOff(d.id),i:img(d),e:emo(d.name,'')});
  const cakes=MENU.cakes.filter(c=>!c.custom&&!c.bento&&!del(c.id));
  const note=a=>"Eggless \\u00b7 min 500 g"+(()=>{const o={};a.forEach(c=>{const w=(c.weights||MENU.weights)[0];if(w<0.5)o[w===.35?'bento':/plum/i.test(c.name)?'plum':c.name.replace(/ Cake$/,'')]=kgLabel(w)});return Object.keys(o).map(k=>', '+k+' '+o[k]).join('')})()+" \\u00b7 1 day's notice"+a.filter(c=>c.lead>24).map(c=>' \\u00b7 '+c.name+': '+Math.round(c.lead/24)+' days').join('');
@@ -2470,7 +2470,9 @@ const WC_PULL=`(function(){
  const cc=MENU.cakes.find(x=>x.custom);
  const th=GAL.filter(g=>g&&(g.u||g.id)).slice(0,6).map(g=>({n:g.cap||'Theme cake',s:'',p:'',off:false,i:{u:g.u?new URL(g.u,location.href).href:galUrl(g),m:'c'},e:'\ud83c\udf82'}));
  const gst=typeof taxTag==='function'?taxTag():'';
+ const bento=MENU.cakes.filter(c=>c.bento&&!del(c.bento));
  return JSON.stringify([
+  {id:'card_bento',title:'Bento cakes',note:'Eggless \\u00b7 350 g, in a bento box \\u00b7 '+(bentoWait()>24?'order now, get it from 1st Jan 2027':"1 day's notice"),tiles:bento.map(c=>T(c,(c.creams.length>1?'from ':'')+inr(inc(Math.min(...c.creams.map(x=>x.prices[0])))),(c.creams.length===1&&c.creams[0].label?c.creams[0].label+' \\u00b7 ':'')+'350 g'))},
   {id:'card_choc',title:'Chocolate cakes',note:note(choc),tiles:choc.map(ct)},
   {id:'card_fruit',title:'Berry, fruit & festive cakes',note:note(rest),tiles:rest.map(ct)},
   {id:'card_cupcakes',title:'Cupcakes',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:pcTop(MENU.cupcakes).filter(d=>!del(d.id)).map(d=>{const vs=pcVars(d),t=T(d,'from '+inr(inc(Math.min(...vs.map(x=>x.box)))),'Box of '+d.size);if(vs.length>1){t.p='';t.c='Frosting choice';t.o=vs.map(x=>({l:x.fl||x.name,p:isOff(x.id)?'':inr(inc(x.box))}))}return t})},
