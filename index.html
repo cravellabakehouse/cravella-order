@@ -1124,7 +1124,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-fullmenu]'))re
 /* menu pick: show only the cake section or the single item chosen in the phone menu */
 function onlyHtml(){const o=S.only;if(!o)return '';if(o.tab!==S.tab){S.only=null;return ''}
   let title='',cards='',note='';
-  if(o.ids){title=o.title;cards=o.ids.map(id=>MENU.cakes.find(c=>c.id===id)).filter(Boolean).map(cakeCard).join('');note="Cakes need 1 day's notice."}
+  if(o.ids){let g='';o.ids.map(id=>MENU.cakes.find(c=>c.id===id)).filter(Boolean).forEach(c=>{if(c.group!==g){g=c.group;if(title)cards+=`<div class="sec">${esc(gName(g))}</div>`;else title=gName(g)}cards+=cakeCard(c)}); /* keep the menu's own section names */note="Cakes need 1 day's notice."}
   else if(o.group){const l=MENU.cakes.filter(c=>!c.custom&&c.group===o.group);title=gName(o.group);if(/plum/i.test(o.group))l.sort((x,y)=>(y.id==='plumrum')-(x.id==='plumrum'));cards=l.map(cakeCard).join('');
     if(!/plum/i.test(o.group))note="Cakes need 1 day's notice. Custom and theme cakes need 2 days."}
   else{const f=findItem(o.id);if(f){title=f.kind==='ck'?'Cookies · per 250 g':f.unit==='blondies'?'Blondies':(TABS.find(t=>t[0]===S.tab)||[])[1]||'';
@@ -1563,7 +1563,7 @@ function bentoSlide(){if(Date.now()>=BENTO.till)return '';const t=bentoP('truffl
   return `<div class="hbn" role="region" aria-label="New Year bento cakes, 350 g"><div class="bp" role="img" aria-label="Two bento cakes in open white boxes, a chocolate one and a white cream one, both saying Happy New Year"></div><div class="bt"><span class="bh">Hello 2027</span><h2>Bento Cakes</h2><p class="bs">Our new 350 g size, a little cake in a box for the New Year.</p>${t?row('truffle','Chocolate Truffle','Rich dark chocolate',inr(inc(t))):''}${f?row('fruit','Fruit Butter Cream',fr.map(id=>MENU.cakes.find(x=>x.id===id).name.replace(/ Cake$/,'')).join(', '),(same?'':'from ')+inr(inc(f))):''}<p class="bf">100% eggless. Order 1 day ahead.</p></div></div>`}
 /* Order buttons: open just those cakes with 350 g already picked, so the customer only taps Add */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bento]');if(!b)return;const ids=(b.dataset.bento==='fruit'?BENTO.fruit:['truffle']).filter(id=>bentoP(id,b.dataset.bento==='fruit'?'b':'_'));if(!ids.length)return;
-  ids.forEach(id=>{const s=selOf(id);s.cream=b.dataset.bento==='fruit'?'b':'';s.wi=0});exitFocus();S.q='';$('q').value='';setSearch(false);S.tab='cakes';S.only={tab:'cakes',ids,title:'Bento cakes · 350 g'};try{vev('tab','cakes','Bento cakes')}catch(_){}renderTabs();renderPanel();scrollTo(0,0)});
+  ids.forEach(id=>{const s=selOf(id);s.cream=b.dataset.bento==='fruit'?'b':'';s.wi=0});exitFocus();S.q='';$('q').value='';setSearch(false);S.tab='cakes';S.only={tab:'cakes',ids};try{vev('tab','cakes','Bento cakes')}catch(_){}renderTabs();renderPanel();scrollTo(0,0)});
 /* the plum cake banner (xmasSlide) came down on 28 Dec 2026; the plum cakes stay in Cakes */
 const homeBan=()=>bentoSlide();
 function hgHtml(){if(sx('gal').hban===false)return homeBan();const L=HGAL.length?HGAL:hgFallback();
