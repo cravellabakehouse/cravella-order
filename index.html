@@ -910,6 +910,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const gLabel=g=>g>=1000?(g/1000)+' kg':g+' g';
 const per100=(a,k)=>'₹'+Math.round(a/(k*10)).toLocaleString('en-IN')+' per 100 g';
 const kgLabel=k=>k<1?(k*1000)+' g':(k%1?k.toFixed(1):k)+' kg';
+/* what customers see for a cake size; 350 g is our bento size */
+const szLabel=k=>k===.35?'350 g (Bento)':kgLabel(k);
 
 /* ---------- pricing (the server recalculates all of this) ---------- */
 function cakePrice(c,cream,kg){
@@ -935,7 +937,7 @@ function selOf(id){if(!S.sel[id]){const cs=findCake(id).creams;S.sel[id]={cream:
 function lines(){
   const out=[];
   S.cakes.forEach((l,i)=>{const c=findCake(l.id),p=cakePrice(c,l.cream,l.kg),cr=c.creams.find(x=>x.id===l.cream);
-    out.push({ref:['cake',i],name:c.name,sub:[cr&&cr.label,kgLabel(l.kg)+(l.q>1?' × '+l.q:''),p.exact?'':(c.custom?'custom design – final price confirmed':'estimate – we\'ll confirm')].filter(Boolean).join(' · '),q:l.q,qLabel:'×'+l.q,amount:p.amount*l.q,flag:!p.exact,kind:'cake',p100:p.amount?per100(inc(p.amount),l.kg):''})});
+    out.push({ref:['cake',i],name:c.name,sub:[cr&&cr.label,szLabel(l.kg)+(l.q>1?' × '+l.q:''),p.exact?'':(c.custom?'custom design – final price confirmed':'estimate – we\'ll confirm')].filter(Boolean).join(' · '),q:l.q,qLabel:'×'+l.q,amount:p.amount*l.q,flag:!p.exact,kind:'cake',p100:p.amount?per100(inc(p.amount),l.kg):''})});
   for(const id in S.pc){const q=S.pc[id];if(!q)continue;const d=findPc(id);
     out.push({ref:['pc',id],name:dName(d)+' '+kindName(id),sub:q+' pcs · '+(q/d.size)+(q/d.size>1?' boxes':' box')+' of '+d.size,q,amount:pcAmount(d,q),kind:'other'})}
   for(const id in S.cookie){const g=S.cookie[id];if(!g)continue;const d=findCookie(id);
@@ -1037,7 +1039,7 @@ function purgeOff(){
 function inCart(c){
   const rows=S.cakes.map((l,i)=>({l,i})).filter(x=>x.l.id===c.id);if(!rows.length)return '';
   return `<div class="incart"><div class="d" style="font-weight:700;margin-bottom:4px">In your order</div>`+rows.map(({l,i})=>{const cr=c.creams.find(x=>x.id===l.cream),p=cakePrice(c,l.cream,l.kg);
-    return `<div class="line" data-ci="${i}"><div class="l">${esc([cr&&cr.label,kgLabel(l.kg)].filter(Boolean).join(' · '))}<small>${inr(inc(p.amount*l.q))}</small></div><div class="step"><button data-cm aria-label="Remove one">−</button><span>${l.q}</span><button class="p" data-cp aria-label="Add one">+</button></div></div>`}).join('')+`</div>`}
+    return `<div class="line" data-ci="${i}"><div class="l">${esc([cr&&cr.label,szLabel(l.kg)].filter(Boolean).join(' · '))}<small>${inr(inc(p.amount*l.q))}</small></div><div class="step"><button data-cm aria-label="Remove one">−</button><span>${l.q}</span><button class="p" data-cp aria-label="Add one">+</button></div></div>`}).join('')+`</div>`}
 function imgOf(d){const rp=phUrl(d.id),ph=IMG[d.id];return rp?{u:rp,c:1}:d.img?{u:d.img,c:1}:ph?{u:ph,c:0}:null}
 const PDESC={"cup0": "Soft chocolate cupcakes topped with a swirl of rich chocolate frosting.", "cup1": "Soft cupcakes with a pink strawberry frosting swirl. Sweet and fruity.", "cup2": "Fruity blueberry flavour with a pretty lilac frosting swirl on top.", "cup3": "A tangy-sweet raspberry flavour with a rosy frosting swirl.", "cup4": "Sunny mango flavour with a golden mango frosting swirl.", "muf0": "Moist banana muffins studded with chocolate chips. Lovely with tea.", "muf1": "Coffee-kissed chocolate muffins topped with crunchy almond flakes.", "muf2": "Rich chocolate muffins with tart cranberries for a sweet and tangy bite.", "muf3": "Soft vanilla muffins loaded with chocolate chips. A bakery classic.", "muf4": "Moist carrot muffins that are soft, gently sweet and comforting.", "muf5": "Pistachio and mawa (khoya) in a soft, rich bake, inspired by Indian mithai.", "muf6": "Festive special, with lemon glaze, cranberry topping and a hint of cinnamon.", "brn0": "Fudgy brownies with a shiny, crackly crinkle top and chewy centre.", "brn1": "Fudgy chocolate brownies topped with crunchy walnuts.", "brn2": "Red velvet brownies swirled with tangy cream cheese.", "brn3": "A fudgy brownie packed with three kinds of chocolate, for serious chocolate lovers.", "brn4": "Fudgy brownies with cookies-and-cream crunch in every bite.", "brn5": "Fudgy brownies with the caramelised flavour of Lotus Biscoff biscuits.", "brn6": "A coffee-and-cocoa brownie inspired by tiramisu. Rich and indulgent.", "bld0": "Chewy blondies with pistachio and a delicate hint of rose.", "bld1": "Soft, chewy blondies with a sweet coconut flavour.", "cok0": "Crisp-edged cookies with a bold coffee flavour.", "cok1": "Chocolate chip cookies with a soft, gooey filled centre.", "cok2": "Classic two-tone vanilla and chocolate checkerboard cookies.", "cok3": "Wholesome digestive-style cookies made with atta and jaggery.", "cok4": "Gluten-free and vegan cookies for anyone who avoids gluten or dairy.", "cok5": "Classic melt-in-the-mouth butter cookies."};
 const pxd=d=>PDESC[d.id]?`<p class="pxd">${esc(PDESC[d.id])}</p>`:'';
@@ -1064,9 +1066,9 @@ function cakeCard(c){
   if(isOff(c.id))return `<div class="card" data-cake="${c.id}" style="opacity:.7"><div class="row" style="align-items:center;justify-content:space-between;gap:10px"><div style="display:flex;gap:12px;align-items:center">${thumbHtml(c,1,!c.custom)}<div><div class="t">${esc(c.name)}</div><div class="d">${esc(c.desc)}</div></div></div><span class="soldout">Sold out</span></div></div>`;
   return `<div class="card" data-cake="${c.id}"><div style="display:flex;gap:14px;align-items:flex-start">${thumbHtml(c,1,!c.custom)}<div style="min-width:0"><div class="t">${esc(c.name)}</div><div class="d">${c.noguide?'<b>Eggless</b> · ':''}${esc(descOf(c))}</div>${trustLine(c.noguide)}${c.note?`<div class="pnote">${c.note}</div>`:''}</div></div>
   ${c.creams.length>1?`<div class="d" style="font-weight:700;margin:10px 0 4px">Choice of Frosting</div><div class="chips fr">${c.creams.map(x=>`<button class="chip cr ${x.id===s.cream?'on':''}" data-cream="${x.id}">${x.label}</button>`).join('')}</div>`:''}
-  <div class="chips${WS[0]===.35?' c350':''}">${WS.map((w,i)=>cr&&!(cr.prices[i]>0)?'':`<button class="chip ${s.wi===i?'on':''}${w===.35?' nw':''}" data-wi="${i}">${kgLabel(w)}<b>${cr&&!c.custom?'':'from '}${inr(inc(pv(i)))}</b><small class="p100">${cr&&!c.custom?'':'from '}${per100(inc(pv(i)),w).replace(' per 100 g','/100 g')}</small></button>`).join('')}${c.noguide?'':`<button class="chip ${other?'on':''}" data-wi="o">Other kg<b>3 kg+</b></button>`}</div>
+  <div class="chips${WS[0]===.35?' c350':''}">${WS.map((w,i)=>cr&&!(cr.prices[i]>0)?'':`<button class="chip ${s.wi===i?'on':''}${w===.35?' nw':''}" data-wi="${i}">${szLabel(w)}<b>${cr&&!c.custom?'':'from '}${inr(inc(pv(i)))}</b><small class="p100">${cr&&!c.custom?'':'from '}${per100(inc(pv(i)),w).replace(' per 100 g','/100 g')}</small></button>`).join('')}${c.noguide?'':`<button class="chip ${other?'on':''}" data-wi="o">Other kg<b>3 kg+</b></button>`}</div>
   ${c.noguide?'':`<button type="button" class="sgb" data-sg aria-label="Cake Serving Guide"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16.5c2 1.4 3 1.4 5 0s3-1.4 5 0 3 1.2 4 .3M12 12V9M12 5.2c.7.9.7 1.9 0 2.6-.7-.7-.7-1.7 0-2.6z"/></svg>Cake Serving Guide</button>`}
-  ${other?`<div class="kg"><span>Weight</span><div class="step"><button data-kgm>−</button><span>${kgLabel(s.kg)}</span><button class="p" data-kgp>+</button></div></div>`:''}
+  ${other?`<div class="kg"><span>Weight</span><div class="step"><button data-kgm>−</button><span>${szLabel(s.kg)}</span><button class="p" data-kgp>+</button></div></div>`:''}
   ${inCart(c)}
   <div class="row"><div class="pr">${ready?inr(inc(p.amount)):'Choose '+miss}<small>${ready?(taxTag()?taxTag()+'<br>':'')+(p.amount?per100(inc(p.amount),kg)+' · ':'')+(p.exact?'as per menu':(c.custom?'starting price · final after design':'estimate · we\'ll confirm')):'to see the price'}</small></div><button class="add${ready?'':' off'}" data-add>Add</button></div></div>`;
 }
@@ -1250,7 +1252,7 @@ $('panel').addEventListener('click',e=>{
       const kg=s.wi==='o'?s.kg:(c.weights||MENU.weights)[s.wi];
       const ex=S.cakes.find(l=>l.id===c.id&&l.cream===s.cream&&l.kg===kg);
       if(ex)ex.q=Math.min(20,ex.q+1);else S.cakes.push({id:c.id,cream:s.cream,kg,q:1});
-      toast('Added: '+c.name+' · '+kgLabel(kg));renderAll(true);return;
+      toast('Added: '+c.name+' · '+szLabel(kg));renderAll(true);return;
     }else return;
     card.outerHTML=cakeCard(c);return;
   }
@@ -1707,7 +1709,7 @@ function pendItems(){const out=[];Object.keys(S.pend).forEach(id=>{const n=S.pen
   out.push({id,n,store,name:p?dName(d):d.name+' Cookies',qty:p?(n/d.size)+(n/d.size>1?' boxes':' box')+' ('+n+')':gLabel(n),amt:p?pcAmount(d,n):cookieAmount(d,n)})});
   const c=window.pndCake&&findCake(window.pndCake);if(c&&!isOff(c.id)&&S.sel[c.id]){const q=S.sel[c.id],ok=(c.creams.length<2||q.cream!==null)&&q.wi!==null;
     if(ok){const kg=q.wi==='o'?q.kg:(c.weights||MENU.weights)[q.wi];if(!S.cakes.some(l=>l.id===c.id&&l.cream===q.cream&&l.kg===kg)){const cr=c.creams.find(x=>x.id===q.cream),pr=cakePrice(c,q.cream,kg);
-      out.push({cake:c.id,id:'cake:'+c.id,n:q.cream+'|'+kg,name:c.name,qty:(cr&&c.creams.length>1?cr.label+', ':'')+kgLabel(kg),amt:pr.amount})}}}
+      out.push({cake:c.id,id:'cake:'+c.id,n:q.cream+'|'+kg,name:c.name,qty:(cr&&c.creams.length>1?cr.label+', ':'')+szLabel(kg),amt:pr.amount})}}}
   return out}
 let pndT=null,pndSeen='',pndGo=null;
 const pndSig=l=>l.map(x=>x.id+':'+x.n).join('|');
