@@ -983,10 +983,13 @@ let CFG={unavailable:[],closed:[],full:{cake:[],other:[]},banner:''};
 MENU.cakes.forEach(c=>{if(Array.isArray(c.creams)&&c.creams.length>1){const k=c.creams.filter(x=>!W(x.label));if(k.length)c.creams=k}});
 const cu=MENU.cupcakes;cu.filter(d=>W(d.fl)).forEach(w=>{const kids=cu.filter(x=>x.par===w.id);if(kids.length){const h=kids[0];delete h.par;kids.slice(1).forEach(x=>{x.par=h.id})}const i=cu.indexOf(w);if(i>-1)cu.splice(i,1)})})();
 const MENU0=JSON.parse(JSON.stringify(MENU)),PRK=n=>Number.isInteger(n)&&n>0&&n<=200000;
+/* 350 g bento size: prices before GST, same list as S350_ in the Worker. Changes saved in admin > Prices arrive in CFG.prices.s and win over these; 0 = not offered. */
+const S350={truffle:{_:571},butterscotch:{_:571},strawberry:{b:476},blueberry:{b:476},mango:{b:476},pineapple:{b:476}};
+function s350Map(){const q=(CFG&&CFG.prices&&CFG.prices.s&&typeof CFG.prices.s==='object')?CFG.prices.s:{},out={};
+  MENU0.cakes.forEach(d=>{if(d.weights||d.custom)return;d.creams.forEach(cr=>{const ck=cr.id||'_',v=q[d.id]&&q[d.id][ck]!==undefined?Number(q[d.id][ck]):(S350[d.id]||{})[ck];if(PRK(v))(out[d.id]=out[d.id]||{})[ck]=v})});return out}
 function applyPrices(){const P=(CFG&&CFG.prices&&typeof CFG.prices==='object')?CFG.prices:{},AC=[...new Set([...((typeof MORIG!=='undefined'&&MORIG.cakes)||[]),...MENU.cakes])];
   AC.forEach(d=>{const o=MENU0.cakes.find(z=>z.id===d.id);if(!o)return;d.creams.forEach((cr,j)=>{const b=o.creams[j]?o.creams[j].prices:cr.prices,pc=P.c&&P.c[d.id]&&P.c[d.id][cr.id||'_'];cr.prices=Array.isArray(pc)&&pc.length===b.length&&pc.every(PRK)?pc.slice():b.slice()})});
-  /* 350 g bento size: the Worker sends which cakes and frostings have it (CFG.s350). 0 = that frosting is not offered in 350 g. */
-  const S3=(CFG&&CFG.s350&&typeof CFG.s350==='object')?CFG.s350:{};
+  const S3=s350Map();
   AC.forEach(d=>{const o=MENU0.cakes.find(z=>z.id===d.id);if(!o||o.weights||o.custom)return;const b=S3[d.id],had=!!d.weights,has=!!b&&Object.keys(b).some(k=>PRK(b[k]));
     if(has){d.weights=[.35].concat(MENU.weights);d.creams.forEach(cr=>{const v=b[cr.id||'_'];cr.prices.unshift(PRK(v)?v:0)})}else delete d.weights;
     if(had!==has&&typeof S!=='undefined'&&S.sel[d.id]&&typeof S.sel[d.id].wi==='number'){const w=S.sel[d.id].wi+(has?1:-1);S.sel[d.id].wi=w<0?null:w}});
@@ -1324,7 +1327,7 @@ function applyOrder(){const ord=(CFG&&CFG.order)||[],rk={};ord.forEach((id,i)=>r
     let pr=-1,a=MORIG[k].map((d,i)=>{if(d.id in rk){pr=rk[d.id];return [d,pr]}return [d,(k==='muffins'&&d.id==='muf6')?-1:(k==='cakes'&&pr>=0)?pr+0.5+i/1e4:1e6+i]}).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
     if(k==='cakes'){const gs=[],by={};a.forEach(d=>{const g=d.group||'';if(!by[g]){by[g]=[];gs.push(g)}by[g].push(d)});a=[].concat(...gs.map(g=>by[g]))}
     if(k==='cakes'&&plumOn()){const x=a.filter(d=>d.group==='Christmas plum cakes');a=x.concat(a.filter(d=>d.group!=='Christmas plum cakes'))} /* Christmas plum cakes sit on top until 14 Jan 2027 (see plumOn), then drop to the bottom */
-    const dl=(CFG&&CFG.del)||[];a=a.filter(d=>d.custom||!dl.includes(d.id));if(k==='cakes'&&!(CFG&&CFG.s350))a=a.filter(d=>d.id!=='butterscotch'); /* needs the Worker of 28 Dec 2026 */
+    const dl=(CFG&&CFG.del)||[];a=a.filter(d=>d.custom||!dl.includes(d.id));
     MENU[k].length=0;MENU[k].push(...a)})}
 
 /* ---------- festive theme ---------- */
@@ -1561,8 +1564,8 @@ function bentoSlide(){if(Date.now()>=BENTO.till)return '';const t=bentoP('truffl
 /* Order buttons: open just those cakes with 350 g already picked, so the customer only taps Add */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bento]');if(!b)return;const ids=(b.dataset.bento==='fruit'?BENTO.fruit:['truffle']).filter(id=>bentoP(id,b.dataset.bento==='fruit'?'b':'_'));if(!ids.length)return;
   ids.forEach(id=>{const s=selOf(id);s.cream=b.dataset.bento==='fruit'?'b':'';s.wi=0});exitFocus();S.q='';$('q').value='';setSearch(false);S.tab='cakes';S.only={tab:'cakes',ids,title:'Bento cakes · 350 g'};try{vev('tab','cakes','Bento cakes')}catch(_){}renderTabs();renderPanel();scrollTo(0,0)});
-/* the plum cake banner came down on 28 Dec 2026 (plum cakes stay in Cakes); it still shows only if the 350 g size is not live yet */
-const homeBan=()=>CFG&&CFG.s350?bentoSlide():xmasSlide();
+/* the plum cake banner (xmasSlide) came down on 28 Dec 2026; the plum cakes stay in Cakes */
+const homeBan=()=>bentoSlide();
 function hgHtml(){if(sx('gal').hban===false)return homeBan();const L=HGAL.length?HGAL:hgFallback();
   const hgImg=(g,i)=>{const man=!g.fb&&!g.u&&!g.pan&&((g.z>1)||(g.fx!=null&&+g.fx!==50)||(g.fy!=null&&+g.fy!==45));return `<img src="${g.fb?'cake-collage.webp':g.u?esc(g.u):esc(galUrl(g))}" alt="${esc(g.cap||'Eggless cakes and bakes by Cravella Bake House, Yelahanka, Bengaluru')}"${man?galSt(g)+' data-man="1"':''}${dmAt(g)}${g.fb||g.u?'':' crossorigin="anonymous"'} onload="hgFit(this)" onerror="if(this.crossOrigin){this.removeAttribute('crossorigin');this.src=this.src}" ${i?'loading="lazy"':''}>`};
   const hgCol=sx('gal').hcol!==false?(()=>{const N=L.length,k=Math.ceil(N/5),bs=Math.floor(N/k),rm=N%k;let at=0;const sets=[];for(let q=0;q<k;q++){const c=bs+(q<rm?1:0);sets.push(L.slice(at,at+c).map((g,j)=>[g,at+j]));at+=c}return `<div class="hgset">${sets.map((st,si)=>`<div class="hgc n${st.length}${si?'':' on'}">${st.map(([g,i])=>`<figure class="hgs">${hgImg(g,i)}${g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:''}</figure>`).join('')}</div>`).join('')}</div>`})():'';
@@ -2443,6 +2446,7 @@ addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.close
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 try{const p=JSON.parse(sessionStorage.getItem('cb_contact')||'null');if(p){$('fName').value=p.n||'';$('fPhone').value=p.p||''}}catch(_){}
 ['fName','fPhone'].forEach(i=>$(i).addEventListener('change',()=>{try{sessionStorage.setItem('cb_contact',JSON.stringify({n:$('fName').value,p:$('fPhone').value}))}catch(_){}}));
+try{applyPrices()}catch(_){}
 try{const c=JSON.parse(localStorage.getItem('cb_cfg')||'null');if(c&&Array.isArray(c.unavailable)){CFG=c;applyNames();applyOrder();bannerSet();offerStrip();footApply()}}catch(_){}
 document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(!z)return;e.stopPropagation();e.preventDefault();
   const id=z.dataset.zoom,all=[].concat(MENU.cakes,MENU.cupcakes,MENU.muffins,MENU.brownies,MENU.blondies||[],MENU.cookies),d=all.find(x=>x.id===id),o=d&&imgOf(d);if(d)vev('view',id,d.name);if(!o)return;
