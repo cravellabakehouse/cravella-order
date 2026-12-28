@@ -2472,7 +2472,7 @@ const WC_PULL=`(function(){
  const gst=typeof taxTag==='function'?taxTag():'';
  const bento=MENU.cakes.filter(c=>c.bento&&!del(c.bento));
  return JSON.stringify([
-  {id:'card_bento',title:'Bento cakes',note:'Eggless \\u00b7 350 g, in a bento box \\u00b7 '+(bentoWait()>24?'order now, get it from 1st Jan 2027':"1 day's notice"),tiles:bento.map(c=>T(c,(c.creams.length>1?'from ':'')+inr(inc(Math.min(...c.creams.map(x=>x.prices[0])))),(c.creams.length===1&&c.creams[0].label?c.creams[0].label+' \\u00b7 ':'')+'350 g'))},
+  {id:'card_bento',title:'Bento cakes',note:'Eggless \\u00b7 350 g, in a bento box \\u00b7 '+(bentoWait()>24?'order now, get it from '+BENTO.d:"1 day's notice"),tiles:bento.map(c=>T(c,(c.creams.length>1?'from ':'')+inr(inc(Math.min(...c.creams.map(x=>x.prices[0])))),(c.creams.length===1&&c.creams[0].label?c.creams[0].label+' \\u00b7 ':'')+'350 g'))},
   {id:'card_choc',title:'Chocolate cakes',note:note(choc),tiles:choc.map(ct)},
   {id:'card_fruit',title:'Berry, fruit & festive cakes',note:note(rest),tiles:rest.map(ct)},
   {id:'card_cupcakes',title:'Cupcakes',note:"Eggless \\u00b7 sold by the box \\u00b7 1 day's notice",tiles:pcTop(MENU.cupcakes).filter(d=>!del(d.id)).map(d=>{const vs=pcVars(d),t=T(d,'from '+inr(inc(Math.min(...vs.map(x=>x.box)))),'Box of '+d.size);if(vs.length>1){t.p='';t.c='Frosting choice';t.o=vs.map(x=>({l:x.fl||x.name,p:isOff(x.id)?'':inr(inc(x.box))}))}return t})},
