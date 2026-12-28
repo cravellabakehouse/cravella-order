@@ -12,7 +12,7 @@ const out = await p.evaluate(async () => {
   const f = n => '₹' + Math.round(n).toLocaleString('en-IN');
   const del = id => (CFG.del || []).includes(id);
   const items = [];
-  MENU.cakes.filter(c => !del(c.id)).forEach(c => {
+  MENU.cakes.filter(c => !c.bento && !del(c.id)).forEach(c => {
     const ws = c.weights || MENU.weights, p = Math.min(...c.creams.map(x => x.prices[0]).filter(n => n > 0));
     items.push({ id: c.id, kind: 'cake', name: c.name, desc: c.desc || '',
       price: c.custom ? 'From ' + f(c.creams[0].prices[0]) + ' per kg + taxes' : 'From ' + f(p) + ' + taxes (' + kgLabel(ws[0]) + ')' });
