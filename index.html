@@ -809,6 +809,11 @@ body.wn{background:linear-gradient(#e9f4fb,#fffaf0 900px)!important}
 @media(min-width:700px){#panel .bcard{flex:none;float:none;column-span:all;width:100%!important;max-width:860px!important;margin-left:auto!important;margin-right:auto!important;justify-self:center;box-sizing:border-box}.bcx{gap:22px}.bcard .bcp1{width:290px;height:290px}}
 #panel .bnote{grid-column:1/-1;margin:-4px 0 12px;text-align:center;font-size:14.5px;line-height:1.45;color:var(--mut)}#panel .bnote b{color:var(--ink)}.bgift{margin:12px 0 2px;padding:9px 12px;border-radius:12px;background:#fff4d6;color:#4a3a14;font-size:13.5px;line-height:1.45}.bgift b{color:#a81c36}.hbn .bs{margin-bottom:9px}.hbn .bo{margin:0 0 16px}.hbn .bo span{display:inline-block;padding:6px 16px;border-radius:99px;background:#ffc93c;color:#17324d;font-size:15px;line-height:1.3;font-weight:800}@media(min-width:1100px){.hbn .bo span{font-size:17px}}
 @keyframes bcf{from{transform:translateY(-4px) rotate(var(--r))}to{transform:translateY(5px) rotate(calc(var(--r) + 50deg))}}
+/* My orders: paid and refund box, cancelled items */
+.st.PartC{background:#fdeccb;color:#7a4b00}.oit tr.cx td{color:#8b7f76}.oit tr.cx .nm,.oit tr.cx .p{text-decoration:line-through}
+.oit small.tg{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:#9a2f22}.oit small.tg.mv{color:#1d5a8c}
+.mny{margin:12px 0 4px;border-radius:12px;overflow:hidden;border:1px solid #d9e3ec;background:#f6fafd;color:#17324d;font-size:14.5px}.mny>div{display:flex;justify-content:space-between;gap:14px;padding:9px 13px}.mny>div+div{border-top:1px solid #e3ebf2}.mny b{white-space:nowrap}
+.mny .rf{display:block;background:#e3f4e8;color:#17583a}.mny .rf.wt{background:#fff3d6;color:#6b4a00}.mny .rf p{display:flex;justify-content:space-between;gap:14px;margin:0;font-weight:800}.mny .rf small{display:block;margin-top:3px;font-size:13px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -2330,17 +2335,29 @@ async function rzpPay(btn){
     rz.open();
   }catch(_){say('Could not open the payment window. Please check your connection and try again.');done()}
 }
+/* money on an order: what was paid, what moved to another order and the refund. Shows only what is recorded on our server (o.cx, o.from, o.paid) */
+function moneyRow(o){
+  const c=o.cx||null,p=o.paid,cx=o.status==='Cancelled',amt=p?Math.round(Number(p.amt)||(p.k==='full'?Number(o.total):0)||0):0;if(!(amt>0)||(o.status==='Delivered'&&p.k!=='full'))return '';
+  const L=(a,b)=>`<div><span>${a}</span>${b!=null?`<b>${inr(b)}</b>`:''}</div>`;let h=L(cx?'You paid':p.k==='full'?'Paid in full':'Paid so far',amt);
+  if(!cx&&o.from)h+=L('Moved from order '+esc(o.from));
+  if(cx&&c){
+    if(c.to)h+=L('Moved to order '+esc(c.to),c.moved);
+    if(c.no)h+=L('Please message us on WhatsApp if you have a question about this order.');
+    else if(c.refund>0)h+=c.rf?`<div class="rf"><p><span>✓ Refunded</span><b>${inr(c.refund)}</b></p><small>${c.rf.how==='Cash'?'In cash':'By '+esc(c.rf.how)} on ${esc(fmtDate(c.rf.date))} ${esc(String(c.rf.date).slice(0,4))}${c.rf.ref?'<br>Reference: '+esc(c.rf.ref):''}</small></div>`
+      :`<div class="rf wt"><p><span>Refund in progress</span><b>${inr(c.refund)}</b></p><small>It goes back to your original payment method within 5 to 7 working days.</small></div>`}
+  return `<div class="mny">${h}</div>`}
 function orderHtml(o,i){
   const md=m=>m==='Delivery'?'Delivery':'Pickup',slot=(m,d,t)=>md(m)+': '+(d?fmtDate(d):'')+(t?', '+t:'');
   const when=o.split?'Cakes – '+slot(o.mode,o.date,o.time)+'<br>Other bakes – '+slot(o.split.mode||o.mode,o.split.date,o.split.time):slot(o.mode,o.date,o.time);
   const rows=(o.rows&&o.rows.length?o.rows:o.lines.map(l=>({name:l,qty:'',amount:null})));
-  const body=rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="q">${esc(r.qty)}</td><td class="p">${r.amount!=null?inr(r.amount):''}</td></tr>`).join('');
+  const cx=o.status==='Cancelled'?o.cx:null,part=!!(cx&&cx.to),tg=k=>!part||!cx.drop.length?'':cx.drop.includes(k)?'<small class="tg">Cancelled</small>':`<small class="tg mv">Moved to order ${esc(cx.to)}</small>`;
+  const body=rows.map((r,k)=>`<tr${part&&cx.drop.includes(k)?' class="cx"':''}><td><span class="nm">${esc(r.name)}</span>${tg(k)}</td><td class="q">${esc(r.qty)}</td><td class="p">${r.amount!=null?inr(r.amount):''}</td></tr>`).join('');
   const foot=(o.discount>0?`<tr><td colspan="2">Subtotal</td><td class="p">${inr(o.subtotal)}</td></tr><tr><td colspan="2">Discount${o.discNote?' ('+esc(o.discNote)+')':''}</td><td class="p">−${inr(o.discount)}</td></tr>`:'')+(o.gst?`<tr><td colspan="2">GST ${o.gstRate||5}%</td><td class="p">${inr(o.gst)}</td></tr>`:'')+`<tr class="tt"><td colspan="2">Total</td><td class="p">${inr(o.total)}</td></tr>`;
-  return `<div class="o"><div class="h"><b>Order ${esc(o.id)}</b><span class="st ${esc(stCls(o.status))}">${esc(STL[o.status]||o.status)}</span></div>
+  return `<div class="o"><div class="h"><b>Order ${esc(o.id)}</b><span class="st ${part?'PartC':esc(stCls(o.status))}">${part?(cx.refund>0?'Item cancelled':'Replaced'):esc(STL[o.status]||o.status)}</span></div>
   <div class="w">Ordered on ${esc(o.placed)}</div>
   <div class="w">${esc(when).replace(/&lt;br&gt;/g,'<br>')}</div>
   <table class="oit"><thead><tr><th>Item</th><th class="q">Qty</th><th class="p">Price</th></tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table>
-  ${payRow(o)}
+  ${moneyRow(o)}${payRow(o)}
   <div class="f2"><span class="hint">Order ID: ${esc(o.id)}</span>${o.items.length&&o.status!=='Cancelled'?`<button class="add sm" data-act="re" data-i="${i}">Order again</button>`:''}</div></div>`}
 const IN_GEO={'Karnataka':['Bengaluru','Mysuru','Mangaluru','Hubballi','Dharwad','Belagavi','Kalaburagi','Davanagere','Ballari','Tumakuru','Shivamogga','Udupi','Hassan','Mandya','Chikkamagaluru','Bidar','Vijayapura','Raichur','Kolar','Chitradurga'],
 'Andhra Pradesh':['Visakhapatnam','Vijayawada','Guntur','Tirupati','Nellore','Kurnool','Kakinada','Rajahmundry','Anantapur'],'Arunachal Pradesh':['Itanagar','Naharlagun','Pasighat'],'Assam':['Guwahati','Silchar','Dibrugarh','Jorhat','Tezpur'],
